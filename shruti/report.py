@@ -55,6 +55,8 @@ def table_rows(merged, include_synthetic=False):
             "wer_excl_numerals": a.get("wer_excl_numerals"),
             "script_purity": a.get("script_purity"),
             "code_mix_fidelity": a.get("code_mix_fidelity"),
+            "indic_recall": a.get("indic_recall"),
+            "latin_recall": a.get("latin_recall"),
             "stt_ms_p50": a.get("stt_ms_p50"),
             "stt_ms_p95": a.get("stt_ms_p95"),
             "rtf": a.get("rtf_mean"),
@@ -167,6 +169,23 @@ def markdown(merged, title="Measured", include_synthetic=False):
                      "romanising or garbling. The columns that still discriminate are script "
                      "purity (0.00 means nothing came out in the expected script) and the latency "
                      "columns. The score starts separating models the moment one of them is usable.")
+        lines.append("")
+    mixed_rows = [r for r in rows if r.get("kind") == "code-mixed"]
+    if mixed_rows:
+        lines.append("## Code-mixed speech: recall by script")
+        lines.append("")
+        lines.append("Inside a code-mixed sentence, a single WER hides which half of the sentence "
+                     "the model lost. These columns separate them: Indic-word recall counts the "
+                     "reference's Indic words that survive, Latin-word recall counts its English "
+                     "words, and English-word retention is the share of English words kept.")
+        lines.append("")
+        lines.append("| model | corpus | WER | Indic-word recall | English-word recall | English-word retention |")
+        lines.append("|---|---|---|---|---|---|")
+        for r in mixed_rows:
+            lines.append("| `%s` | %s | %s | %s | %s | %s |" % (
+                r["model"], r["suite"], _fmt(r["wer"], 3),
+                _fmt(r.get("indic_recall"), 2), _fmt(r.get("latin_recall"), 2),
+                _fmt(r.get("code_mix_fidelity"), 2)))
         lines.append("")
     cm = _code_mix_table(rows)
     if cm:

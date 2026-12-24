@@ -10,6 +10,7 @@ Machine: AMD EPYC 9655 96-Core Processor, 1 core(s), 1992 MB RAM, no GPU. Finger
 
 | model | corpus | n | WER | 95% CI | CER | script | STT p50 | STT p95 | RTF | time to first text | TTS | round-trip WER | turn latency | VTS |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `faster-whisper:tiny` | cm-bn-en | 12 | 1.017 | 0.95-1.09 | 0.903 | 0.00 | 3.36s | 6.44s | 0.164 | 417ms | `mms:bn` | 1.005 | 8.39s | **0.0** |
 | `faster-whisper:base` | fleurs-en | 12 | 0.104 | 0.02-0.24 | 0.054 | 1.00 | 763ms | 874ms | 0.109 | 668ms | `mms:en` | 0.264 | 2.16s | **21.9** |
 | `faster-whisper:tiny` | fleurs-en | 12 | 0.160 | 0.05-0.32 | 0.065 | 1.00 | 435ms | 529ms | 0.064 | 379ms | `mms:en` | 0.284 | 1.78s | **24.0** |
 | `faster-whisper:base` | fleurs-hi | 12 | 1.068 | 1.02-1.12 | 1.073 | 0.08 | 956ms | 18.98s | 0.328 | 3.84s | `mms:hi` | 1.078 | 4.05s | **0.0** |
@@ -18,6 +19,14 @@ Machine: AMD EPYC 9655 96-Core Processor, 1 core(s), 1992 MB RAM, no GPU. Finger
 | `faster-whisper:tiny` | fleurs-te | 12 | 1.270 | 1.05-1.60 | 1.016 | 0.00 | 5.45s | 7.28s | 0.555 | 930ms | `mms:te` | 1.113 | 8.19s | **0.0** |
 
 VTS is the Voice Turn Score: `100 x quality x 800/(800 + turn_ms)`, where quality is the geometric mean of `1 - WER` for speech in and `1 - round-trip WER` for speech out, and turn latency is STT finalize plus TTS time to first audio. The formula, its weights and how the ranking moves when they change are in `docs/METHOD.md`.
+
+## Code-mixed speech: recall by script
+
+Inside a code-mixed sentence, a single WER hides which half of the sentence the model lost. These columns separate them: Indic-word recall counts the reference's Indic words that survive, Latin-word recall counts its English words, and English-word retention is the share of English words kept.
+
+| model | corpus | WER | Indic-word recall | English-word recall | English-word retention |
+|---|---|---|---|---|---|
+| `faster-whisper:tiny` | cm-bn-en | 1.017 | 0.00 | 0.39 | 0.41 |
 
 ## Does the ranking survive a change of weights?
 
@@ -29,6 +38,7 @@ Each pipeline re-scored under six different judgements: latency budgets of 400, 
 | `faster-whisper:base / fleurs-en` | 2 | 2 | yes |
 | `faster-whisper:tiny / fleurs-te` | 3 | 3 | yes |
 | `faster-whisper:tiny / fleurs-hi` | 4 | 4 | yes |
-| `faster-whisper:base / fleurs-te` | 5 | 5 | yes |
-| `faster-whisper:base / fleurs-hi` | 6 | 6 | yes |
+| `faster-whisper:tiny / cm-bn-en` | 5 | 5 | yes |
+| `faster-whisper:base / fleurs-te` | 6 | 6 | yes |
+| `faster-whisper:base / fleurs-hi` | 7 | 7 | yes |
 

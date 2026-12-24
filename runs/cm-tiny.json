@@ -1,0 +1,579 @@
+{
+ "schema": "shruti/1",
+ "shruti_version": "0.1.0",
+ "created": "2026-12-24T07:30:16Z",
+ "environment": {
+  "python": "3.10.12",
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_model": "AMD EPYC 9655 96-Core Processor",
+  "cpu_count": 1,
+  "ram_mb": 1992,
+  "libs": {
+   "faster-whisper": "1.2.1",
+   "torch": "2.14.1+cpu",
+   "transformers": "5.20.2",
+   "numpy": "2.2.6",
+   "av": "17.1.0"
+  },
+  "gpu": null,
+  "fingerprint": "sha256:aa41bddc04dec5c1"
+ },
+ "config": {
+  "reps": 1,
+  "warmup": 1,
+  "limit": 12,
+  "probe_clips": 2,
+  "tts_clips": 6,
+  "budget_ms": 800.0,
+  "beam_size": 1,
+  "data": "data"
+ },
+ "runs": [
+  {
+   "id": "faster-whisper:tiny__+mms:bn__cm-bn-en",
+   "suite": "cm-bn-en",
+   "lang": "bn",
+   "kind": "code-mixed",
+   "stt": {
+    "spec": "faster-whisper:tiny",
+    "model": "Systran/faster-whisper-tiny",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 1,
+    "beam_size": 1,
+    "vad_filter": false,
+    "family": "faster-whisper"
+   },
+   "tts": {
+    "spec": "mms:bn",
+    "model": "facebook/mms-tts-ben",
+    "family": "mms-tts",
+    "lang": "bn",
+    "sample_rate": 16000,
+    "torch_threads": 1,
+    "streaming": false
+   },
+   "reps": 1,
+   "warmup": 1,
+   "synthetic": false,
+   "clips": [
+    {
+     "id": "cm-bn-en-0000",
+     "audio": "data/cm-bn-en/cm-bn-en-0000.flac",
+     "duration_s": 21.362,
+     "ref": "আমার মায়ের জন্য medicine বাবদ প্রতি মাসে almost পনেরো থেকে বিশ হাজার টাকা লাগতো। গত দুই month আগে তিনি দুনিয়া থেকে বিদায় নেন। মা মারা যাওয়ার কারণে, আমার তো এখন প্রতিমাসে পনেরো থেকে বিশ হাজার টাকা extra থাকার কথা!",
+     "hyp": "Amarma Erjonno Medisimba Boat, Toti Mashe, almost Ponerobite ke Bishhazatta galakto. Goto duimant age, timiduniyate ke Bidainen. Amarajawar karone, Amat hakom Toti Mashe Ponerotte ke Bishhazatta ke X-Tatta kar kota.",
+     "wer": 0.9743589743589743,
+     "cer": 0.9425287356321839,
+     "wer_excl_numerals": 0.9743589743589743,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.25,
+     "script_recall": {
+      "indic": {
+       "n": 35,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 4,
+       "kept": 1,
+       "recall": 0.25
+      }
+     },
+     "stt_ms": 660.3,
+     "stt_ms_all": [
+      660.3
+     ],
+     "rtf": 0.0309
+    },
+    {
+     "id": "cm-bn-en-0001",
+     "audio": "data/cm-bn-en/cm-bn-en-0001.flac",
+     "duration_s": 22.152,
+     "ref": "স্যারের কথার summary হল- মানুষ যখন চলে যায়, তার রিযক্বের অংশও সাথে করে নিয়ে যায়। অর্থাৎ ভাই-বোন, relatives, পিতা-মাতার রিযিক্বের অংশ আপনার income এর  মধ্যেই দেওয়া থাকে। আপনি যদি তাদের জন্য খরচ না করেন, তাহলে বরাদ্দকৃত অংশ আপনার মূল টাকায় add হবে।",
+     "hyp": "Sarekothar Samari Holog Manus Jokom Cholejai Tahrr Rizikar Onshawshate Kuraniejai Tahrr Bhai Boom Relatives Pita Matar Rizikar Onshawapnar in Kamermobdai Dawatake Please download us subscribe to our channel for more fun videos.",
+     "wer": 0.9772727272727273,
+     "cer": 0.9547738693467337,
+     "wer_excl_numerals": 0.9772727272727273,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.25,
+     "script_recall": {
+      "indic": {
+       "n": 40,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 4,
+       "kept": 1,
+       "recall": 0.25
+      }
+     },
+     "stt_ms": 7999.2,
+     "stt_ms_all": [
+      7999.2
+     ],
+     "rtf": 0.3611
+    },
+    {
+     "id": "cm-bn-en-0002",
+     "audio": "data/cm-bn-en/cm-bn-en-0002.flac",
+     "duration_s": 18.019,
+     "ref": "lab এ সকল ল্যাব member দের মধ্যে দায়িত্ব সবসময় equally ভাগ করে দেওয়া হয়। এতে দেখা যায় সকলেই ল্যাবের কাজে সমানভাবে expert হয়। এটাই বুয়েটকে অন্য সকল বিশ্ববিদ্যালয় থেকে separate করে।",
+     "hyp": "Labe, Shokal, Lab, Member, Dermodde, Dite, Sobsome, Iquali, Bakkore, Daoahoi. Ethe, Deka Zai, Shokale, Lab, Khaats, Soman, Baba, Expert, Hei. Ethei, Buet, Ke, Onno, Shokal, Vishwet, Daloi, Teke, Sabar, Yidh, Kore.",
+     "wer": 1.0,
+     "cer": 0.8766233766233766,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.6,
+     "script_recall": {
+      "indic": {
+       "n": 26,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 5,
+       "kept": 3,
+       "recall": 0.6
+      }
+     },
+     "stt_ms": 5034.4,
+     "stt_ms_all": [
+      5034.4
+     ],
+     "rtf": 0.2794
+    },
+    {
+     "id": "cm-bn-en-0003",
+     "audio": "data/cm-bn-en/cm-bn-en-0003.flac",
+     "duration_s": 19.18,
+     "ref": "ছবিতে দেখা যাচ্ছে আমরা দুইজন ল্যাবের কাজে busy।বাকি দুইজন আল্লাহর কাছে মোনাজাতে busy। EEE ল্যাব যে আল্লাহর সহায় ছাড়া মেলানো possible না এটা অনেকেই জানে না। জুনিয়রদের এই hack শিখিয়ে দিচ্ছি. ",
+     "hyp": "2.Bets.2.1. 3.4.1.4.2.3.1.1. 2.3.3.1.1.9.1.4.1.1.3.1.1.1.",
+     "wer": 1.0,
+     "cer": 0.9810126582278481,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.0,
+     "script_recall": {
+      "indic": {
+       "n": 27,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 5,
+       "kept": 0,
+       "recall": 0.0
+      }
+     },
+     "stt_ms": 4722.9,
+     "stt_ms_all": [
+      4722.9
+     ],
+     "rtf": 0.2462
+    },
+    {
+     "id": "cm-bn-en-0004",
+     "audio": "data/cm-bn-en/cm-bn-en-0004.flac",
+     "duration_s": 16.997,
+     "ref": "ল্যাবের দুইজনকে always আল্লাহর কাছে দুয়া প্রার্থনার দায়িত্ব  দিবা। ল্যাবের বাকি দুইজনকে আমরা first  year এর পর থেকে দেখি নাই। কেউ তাদের খোঁজ পেলে আমাদের inform করবেন। ",
+     "hyp": "Labour 2 John K. Oliver's Allahurka 2 Apropos on a died 3 days ago. Labour Baki 2 John K. Amra 1st year for death. K. O Tadell Kuchpele Amadir Inform Corbin",
+     "wer": 1.1481481481481481,
+     "cer": 0.9124087591240876,
+     "wer_excl_numerals": 0.9629629629629629,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.5,
+     "script_recall": {
+      "indic": {
+       "n": 23,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 4,
+       "kept": 2,
+       "recall": 0.5
+      }
+     },
+     "stt_ms": 503.3,
+     "stt_ms_all": [
+      503.3
+     ],
+     "rtf": 0.0296
+    },
+    {
+     "id": "cm-bn-en-0005",
+     "audio": "data/cm-bn-en/cm-bn-en-0005.flac",
+     "duration_s": 21.711,
+     "ref": "Android operating system এ চলা ফোন থেকে ব্যক্তিগত বিভিন্ন তথ্য চুরি করতে সক্ষম দুটি app এর সন্ধান পেয়েছে সাইবার নিরাপত্তা প্রতিষ্ঠান. প্রতিষ্ঠানটির তথ্যমতে, app দুটি install করার পর চালু না করলেও নিয়মিত তথ্য collect করতে থাকে ।",
+     "hyp": "Android operating system is a small issue, but it is not a problem to be seen in the phone. The software is not available in the shop, but the app is not available in the shop. The software is not available in the shop, but the app is not available in the shop.",
+     "wer": 1.3611111111111112,
+     "cer": 0.9105263157894737,
+     "wer_excl_numerals": 1.3611111111111112,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.7142857142857143,
+     "script_recall": {
+      "indic": {
+       "n": 29,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 7,
+       "kept": 5,
+       "recall": 0.7142857142857143
+      }
+     },
+     "stt_ms": 3093.3,
+     "stt_ms_all": [
+      3093.3
+     ],
+     "rtf": 0.1425
+    },
+    {
+     "id": "cm-bn-en-0006",
+     "audio": "data/cm-bn-en/cm-bn-en-0006.flac",
+     "duration_s": 23.475,
+     "ref": "গুগলের নিরাপত্তাব্যবস্থা এড়িয়ে playstore এ জায়গা করে নেওয়ায় এরই মধ্যে প্রায় ১৫ লাখবার download হয়েছে app দুটি। এক blog বার্তায় প্রাডিও জানিয়েছে, গোপনে information collect করতে capable app দুটি হলো ‘File recovery and data recovery।",
+     "hyp": "Google Air Nehrapata Web Hostai Area Play Store Jai Gakore Nehwai Air Mod Deep Prime Pono Rolakbar Download HOS app duty Aque Block Barthai Pradiyo Janiya, Gophone Information Collect, Kappa Ball app duty hello, file recovery and data recovery",
+     "wer": 0.8285714285714286,
+     "cer": 0.6666666666666666,
+     "wer_excl_numerals": 0.8529411764705882,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.7692307692307693,
+     "script_recall": {
+      "indic": {
+       "n": 21,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 13,
+       "kept": 10,
+       "recall": 0.7692307692307693
+      }
+     },
+     "stt_ms": 3618.7,
+     "stt_ms_all": [
+      3618.7
+     ],
+     "rtf": 0.1541
+    },
+    {
+     "id": "cm-bn-en-0007",
+     "audio": "data/cm-bn-en/cm-bn-en-0007.flac",
+     "duration_s": 18.39,
+     "ref": "File ব্যবস্থাপনা এবং মুছে ফেলা তথ্য উদ্ধারের জন্য ব্যবহৃত app দুটির code  পর্যালোচনা করে দেখা গেছে, install করলেই ব্যবহারকারীদের অজান্তে যেকোনো সময় চালু হতে পারে app গুলো। ",
+     "hyp": "Files Baba Sta Pona, Musefala Toto, Dharajon No, Beburi Tapp Duchi Kurt, Haurjala Sanna Kura, Dekha Gese, In a stall, Kalli Baba Harkar Dher, Ojantai, Jekunosomoi, Chalohote Pare, App Gulu.",
+     "wer": 1.0740740740740742,
+     "cer": 0.9370629370629371,
+     "wer_excl_numerals": 1.0740740740740742,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.4,
+     "script_recall": {
+      "indic": {
+       "n": 22,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 5,
+       "kept": 1,
+       "recall": 0.2
+      }
+     },
+     "stt_ms": 4066.3,
+     "stt_ms_all": [
+      4066.3
+     ],
+     "rtf": 0.2211
+    },
+    {
+     "id": "cm-bn-en-0008",
+     "audio": "data/cm-bn-en/cm-bn-en-0008.flac",
+     "duration_s": 22.663,
+     "ref": "চালু হওয়ার পর phone number, ছবি, Audio and video, ফোনের মডেল, network operator এর আইপি ঠিকানাসহ বিভিন্ন তথ্য সংগ্রহ করে নির্দিষ্ট সার্ভারে নিয়মিত পাঠিয়ে দেয়। ফলে দূর থেকেই তথ্যগুলো দেখতে পারে cyber অপরাধীরা। ",
+     "hyp": "Salohar, Porn Number, Sobe, Odyu and Video, Funer Model, Network Operator, IPET Kanashoha, Living knot Softaw song rocker in a倔 staw sarvare neometapat yein Folle durte ké togulu dektifare Saibara ofrohradaria",
+     "wer": 0.8484848484848485,
+     "cer": 0.838150289017341,
+     "wer_excl_numerals": 0.8484848484848485,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.625,
+     "script_recall": {
+      "indic": {
+       "n": 25,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 8,
+       "kept": 5,
+       "recall": 0.625
+      }
+     },
+     "stt_ms": 5158.6,
+     "stt_ms_all": [
+      5158.6
+     ],
+     "rtf": 0.2276
+    },
+    {
+     "id": "cm-bn-en-0009",
+     "audio": "data/cm-bn-en/cm-bn-en-0009.flac",
+     "duration_s": 18.53,
+     "ref": "আর তাই বিশ্বের বিভিন্ন প্রান্তে থাকা android ব্যবহারকারীরা নিরাপত্তাহীনতায় রয়েছেন। ক্ষতিকর app দুটির বিষয়ে গুগলকে সাবধান করলেও এখনো app গুলো গুগলের play store এ পাওয়া যাচ্ছে। ",
+     "hyp": "R, Thai bisher bivinno prante taka android bavahar karira nirapattahinota eroetzen Kotikor app duty bishoet google ke sabdam kulleo ekhono app gul o google play studio paojahtze",
+     "wer": 0.9615384615384616,
+     "cer": 0.9072847682119205,
+     "wer_excl_numerals": 0.9615384615384616,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.8,
+     "script_recall": {
+      "indic": {
+       "n": 21,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 5,
+       "kept": 4,
+       "recall": 0.8
+      }
+     },
+     "stt_ms": 2776.9,
+     "stt_ms_all": [
+      2776.9
+     ],
+     "rtf": 0.1499
+    },
+    {
+     "id": "cm-bn-en-0010",
+     "audio": "data/cm-bn-en/cm-bn-en-0010.flac",
+     "duration_s": 23.29,
+     "ref": "App গুলো phone থেকে দ্রুত মুছে ফেলার পরামর্শ দিয়েছেন প্রাডিওর নিরাপত্তা বিশেষজ্ঞরা। ক্ষতিকর app থেকে রক্ষা পেতে app নামানোর আগে কোন কোন instrument ব্যবহারের অনুমতি চাচ্ছে, তা পর্যালোচনার পাশাপাশি নির্মাতাদের বিষয়ে online এ খোঁজখবর নিতে পরামর্শ দিয়েছেন তাঁরা।",
+     "hyp": "FGULO FUNTEKED RUTO MUSEFELAR PARAMOS SHODIETEN PRADIOR NIRAPOTTA BISESHAKGORA KOTIGOR EFTKERA KAPETE EFTNAMANOR AGE KUNO KUNO INESTROMENTIBABAHARAR ONU MUTITATCHE TAPPOR ZALOZANAR PASHA PASHA PASI NIRMATADER BISHO EONLANE KUTCHGABONNITA PARAMOS SHODIETEN TARA",
+     "wer": 1.0,
+     "cer": 0.9819004524886877,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.0,
+     "script_recall": {
+      "indic": {
+       "n": 32,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 6,
+       "kept": 0,
+       "recall": 0.0
+      }
+     },
+     "stt_ms": 896.9,
+     "stt_ms_all": [
+      896.9
+     ],
+     "rtf": 0.0385
+    },
+    {
+     "id": "cm-bn-en-0011",
+     "audio": "data/cm-bn-en/cm-bn-en-0011.flac",
+     "duration_s": 22.105,
+     "ref": "প্রাত্যহিক যোগাযোগের জন্য আমরা অনেকেই messenger app ব্যবহার করে থাকি। তবে অনেক সময় messenger এ যুক্ত থাকা বিভিন্ন account থেকে একসঙ্গে একাধিক অনাকাঙ্ক্ষিত বা spam বার্তা পাঠানো হয়। বার্তাগুলোর কারণে বিব্রতকর পরিস্থিতির পাশাপাশি security ঝুঁকির আশঙ্কাও থাকে।",
+     "hyp": "Prattohi, Juga, Juga, Juga, Jogh, Amra, Oni, K Massandra, Bevahar, Kore, Taki. So, oniqsomai, Massandra, Jukta, Taka, Bivin, Kaunti, Kakshung, Kadek, Ona, Kankitoba, Spamparta, Patanohoi. Bhartakulur, Karunai, Bivdhotok, and Polistir, Pasha, Pashapashi, Siko, Vity Jukir, Ashung, Kao, Taka.",
+     "wer": 1.027027027027027,
+     "cer": 0.9318181818181818,
+     "wer_excl_numerals": 1.027027027027027,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.0,
+     "script_recall": {
+      "indic": {
+       "n": 31,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 6,
+       "kept": 0,
+       "recall": 0.0
+      }
+     },
+     "stt_ms": 2042.8,
+     "stt_ms_all": [
+      2042.8
+     ],
+     "rtf": 0.0924
+    }
+   ],
+   "ttft": {
+    "available": true,
+    "per_clip": [
+     {
+      "available": true,
+      "ttft_ms": 375.7,
+      "prefix_s": 2.0,
+      "text": "Amar",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 365.3,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.0,
+        "ms": 402.3,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.5,
+        "ms": 386.3,
+        "chars": 0
+       },
+       {
+        "prefix_s": 2.0,
+        "ms": 375.7,
+        "chars": 4
+       }
+      ],
+      "id": "cm-bn-en-0000"
+     },
+     {
+      "available": true,
+      "ttft_ms": 458.1,
+      "prefix_s": 1.5,
+      "text": "sorry",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 347.6,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.0,
+        "ms": 379.5,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.5,
+        "ms": 458.1,
+        "chars": 5
+       }
+      ],
+      "id": "cm-bn-en-0001"
+     }
+    ],
+    "p50_ms": 416.9,
+    "p95_ms": 453.98,
+    "probed": 2,
+    "found": 2
+   },
+   "tts_clips": [
+    {
+     "id": "cm-bn-en-0000",
+     "text": "আমার মায়ের জন্য medicine বাবদ প্রতি মাসে almost পনেরো থেকে বিশ হাজার টাকা লাগতো। গত দুই month আগে তিনি দুনিয়া থেকে বিদায় নেন। মা মারা যাওয়ার কারণে, আমার তো এখন প্রতিমাসে পনেরো থেকে বিশ হাজার টাকা extra থাকার কথা!",
+     "audio_s": 15.056,
+     "synth_ms": 4825.7,
+     "rtfa": 0.3205,
+     "wav": "/tmp/shruti-run-w_ei111w/tts-cm-bn-en-000.wav",
+     "roundtrip_hyp": "Amar Mahjunno, Bab Proti Mashek Ponerothi ki, Bishaja Takar lagototu dhuji age, tini dhunihethi ki bidanen mamajar. Karone Amatau ekon Proti Mashek Ponerothi ki, Nishaja Takatakar kohta.",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "cm-bn-en-0001",
+     "text": "স্যারের কথার summary হল- মানুষ যখন চলে যায়, তার রিযক্বের অংশও সাথে করে নিয়ে যায়। অর্থাৎ ভাই-বোন, relatives, পিতা-মাতার রিযিক্বের অংশ আপনার income এর  মধ্যেই দেওয়া থাকে। আপনি যদি তাদের জন্য খরচ না করেন, তাহলে বরাদ্দকৃত অংশ আপনার মূল টাকায় add হবে।",
+     "audio_s": 21.104,
+     "synth_ms": 7231.0,
+     "rtfa": 0.3426,
+     "wav": "/tmp/shruti-run-w_ei111w/tts-cm-bn-en-001.wav",
+     "roundtrip_hyp": "Sharelevo Quthaar grhola Manuel Chowhun Chole Jaatari Khar geogameshi Shout oke Ne steel Bahratakalvo",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "cm-bn-en-0002",
+     "text": "lab এ সকল ল্যাব member দের মধ্যে দায়িত্ব সবসময় equally ভাগ করে দেওয়া হয়। এতে দেখা যায় সকলেই ল্যাবের কাজে সমানভাবে expert হয়। এটাই বুয়েটকে অন্য সকল বিশ্ববিদ্যালয় থেকে separate করে।",
+     "audio_s": 14.016,
+     "synth_ms": 3838.3,
+     "rtfa": 0.2739,
+     "wav": "/tmp/shruti-run-w_ei111w/tts-cm-bn-en-002.wav",
+     "roundtrip_hyp": "illsha kohlrab, では mode daita shabsham, bhakkuri dha hutiti dha ka, jashokuri rabir ka ji shaman bhavi ko itaibret ki onno shakur bishabi dhauthe kikori.",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "cm-bn-en-0003",
+     "text": "ছবিতে দেখা যাচ্ছে আমরা দুইজন ল্যাবের কাজে busy।বাকি দুইজন আল্লাহর কাছে মোনাজাতে busy। EEE ল্যাব যে আল্লাহর সহায় ছাড়া মেলানো possible না এটা অনেকেই জানে না। জুনিয়রদের এই hack শিখিয়ে দিচ্ছি. ",
+     "audio_s": 12.736,
+     "synth_ms": 3596.4,
+     "rtfa": 0.2824,
+     "wav": "/tmp/shruti-run-w_ei111w/tts-cm-bn-en-003.wav",
+     "roundtrip_hyp": "兄弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟弟",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "cm-bn-en-0004",
+     "text": "ল্যাবের দুইজনকে always আল্লাহর কাছে দুয়া প্রার্থনার দায়িত্ব  দিবা। ল্যাবের বাকি দুইজনকে আমরা first  year এর পর থেকে দেখি নাই। কেউ তাদের খোঁজ পেলে আমাদের inform করবেন। ",
+     "audio_s": 12.256,
+     "synth_ms": 5244.5,
+     "rtfa": 0.4279,
+     "wav": "/tmp/shruti-run-w_ei111w/tts-cm-bn-en-004.wav",
+     "roundtrip_hyp": "Lejaway 2JN, Allahu ta-chi 2- nerpara thona da-to Divar-leaway 2JN Amra Eerpothai te je te je khojpeRe Amar-le koroven",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "cm-bn-en-0005",
+     "text": "Android operating system এ চলা ফোন থেকে ব্যক্তিগত বিভিন্ন তথ্য চুরি করতে সক্ষম দুটি app এর সন্ধান পেয়েছে সাইবার নিরাপত্তা প্রতিষ্ঠান. প্রতিষ্ঠানটির তথ্যমতে, app দুটি install করার পর চালু না করলেও নিয়মিত তথ্য collect করতে থাকে ।",
+     "audio_s": 20.032,
+     "synth_ms": 6520.2,
+     "rtfa": 0.3255,
+     "wav": "/tmp/shruti-run-w_ei111w/tts-cm-bn-en-005.wav",
+     "roundtrip_hyp": "ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala, ㄹchala,",
+     "roundtrip_wer": 1.0277777777777777
+    }
+   ],
+   "aggregate": {
+    "n": 12,
+    "errors": 0,
+    "audio_s": 247.87,
+    "wer_mean": 1.0167155667155665,
+    "wer_median": 1.0,
+    "wer_ci": [
+     0.946658742492076,
+     1.094588311254978
+    ],
+    "wer_excl_numerals": 1.0033142802750643,
+    "cer_mean": 0.9033964175007866,
+    "script_purity": 0.0,
+    "code_mix_fidelity": 0.4090430402930403,
+    "indic_recall": 0.0,
+    "latin_recall": 0.3923763736263737,
+    "stt_ms_p50": 3356.0,
+    "stt_ms_p95": 6436.869999999998,
+    "rtf_mean": 0.16444166666666665,
+    "ttft_p50_ms": 416.9,
+    "ttft_p95_ms": 453.98,
+    "tts": {
+     "n": 6,
+     "synth_ms_p50": 5035.1,
+     "rtfa_p50": 0.323,
+     "audio_s": 95.2,
+     "roundtrip_wer": 1.0046296296296295,
+     "roundtrip_ci": [
+      1.0,
+      1.0138888888888888
+     ]
+    }
+   },
+   "score": {
+    "vts": 0.0,
+    "quality": 0.0,
+    "quality_stt": 0.0,
+    "quality_tts": 0.0,
+    "turn_ms": 8391.1,
+    "latency_credit": 0.08704072417882516,
+    "budget_ms": 800.0,
+    "quality_mode": "geometric"
+   }
+  }
+ ]
+}

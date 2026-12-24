@@ -29,10 +29,11 @@ footer{margin-top:56px;color:var(--dim);font-size:13px;border-top:1px solid var(
 <div class="kpi"><div class="v">24.0</div><div class="k">best VTS, faster-whisper:tiny on fleurs-en</div></div>
 <div class="kpi"><div class="v">0.160</div><div class="k">word error rate, same run</div></div>
 <div class="kpi"><div class="v">1.78s</div><div class="k">turn latency, speech end to reply audio</div></div>
-<div class="kpi"><div class="v">3</div><div class="k">corpora measured</div></div>
+<div class="kpi"><div class="v">4</div><div class="k">corpora measured</div></div>
 </div>
 <h2>Every pipeline, every corpus</h2>
 <table><thead><tr><th>model</th><th>corpus</th><th>n</th><th>WER</th><th>CER</th><th>script</th><th>STT p50</th><th>RTF</th><th>first text</th><th>TTS</th><th>round-trip WER</th><th>turn</th><th>VTS</th></tr></thead><tbody>
+<tr><td><code>faster-whisper:tiny</code></td><td>cm-bn-en</td><td class="num">12</td><td class="num">1.017</td><td class="num">0.903</td><td class="num">0.00</td><td class="num">3.36s</td><td class="num">0.164</td><td class="num">417ms</td><td><code>mms:bn</code></td><td class="num">1.005</td><td class="num">8.39s</td><td class="num"><b>0.0</b></td></tr>
 <tr><td><code>faster-whisper:base</code></td><td>fleurs-en</td><td class="num">12</td><td class="num">0.104</td><td class="num">0.054</td><td class="num">1.00</td><td class="num">763ms</td><td class="num">0.109</td><td class="num">668ms</td><td><code>mms:en</code></td><td class="num">0.264</td><td class="num">2.16s</td><td class="num"><b>21.9</b></td></tr>
 <tr><td><code>faster-whisper:tiny</code></td><td>fleurs-en</td><td class="num">12</td><td class="num">0.160</td><td class="num">0.065</td><td class="num">1.00</td><td class="num">435ms</td><td class="num">0.064</td><td class="num">379ms</td><td><code>mms:en</code></td><td class="num">0.284</td><td class="num">1.78s</td><td class="num"><b>24.0</b></td></tr>
 <tr><td><code>faster-whisper:base</code></td><td>fleurs-hi</td><td class="num">12</td><td class="num">1.068</td><td class="num">1.073</td><td class="num">0.08</td><td class="num">956ms</td><td class="num">0.328</td><td class="num">3.84s</td><td><code>mms:hi</code></td><td class="num">1.078</td><td class="num">4.05s</td><td class="num"><b>0.0</b></td></tr>
