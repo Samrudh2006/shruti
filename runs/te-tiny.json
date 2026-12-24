@@ -1,0 +1,564 @@
+{
+ "schema": "shruti/1",
+ "shruti_version": "0.1.0",
+ "created": "2026-12-24T07:21:28Z",
+ "environment": {
+  "python": "3.10.12",
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_model": "AMD EPYC 9655 96-Core Processor",
+  "cpu_count": 1,
+  "ram_mb": 1992,
+  "libs": {
+   "faster-whisper": "1.2.1",
+   "torch": "2.14.1+cpu",
+   "transformers": "5.20.2",
+   "numpy": "2.2.6",
+   "av": "17.1.0"
+  },
+  "gpu": null,
+  "fingerprint": "sha256:aa41bddc04dec5c1"
+ },
+ "config": {
+  "reps": 1,
+  "warmup": 1,
+  "limit": 12,
+  "probe_clips": 2,
+  "tts_clips": 6,
+  "budget_ms": 800.0,
+  "beam_size": 1,
+  "data": "data"
+ },
+ "runs": [
+  {
+   "id": "faster-whisper:tiny__+mms:te__fleurs-te",
+   "suite": "fleurs-te",
+   "lang": "te",
+   "kind": "monolingual",
+   "stt": {
+    "spec": "faster-whisper:tiny",
+    "model": "Systran/faster-whisper-tiny",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 1,
+    "beam_size": 1,
+    "vad_filter": false,
+    "family": "faster-whisper"
+   },
+   "tts": {
+    "spec": "mms:te",
+    "model": "facebook/mms-tts-tel",
+    "family": "mms-tts",
+    "lang": "te",
+    "sample_rate": 16000,
+    "torch_threads": 1,
+    "streaming": false
+   },
+   "reps": 1,
+   "warmup": 1,
+   "synthetic": false,
+   "clips": [
+    {
+     "id": "fleurs-te-0000",
+     "audio": "data/fleurs-te/fleurs-te-0000.wav",
+     "duration_s": 10.98,
+     "ref": "చాలా సందర్భాల్లో విదేశాల్లో ఒక గ్యాప్ ఇయర్ కోర్సులో చేరడం వల్ల మీ స్వంత దేశంలో తిరిగి ఉన్నత విద్యకు వెళ్లే మీ అవకాశాలను మెరుగుపరుచుకోవచ్చు",
+     "hyp": "ndrbalu, video is a low bokeh gap yer course low charer mulla misfanta de samla tiri ki bunna tivit joku vele mi a bokeh saala no merugu parchu ko bachu",
+     "wer": 1.5789473684210527,
+     "cer": 1.0166666666666666,
+     "wer_excl_numerals": 1.5789473684210527,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 19,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 5342.0,
+     "stt_ms_all": [
+      5342.0
+     ],
+     "rtf": 0.4865
+    },
+    {
+     "id": "fleurs-te-0001",
+     "audio": "data/fleurs-te/fleurs-te-0001.wav",
+     "duration_s": 3.84,
+     "ref": "అది నాకు అర్థం కాలేదు ఖచ్చితంగా న్యాయం కాదు",
+     "hyp": "Ədzín akartam galadukhachthanga nyaym kaduk",
+     "wer": 1.0,
+     "cer": 1.054054054054054,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 7,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 3958.7,
+     "stt_ms_all": [
+      3958.7
+     ],
+     "rtf": 1.0309
+    },
+    {
+     "id": "fleurs-te-0002",
+     "audio": "data/fleurs-te/fleurs-te-0002.wav",
+     "duration_s": 13.56,
+     "ref": "point marion మరియు fairmont మధ్య సాగిన buffalo-pittsburgh రహదారిలో చాలా సవాలుగా ఉండే డ్రైవింగ్ పరిస్థితులు ఉంటాయి ఇది నిర్మాణుష్యమైన backwoods భూభాగం గుండా వెళుతుంది",
+     "hyp": "0.3MOREED F종at Magya Sagginger 1.5 multiply ˈ38 Mao sq. 3 m",
+     "wer": 1.0,
+     "cer": 0.9310344827586207,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.0,
+     "script_recall": {
+      "indic": {
+       "n": 15,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 6,
+       "kept": 0,
+       "recall": 0.0
+      }
+     },
+     "stt_ms": 6330.3,
+     "stt_ms_all": [
+      6330.3
+     ],
+     "rtf": 0.4668
+    },
+    {
+     "id": "fleurs-te-0003",
+     "audio": "data/fleurs-te/fleurs-te-0003.wav",
+     "duration_s": 4.2,
+     "ref": "ఆర్థోడాక్స్ క్రిస్టియన్ మోల్డోవాలో ప్రధాన మతంగా ఉంది",
+     "hyp": "õrtodox christian mildo alo pradana matanga ondi",
+     "wer": 1.1666666666666667,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.1666666666666667,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 6,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 4367.5,
+     "stt_ms_all": [
+      4367.5
+     ],
+     "rtf": 1.0399
+    },
+    {
+     "id": "fleurs-te-0004",
+     "audio": "data/fleurs-te/fleurs-te-0004.wav",
+     "duration_s": 12.78,
+     "ref": "నేను నా సోదరిని ఇంకా ఆమె స్నేహితుడిని కోల్పోయాను నా మార్గంలో వీల్చైర్లలో ఇద్దరు వికలాంగులు ఉన్నారు అందరు వ్యక్తులు దూకుతూ వారిని నెడుతున్నారు అని armand versace చెప్పారు",
+     "hyp": "� �",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": null,
+     "code_mix_fidelity": 0.0,
+     "script_recall": {
+      "indic": {
+       "n": 20,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 2,
+       "kept": 0,
+       "recall": 0.0
+      }
+     },
+     "stt_ms": 1059.0,
+     "stt_ms_all": [
+      1059.0
+     ],
+     "rtf": 0.0829
+    },
+    {
+     "id": "fleurs-te-0005",
+     "audio": "data/fleurs-te/fleurs-te-0005.wav",
+     "duration_s": 6.6,
+     "ref": "వేల మైళ్ల దూరంలో ఉన్న ఎవరినైనా మీరు కాల్ చేసినప్పుడు మీరు ఒక శాటిలైట్ ని ఉపయోగిస్తున్నారు",
+     "hyp": "yrw م اللa dur piano nai yrwren a enДа mir khaul jäsnaplu miru seatlets ne ba yrw",
+     "wer": 1.3076923076923077,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.3076923076923077,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 13,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 5977.2,
+     "stt_ms_all": [
+      5977.2
+     ],
+     "rtf": 0.9056
+    },
+    {
+     "id": "fleurs-te-0006",
+     "audio": "data/fleurs-te/fleurs-te-0006.wav",
+     "duration_s": 9.96,
+     "ref": "దయచేసి ఈ ప్రదేశాన్ని తగిన విధంగా గౌరవించి పవిత్రంగా భావించండి holocaust లేదా nazis గురించి వేళాకోళం చేయకండి",
+     "hyp": "8.9 個月ừa 五月一定共同 3 個月 4 個月 5 個月 15 個月 6 個月 9 個月 9 個月 13 個月 13 個月 7 個月 9 個月 4 個月 9 10 個月 9 個月 11 個月 9 個月 6",
+     "wer": 2.7142857142857144,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.2857142857142858,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.0,
+     "script_recall": {
+      "indic": {
+       "n": 12,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 2,
+       "kept": 0,
+       "recall": 0.0
+      }
+     },
+     "stt_ms": 7999.1,
+     "stt_ms_all": [
+      7999.1
+     ],
+     "rtf": 0.8031
+    },
+    {
+     "id": "fleurs-te-0007",
+     "audio": "data/fleurs-te/fleurs-te-0007.wav",
+     "duration_s": 12.42,
+     "ref": "కీటకాలు గాలిలోకి తీసుకువెళ్ళే మొదటి జంతువులు వాటి ఎగిరే సామర్థ్యం శత్రువులను మరింత సులభంగా తప్పించుకోవడానికి ఆహారం మరియు సహచరులను మరింత సమర్థవంతంగా కనుగొనడంలో సహాయపడింది",
+     "hyp": "Geeta część, Таєisationnin ÖL 3-📺 1-2📺 폰 2-3 happens in the same frame 1-2-3 happens in this frame 90 ml mutual precision 1-2這樣",
+     "wer": 1.4736842105263157,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 19,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 5549.1,
+     "stt_ms_all": [
+      5549.1
+     ],
+     "rtf": 0.4468
+    },
+    {
+     "id": "fleurs-te-0008",
+     "audio": "data/fleurs-te/fleurs-te-0008.wav",
+     "duration_s": 7.98,
+     "ref": "ఇది సాధారణ ఆచారంగా మారింది కానీ ఇనుము బండ్ల యొక్క చెక్క చక్రాలపై మరింత అరుగుదల కలిగించింది",
+     "hyp": "idsahadarana achaaramga marindikani 姨模 bhandlai ochka chefkar 茶 karalapay marindta arudala kali henshinni",
+     "wer": 1.0,
+     "cer": 1.1923076923076923,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 13,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 6168.9,
+     "stt_ms_all": [
+      6168.9
+     ],
+     "rtf": 0.773
+    },
+    {
+     "id": "fleurs-te-0009",
+     "audio": "data/fleurs-te/fleurs-te-0009.wav",
+     "duration_s": 15.78,
+     "ref": "ఉపసంస్కృతి యొక్క సభ్యులు తమ సభ్యత్వాన్ని ఒక విభిన్న మరియు ఆధునికత పద్దతులు మరియు యాస భాషలో ఉండే సంకేత రూప శైలితో తెలియపరుస్తారు",
+     "hyp": "",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": null,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 18,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 6684.0,
+     "stt_ms_all": [
+      6684.0
+     ],
+     "rtf": 0.4236
+    },
+    {
+     "id": "fleurs-te-0010",
+     "audio": "data/fleurs-te/fleurs-te-0010.wav",
+     "duration_s": 16.56,
+     "ref": "పోలాండ్ పురుషుల దృష్టి లోపం ఉన్న స్కీయర్ మాకీజ్ క్రెజెల్ మరియు గైడ్ అన్నా ఒగార్జిన్స్‌కా సూపర్-gలో పదమూడవ స్థానంలో నిలిచారు. పురుషుల సిట్టింగ్ సూపర్-gలో దక్షిణ కొరియాకు చెందిన జోంగ్ సియోర్క్ పార్క్ ఇరవై నాలుగో స్థానంలో నిలిచింది",
+     "hyp": "Pollan, Purişila, Durycila, Pammuna, Skier, Maki, Scrasal, Mario, Gaid, Anna, Ogazinska, Superjilop, Padma, Loestana, Niliceiro, Purişila, Sittings, Superjilop, Daksir, Koriya, Kucen, John, Seer, Part, Eraweena, Alboestana, Niliceindi.",
+     "wer": 1.0,
+     "cer": 0.9948979591836735,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 29,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 1656.1,
+     "stt_ms_all": [
+      1656.1
+     ],
+     "rtf": 0.1
+    },
+    {
+     "id": "fleurs-te-0011",
+     "audio": "data/fleurs-te/fleurs-te-0011.wav",
+     "duration_s": 9.48,
+     "ref": "మీరు చలికాలంలో ఆర్కిటిక్ లేదా అంటార్క్టిక్ ప్రదేశాలని సందర్శిస్తే మీరు పోలార్ రాత్రిని అనుభూతి చెందుతారు అంటే సూర్యుడు హారీజన్ పైకి ఉదయించడు",
+     "hyp": "",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": null,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 17,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 989.4,
+     "stt_ms_all": [
+      989.4
+     ],
+     "rtf": 0.1044
+    }
+   ],
+   "ttft": {
+    "available": true,
+    "per_clip": [
+     {
+      "available": true,
+      "ttft_ms": 1261.5,
+      "prefix_s": 1.0,
+      "text": "嬉嬉",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 2303.0,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.0,
+        "ms": 1261.5,
+        "chars": 2
+       }
+      ],
+      "id": "fleurs-te-0000"
+     },
+     {
+      "available": true,
+      "ttft_ms": 598.5,
+      "prefix_s": 1.0,
+      "text": "Adina!",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 343.2,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.0,
+        "ms": 598.5,
+        "chars": 6
+       }
+      ],
+      "id": "fleurs-te-0001"
+     }
+    ],
+    "p50_ms": 930.0,
+    "p95_ms": 1228.35,
+    "probed": 2,
+    "found": 2
+   },
+   "tts_clips": [
+    {
+     "id": "fleurs-te-0000",
+     "text": "చాలా సందర్భాల్లో విదేశాల్లో ఒక గ్యాప్ ఇయర్ కోర్సులో చేరడం వల్ల మీ స్వంత దేశంలో తిరిగి ఉన్నత విద్యకు వెళ్లే మీ అవకాశాలను మెరుగుపరుచుకోవచ్చు",
+     "audio_s": 11.12,
+     "synth_ms": 3110.6,
+     "rtfa": 0.2797,
+     "wav": "/tmp/shruti-run-me7f0pz7/tts-fleurs-te-000.wav",
+     "roundtrip_hyp": "چالا, سندب hallo videi sallo waka gap, yeri ko slo chara num malla mi swanta de sallo 3 kiwanna ta vide ko velle mi oudka saalanu mi ruku par chuko hochu",
+     "roundtrip_wer": 1.631578947368421
+    },
+    {
+     "id": "fleurs-te-0001",
+     "text": "అది నాకు అర్థం కాలేదు ఖచ్చితంగా న్యాయం కాదు",
+     "audio_s": 4.384,
+     "synth_ms": 992.7,
+     "rtfa": 0.2264,
+     "wav": "/tmp/shruti-run-me7f0pz7/tts-fleurs-te-001.wav",
+     "roundtrip_hyp": "ninaku ardum ka leidu  khachitanga niayu kaadu",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "fleurs-te-0002",
+     "text": "point marion మరియు fairmont మధ్య సాగిన buffalo-pittsburgh రహదారిలో చాలా సవాలుగా ఉండే డ్రైవింగ్ పరిస్థితులు ఉంటాయి ఇది నిర్మాణుష్యమైన backwoods భూభాగం గుండా వెళుతుంది",
+     "audio_s": 12.704,
+     "synth_ms": 3534.7,
+     "rtfa": 0.2782,
+     "wav": "/tmp/shruti-run-me7f0pz7/tts-fleurs-te-002.wav",
+     "roundtrip_hyp": "Марی you. Mudgeya sage nam. Rahadha Harryilowchala. Sabhaaluya vande Daivinke paristituluntai. 以 이 днем Mahrishna Meena Bhuvharom Guunavelundi.",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "fleurs-te-0003",
+     "text": "ఆర్థోడాక్స్ క్రిస్టియన్ మోల్డోవాలో ప్రధాన మతంగా ఉంది",
+     "audio_s": 5.36,
+     "synth_ms": 1336.5,
+     "rtfa": 0.2493,
+     "wav": "/tmp/shruti-run-me7f0pz7/tts-fleurs-te-003.wav",
+     "roundtrip_hyp": "ATHO RAKS PISTEEN MOLO WALO Pradhanamattangaundi",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "fleurs-te-0004",
+     "text": "నేను నా సోదరిని ఇంకా ఆమె స్నేహితుడిని కోల్పోయాను నా మార్గంలో వీల్చైర్లలో ఇద్దరు వికలాంగులు ఉన్నారు అందరు వ్యక్తులు దూకుతూ వారిని నెడుతున్నారు అని armand versace చెప్పారు",
+     "audio_s": 12.528,
+     "synth_ms": 3411.4,
+     "rtfa": 0.2723,
+     "wav": "/tmp/shruti-run-me7f0pz7/tts-fleurs-te-004.wav",
+     "roundtrip_hyp": "Nene una Rs500-indra Ministerajthudini Kolpoyanu Naar Gumlo � L amateurloo kittar Vekal Ambuloo onelaru Andar Vekthuno двухu thuku tha Varane Nevatunaroo Aniko Peruv",
+     "roundtrip_wer": 1.0454545454545454
+    },
+    {
+     "id": "fleurs-te-0005",
+     "text": "వేల మైళ్ల దూరంలో ఉన్న ఎవరినైనా మీరు కాల్ చేసినప్పుడు మీరు ఒక శాటిలైట్ ని ఉపయోగిస్తున్నారు",
+     "audio_s": 9.536,
+     "synth_ms": 2371.8,
+     "rtfa": 0.2487,
+     "wav": "/tmp/shruti-run-me7f0pz7/tts-fleurs-te-005.wav",
+     "roundtrip_hyp": "ウェイ désджanci!",
+     "roundtrip_wer": 1.0
+    }
+   ],
+   "aggregate": {
+    "n": 12,
+    "errors": 0,
+    "audio_s": 124.14,
+    "wer_mean": 1.2701063556326713,
+    "wer_median": 1.0,
+    "wer_ci": [
+     1.0533625730994152,
+     1.5952943255574834
+    ],
+    "wer_excl_numerals": 1.111585052374526,
+    "cer_mean": 1.0157467379142255,
+    "script_purity": 0.0,
+    "code_mix_fidelity": 0.0,
+    "indic_recall": 0.0,
+    "latin_recall": 0.0,
+    "stt_ms_p50": 5445.55,
+    "stt_ms_p95": 7275.794999999999,
+    "rtf_mean": 0.5552916666666666,
+    "ttft_p50_ms": 930.0,
+    "ttft_p95_ms": 1228.35,
+    "tts": {
+     "n": 6,
+     "synth_ms_p50": 2741.2,
+     "rtfa_p50": 0.2608,
+     "audio_s": 55.63,
+     "roundtrip_wer": 1.1128389154704943,
+     "roundtrip_ci": [
+      1.0,
+      1.3233652312599682
+     ]
+    }
+   },
+   "score": {
+    "vts": 0.0,
+    "quality": 0.0,
+    "quality_stt": 0.0,
+    "quality_tts": 0.0,
+    "turn_ms": 8186.75,
+    "latency_credit": 0.08901994603165772,
+    "budget_ms": 800.0,
+    "quality_mode": "geometric"
+   }
+  }
+ ]
+}

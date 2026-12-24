@@ -1,0 +1,125 @@
+# shruti
+
+**One number for a voice pipeline.** Speech in, text, speech out, measured on the
+same audio the same way every time: how accurate the recognition is, how long a
+person actually waits, and how much of it survives when the speaker mixes
+English into an Indian language.
+
+Most speech leaderboards answer one question - word error rate on clean read
+speech - and answer it for a single model. A voice agent is not a single model,
+and the person using it does not experience a word error rate. They experience
+"did it hear me" and "how long did it take". `shruti` measures both, on one
+corpus, and turns them into a single comparable score with the formula published
+next to it.
+
+```
+pip install -e ".[stt,tts]"
+shruti fetch --suite fleurs-te --n 12 --out data
+shruti run --suite fleurs-te --stt faster-whisper:base --tts mms:te --data data --out runs/te.json
+shruti report --results runs/te.json --md docs/MEASUREMENTS.md --html site/index.html
+```
+
+That is the whole loop: fetch real audio with published transcripts, measure a
+pipeline on it, render a table from the raw records.
+
+## What it measures
+
+| quantity | how |
+|---|---|
+| word error rate | Levenshtein over normalised words, with a bootstrap 95% interval |
+| character error rate | same, character level, for scripts where word boundaries are hard |
+| WER excluding numerals | a second number, because no inverse text normalisation is applied |
+| script purity | share of output characters in the expected script; catches transliteration |
+| code-mix fidelity | share of the reference's English words that survive into the transcript |
+| word recall by script | recall split into Indic words and English words, inside the same sentence |
+| STT latency | wall time per clip, p50 and p95, and real-time factor |
+| time to first text | prefix-probe estimate of when a transcript first appears |
+| TTS latency | synthesis time, real-time factor, time to first audio |
+| round-trip WER | synthesise the corpus's own references, transcribe them back, score the result |
+| turn latency | speech end to reply audio: STT finalise plus TTS time to first audio |
+| **VTS** | the single number: `100 x quality x 800/(800 + turn_ms)` |
+
+## The score, in full
+
+```
+quality_stt  = 1 - min(1, WER_speech_in)
+quality_tts  = 1 - min(1, round_trip_WER_speech_out)
+quality      = sqrt(quality_stt * quality_tts)        # geometric: a pipeline is as good as its weaker leg
+turn_ms      = p50(STT finalise) + p50(TTS time to first audio)
+VTS          = 100 * quality * 800 / (800 + turn_ms)  # 1.0 at zero latency, 0.5 at the 800 ms budget
+```
+
+Every composite is a judgement. This one says a pipeline that hears perfectly but
+takes two seconds is not usable, and a pipeline that answers instantly but
+mishears the request is worse. Because that is a judgement, `shruti` also
+re-scores every pipeline under six different ones - 400 ms, 800 ms and 1500 ms
+budgets, quality as geometric mean, arithmetic mean, STT only, TTS only - and
+reports whether the ranking survives. See the sensitivity table in
+[`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md).
+
+## Corpora
+
+| suite | what it is | language | licence |
+|---|---|---|---|
+| `fleurs-te` | FLEURS Telugu validation split, read speech | Telugu | CC-BY-4.0 |
+| `fleurs-hi` | FLEURS Hindi validation split, read speech | Hindi | CC-BY-4.0 |
+| `fleurs-en` | FLEURS US English validation split, read speech | English | CC-BY-4.0 |
+| `cm-bn-en` | Bangla-English code-mixed conversational speech | Bengali + English | see dataset card |
+
+Real audio, published transcripts, downloaded through the Hugging Face datasets
+server so there is no client library to install. Every clip in a manifest carries
+its dataset, split, row index, licence and source URL, and the manifest is
+committed with the results, so any number can be traced back to the audio that
+produced it.
+
+On Telugu-English code-mixed speech specifically: no openly licensed corpus was
+found at build time. [`docs/CODE-MIXED.md`](docs/CODE-MIXED.md) records the
+search and the gap, and the harness takes any manifest, so twenty recordings of
+his own drop straight in.
+
+## Adding a model
+
+An STT backend is a class with one method. Nothing else in the benchmark changes:
+
+```python
+from shruti.backends.base import STTBackend, STTResult
+
+class MySTT(STTBackend):
+    spec = "mine:v1"
+    def transcribe(self, audio_path, language=None, task="transcribe"):
+        return STTResult(text=my_model(audio_path), duration_s=...)
+```
+
+Register it in `shruti/backends/__init__.py` and it appears in every table,
+including the ones you did not write. The same shape applies to TTS.
+
+For a Whisper fine-tune - his own Telugu model, for instance - no conversion is
+needed:
+
+```
+shruti run --suite fleurs-te --stt hf:/path/to/checkpoint-800 --tts mms:te --data data --out runs/mine.json
+```
+
+## What this does not claim
+
+- Latency numbers are measured on the machine recorded in the results file. The
+  published table was measured on one CPU core with no GPU; a GPU will be faster
+  and the fingerprint in the results says so.
+- Time to first text is a prefix-probe estimate, not a true streaming
+  measurement. The bias is stated in [`docs/METHOD.md`](docs/METHOD.md).
+- Naturalness is not scored. Round-trip WER measures intelligibility, which is
+  what breaks a voice agent, and it is not a MOS. `shruti mos` generates a
+  listening sheet for a human to score; no human MOS is published here.
+- No model is described as better than another in general. The tables describe
+  what was measured, on these corpora, on this machine.
+
+## Prior art
+
+[`docs/PRIOR-ART.md`](docs/PRIOR-ART.md) reads the Hugging Face Open ASR
+Leaderboard harness, Whisper's own eval scripts, TTS Arena, the open MOS
+toolkits and voice-agent latency tooling at source, and lists the complaints
+their own issue trackers carry - then says what this tool does about each.
+
+## Licence
+
+MIT. The corpora keep their own licences; the manifests record them.
