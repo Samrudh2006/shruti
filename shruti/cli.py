@@ -164,6 +164,35 @@ def cmd_report(args):
     return 0
 
 
+def cmd_mos(args):
+    from .backends import make_tts
+
+    manifest = os.path.join(args.data, args.suite, "manifest.jsonl")
+    if not os.path.exists(manifest):
+        print("no manifest for %s at %s (run `shruti fetch` first)" % (args.suite, manifest), file=sys.stderr)
+        return 2
+    items = suites.load_manifest(manifest)[: args.n]
+    spec = suites.SUITES[args.suite]
+    tts = _make_tts(args.tts, args, lang=spec["lang"])
+    os.makedirs(args.out, exist_ok=True)
+    entries = []
+    for i, it in enumerate(items):
+        wav = os.path.join(args.out, "%02d-%s.wav" % (i, it["id"]))
+        res = tts.synthesize(it["ref"], wav)
+        entries.append({"id": it["id"], "text": it["ref"], "wav": os.path.basename(wav),
+                        "model": tts.spec, "duration_s": res.duration_s})
+        print("  %s  %.2fs" % (wav, res.duration_s))
+    html = report_mod.listening_sheet(entries)
+    with open(os.path.join(args.out, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+    with open(os.path.join(args.out, "scores.csv"), "w", encoding="utf-8") as f:
+        f.write("clip,model,listener,score_1_to_5,comment\n")
+        for e in entries:
+            f.write("%s,%s,,,\n" % (e["id"], e["model"]))
+    print("wrote %s/index.html and scores.csv (%d clips)" % (args.out, len(entries)))
+    return 0
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="shruti", description="Voice pipeline benchmark")
     p.add_argument("--version", action="version", version="shruti %s" % __version__)
@@ -198,6 +227,15 @@ def build_parser():
     r.add_argument("--beam", type=int, default=1)
     r.add_argument("--compute-type", default="int8", dest="compute_type")
     r.set_defaults(func=cmd_run)
+
+    m = sub.add_parser("mos", help="synthesise a listening sheet for human scoring")
+    m.add_argument("--suite", required=True)
+    m.add_argument("--tts", required=True)
+    m.add_argument("--data", default="data")
+    m.add_argument("--out", default="listening")
+    m.add_argument("--n", type=int, default=10)
+    m.add_argument("--threads", type=int, default=1)
+    m.set_defaults(func=cmd_mos)
 
     rep = sub.add_parser("report", help="turn result files into markdown, html or csv")
     rep.add_argument("--results", nargs="+", required=True, help="one or more result JSON files or globs")
