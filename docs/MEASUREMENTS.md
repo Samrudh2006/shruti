@@ -15,10 +15,21 @@ Machine: AMD EPYC 9655 96-Core Processor, 1 core(s), 1992 MB RAM, no GPU. Finger
 | `faster-whisper:tiny` | fleurs-en | 12 | 0.160 | 0.05-0.32 | 0.065 | 1.00 | 435ms | 529ms | 0.064 | 379ms | `mms:en` | 0.284 | 1.78s | **24.0** |
 | `faster-whisper:base` | fleurs-hi | 12 | 1.068 | 1.02-1.12 | 1.073 | 0.08 | 956ms | 18.98s | 0.328 | 3.84s | `mms:hi` | 1.078 | 4.05s | **0.0** |
 | `faster-whisper:tiny` | fleurs-hi | 12 | 1.027 | 0.99-1.08 | 1.115 | 0.00 | 3.87s | 7.75s | 0.391 | 1.78s | `mms:hi` | 1.062 | 7.02s | **0.0** |
+| `faster-whisper:base` | fleurs-te | 5 | 1.182 | 1.00-1.41 | 1.004 | 0.00 | 9.11s | 9.99s | 0.819 | n/a | `mms:te` | 1.048 | 11.86s | **0.0** |
 | `faster-whisper:base` | fleurs-te | 12 | 1.369 | 1.18-1.58 | 1.006 | 0.00 | 5.37s | 10.54s | 0.570 | 828ms | `mms:te` | 1.213 | 8.01s | **0.0** |
 | `faster-whisper:tiny` | fleurs-te | 12 | 1.270 | 1.05-1.60 | 1.016 | 0.00 | 5.45s | 7.28s | 0.555 | 930ms | `mms:te` | 1.113 | 8.19s | **0.0** |
 
 VTS is the Voice Turn Score: `100 x quality x 800/(800 + turn_ms)`, where quality is the geometric mean of `1 - WER` for speech in and `1 - round-trip WER` for speech out, and turn latency is STT finalize plus TTS time to first audio. The formula, its weights and how the ranking moves when they change are in `docs/METHOD.md`.
+
+## Noise floor
+
+Repeated runs of the same pipeline on the same clips, so a reader can tell a real difference from run-to-run jitter. Timing spread is `(max - min) / median` per clip across repetitions.
+
+| pipeline | corpus | reps | clips | median timing spread | worst clip |
+|---|---|---|---|---|---|
+| `faster-whisper:base` | fleurs-te | 5 | 5 | 28% | 132% |
+
+A latency difference smaller than that spread is not a difference. On a shared single core it is wide, and it is printed here rather than left for a reader to discover.
 
 ## Code-mixed speech: recall by script
 
@@ -39,6 +50,6 @@ Each pipeline re-scored under six different judgements: latency budgets of 400, 
 | `faster-whisper:tiny / fleurs-te` | 3 | 3 | yes |
 | `faster-whisper:tiny / fleurs-hi` | 4 | 4 | yes |
 | `faster-whisper:tiny / cm-bn-en` | 5 | 5 | yes |
-| `faster-whisper:base / fleurs-te` | 6 | 6 | yes |
-| `faster-whisper:base / fleurs-hi` | 7 | 7 | yes |
+| `faster-whisper:base / fleurs-te` | 7 | 7 | yes |
+| `faster-whisper:base / fleurs-hi` | 8 | 8 | yes |
 

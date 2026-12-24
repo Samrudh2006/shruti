@@ -1,0 +1,308 @@
+{
+ "schema": "shruti/1",
+ "shruti_version": "0.1.0",
+ "created": "2026-12-24T07:35:54Z",
+ "environment": {
+  "python": "3.10.12",
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_model": "AMD EPYC 9655 96-Core Processor",
+  "cpu_count": 1,
+  "ram_mb": 1992,
+  "libs": {
+   "faster-whisper": "1.2.1",
+   "torch": "2.14.1+cpu",
+   "transformers": "5.20.2",
+   "numpy": "2.2.6",
+   "av": "17.1.0"
+  },
+  "gpu": null,
+  "fingerprint": "sha256:aa41bddc04dec5c1"
+ },
+ "config": {
+  "reps": 5,
+  "warmup": 1,
+  "limit": 5,
+  "probe_clips": 0,
+  "tts_clips": 3,
+  "budget_ms": 800.0,
+  "beam_size": 1,
+  "data": "data"
+ },
+ "runs": [
+  {
+   "id": "faster-whisper:base__+mms:te__fleurs-te",
+   "suite": "fleurs-te",
+   "lang": "te",
+   "kind": "monolingual",
+   "stt": {
+    "spec": "faster-whisper:base",
+    "model": "Systran/faster-whisper-base",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 1,
+    "beam_size": 1,
+    "vad_filter": false,
+    "family": "faster-whisper"
+   },
+   "tts": {
+    "spec": "mms:te",
+    "model": "facebook/mms-tts-tel",
+    "family": "mms-tts",
+    "lang": "te",
+    "sample_rate": 16000,
+    "torch_threads": 1,
+    "streaming": false
+   },
+   "reps": 5,
+   "warmup": 1,
+   "synthetic": false,
+   "clips": [
+    {
+     "id": "fleurs-te-0000",
+     "audio": "data/fleurs-te/fleurs-te-0000.wav",
+     "duration_s": 10.98,
+     "ref": "చాలా సందర్భాల్లో విదేశాల్లో ఒక గ్యాప్ ఇయర్ కోర్సులో చేరడం వల్ల మీ స్వంత దేశంలో తిరిగి ఉన్నత విద్యకు వెళ్లే మీ అవకాశాలను మెరుగుపరుచుకోవచ్చు",
+     "hyp": "ھا لہاں سندھر بھالا, ویدے سالھا وہاں گیاب پیر کورسلوں چیرے دمولا ھا میں سونتھ دیسم لہاں تریگی اُن نتو ایدیگی گو گیلے مییاں وہاں سالھا نو میرگو پرچکو آوچھا",
+     "wer": 1.5789473684210527,
+     "cer": 1.0333333333333334,
+     "wer_excl_numerals": 1.5789473684210527,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 19,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 9107.1,
+     "stt_ms_all": [
+      9310.0,
+      9107.1,
+      8609.1,
+      8596.8,
+      9909.9
+     ],
+     "rtf": 0.8294
+    },
+    {
+     "id": "fleurs-te-0001",
+     "audio": "data/fleurs-te/fleurs-te-0001.wav",
+     "duration_s": 3.84,
+     "ref": "అది నాకు అర్థం కాలేదు ఖచ్చితంగా న్యాయం కాదు",
+     "hyp": "ṭhina qartam qaladu kachtaṅganyaaim qadu",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 7,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 6108.7,
+     "stt_ms_all": [
+      6108.7,
+      5895.1,
+      5678.5,
+      6253.5,
+      7364.6
+     ],
+     "rtf": 1.5908
+    },
+    {
+     "id": "fleurs-te-0002",
+     "audio": "data/fleurs-te/fleurs-te-0002.wav",
+     "duration_s": 13.56,
+     "ref": "point marion మరియు fairmont మధ్య సాగిన buffalo-pittsburgh రహదారిలో చాలా సవాలుగా ఉండే డ్రైవింగ్ పరిస్థితులు ఉంటాయి ఇది నిర్మాణుష్యమైన backwoods భూభాగం గుండా వెళుతుంది",
+     "hyp": ".",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": null,
+     "code_mix_fidelity": 0.0,
+     "script_recall": {
+      "indic": {
+       "n": 15,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 6,
+       "kept": 0,
+       "recall": 0.0
+      }
+     },
+     "stt_ms": 9527.5,
+     "stt_ms_all": [
+      11585.4,
+      9527.5,
+      7683.4,
+      7050.2,
+      13718.0
+     ],
+     "rtf": 0.7026
+    },
+    {
+     "id": "fleurs-te-0003",
+     "audio": "data/fleurs-te/fleurs-te-0003.wav",
+     "duration_s": 4.2,
+     "ref": "ఆర్థోడాక్స్ క్రిస్టియన్ మోల్డోవాలో ప్రధాన మతంగా ఉంది",
+     "hyp": "ھا تو داکسکریسٹین ملدو آلو پردانا مثنگا ہندی",
+     "wer": 1.3333333333333333,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.3333333333333333,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 6,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 764.9,
+     "stt_ms_all": [
+      793.0,
+      730.8,
+      749.3,
+      765.0,
+      764.9
+     ],
+     "rtf": 0.1821
+    },
+    {
+     "id": "fleurs-te-0004",
+     "audio": "data/fleurs-te/fleurs-te-0004.wav",
+     "duration_s": 12.78,
+     "ref": "నేను నా సోదరిని ఇంకా ఆమె స్నేహితుడిని కోల్పోయాను నా మార్గంలో వీల్చైర్లలో ఇద్దరు వికలాంగులు ఉన్నారు అందరు వ్యక్తులు దూకుతూ వారిని నెడుతున్నారు అని armand versace చెప్పారు",
+     "hyp": "rics ң ң ң ң ң",
+     "wer": 1.0,
+     "cer": 0.9864864864864865,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": 0.0,
+     "script_recall": {
+      "indic": {
+       "n": 20,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 2,
+       "kept": 0,
+       "recall": 0.0
+      }
+     },
+     "stt_ms": 10104.9,
+     "stt_ms_all": [
+      10104.9,
+      8855.2,
+      10046.5,
+      10685.6,
+      22206.8
+     ],
+     "rtf": 0.7907
+    }
+   ],
+   "ttft": {
+    "available": false,
+    "reason": "not requested"
+   },
+   "tts_clips": [
+    {
+     "id": "fleurs-te-0000",
+     "text": "చాలా సందర్భాల్లో విదేశాల్లో ఒక గ్యాప్ ఇయర్ కోర్సులో చేరడం వల్ల మీ స్వంత దేశంలో తిరిగి ఉన్నత విద్యకు వెళ్లే మీ అవకాశాలను మెరుగుపరుచుకోవచ్చు",
+     "audio_s": 11.008,
+     "synth_ms": 2755.7,
+     "rtfa": 0.2503,
+     "wav": "/tmp/shruti-run-w5h6tm5r/tts-fleurs-te-000.wav",
+     "roundtrip_hyp": "",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "fleurs-te-0001",
+     "text": "అది నాకు అర్థం కాలేదు ఖచ్చితంగా న్యాయం కాదు",
+     "audio_s": 4.192,
+     "synth_ms": 970.5,
+     "rtfa": 0.2315,
+     "wav": "/tmp/shruti-run-w5h6tm5r/tts-fleurs-te-001.wav",
+     "roundtrip_hyp": "அதِ ناکو ابдن کالیدو کچی تنگا نیایم کالو",
+     "roundtrip_wer": 1.1428571428571428
+    },
+    {
+     "id": "fleurs-te-0002",
+     "text": "point marion మరియు fairmont మధ్య సాగిన buffalo-pittsburgh రహదారిలో చాలా సవాలుగా ఉండే డ్రైవింగ్ పరిస్థితులు ఉంటాయి ఇది నిర్మాణుష్యమైన backwoods భూభాగం గుండా వెళుతుంది",
+     "audio_s": 11.968,
+     "synth_ms": 3176.8,
+     "rtfa": 0.2654,
+     "wav": "/tmp/shruti-run-w5h6tm5r/tts-fleurs-te-002.wav",
+     "roundtrip_hyp": "மریو مدشہ ساگینا رہداریلوں چالا سوالگا ہندے دائیویں گوپریسٹلوں ہندگ ایدھیں نرمانشمینہ بھوباروں گننا வیلتوندی",
+     "roundtrip_wer": 1.0
+    }
+   ],
+   "aggregate": {
+    "n": 5,
+    "errors": 0,
+    "audio_s": 45.36,
+    "wer_mean": 1.1824561403508773,
+    "wer_median": 1.0,
+    "wer_ci": [
+     1.0,
+     1.4140350877192982
+    ],
+    "wer_excl_numerals": 1.1824561403508773,
+    "cer_mean": 1.003963963963964,
+    "script_purity": 0.0,
+    "code_mix_fidelity": 0.0,
+    "indic_recall": 0.0,
+    "latin_recall": 0.0,
+    "stt_ms_p50": 9107.1,
+    "stt_ms_p95": 9989.42,
+    "rtf_mean": 0.8191200000000001,
+    "ttft_p50_ms": null,
+    "ttft_p95_ms": null,
+    "tts": {
+     "n": 3,
+     "synth_ms_p50": 2755.7,
+     "rtfa_p50": 0.2503,
+     "audio_s": 27.17,
+     "roundtrip_wer": 1.0476190476190477,
+     "roundtrip_ci": [
+      1.0,
+      1.1428571428571428
+     ]
+    }
+   },
+   "score": {
+    "vts": 0.0,
+    "quality": 0.0,
+    "quality_stt": 0.0,
+    "quality_tts": 0.0,
+    "turn_ms": 11862.8,
+    "latency_credit": 0.06317718040243864,
+    "budget_ms": 800.0,
+    "quality_mode": "geometric"
+   }
+  }
+ ]
+}

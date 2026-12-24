@@ -102,6 +102,32 @@ def _code_mix_table(rows):
     return out
 
 
+def noise_floor(merged):
+    """Timing spread across repetitions, for any run that repeated its clips."""
+    out = []
+    for run in merged.get("runs", []):
+        if run.get("synthetic") or (run.get("reps") or 1) < 2:
+            continue
+        spreads = []
+        for c in run.get("clips", []):
+            times = c.get("stt_ms_all") or []
+            if len(times) > 1:
+                med = sorted(times)[len(times) // 2]
+                if med:
+                    spreads.append((max(times) - min(times)) / float(med))
+        if spreads:
+            spreads.sort()
+            out.append({
+                "model": run["stt"]["spec"],
+                "suite": run["suite"],
+                "reps": run.get("reps"),
+                "clips": len(spreads),
+                "spread_median": spreads[len(spreads) // 2],
+                "spread_max": spreads[-1],
+            })
+    return out
+
+
 def _sensitivity_rows(rows):
     payload = []
     for r in rows:
@@ -169,6 +195,24 @@ def markdown(merged, title="Measured", include_synthetic=False):
                      "romanising or garbling. The columns that still discriminate are script "
                      "purity (0.00 means nothing came out in the expected script) and the latency "
                      "columns. The score starts separating models the moment one of them is usable.")
+        lines.append("")
+    noise = noise_floor(merged)
+    if noise:
+        lines.append("## Noise floor")
+        lines.append("")
+        lines.append("Repeated runs of the same pipeline on the same clips, so a reader can tell a "
+                     "real difference from run-to-run jitter. Timing spread is "
+                     "`(max - min) / median` per clip across repetitions.")
+        lines.append("")
+        lines.append("| pipeline | corpus | reps | clips | median timing spread | worst clip |")
+        lines.append("|---|---|---|---|---|---|")
+        for n in noise:
+            lines.append("| `%s` | %s | %d | %d | %.0f%% | %.0f%% |" % (
+                n["model"], n["suite"], n["reps"], n["clips"], 100 * n["spread_median"], 100 * n["spread_max"]))
+        lines.append("")
+        lines.append("A latency difference smaller than that spread is not a difference. On a "
+                     "shared single core it is wide, and it is printed here rather than left for "
+                     "a reader to discover.")
         lines.append("")
     mixed_rows = [r for r in rows if r.get("kind") == "code-mixed"]
     if mixed_rows:
