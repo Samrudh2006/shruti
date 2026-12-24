@@ -137,14 +137,14 @@ def markdown(merged, title="Measured", include_synthetic=False):
     lines.append("")
     lines.append("## Pipeline table")
     lines.append("")
-    lines.append("| model | corpus | n | WER | 95% CI | CER | STT p50 | STT p95 | RTF | time to first text | TTS | round-trip WER | turn latency | VTS |")
-    lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    lines.append("| model | corpus | n | WER | 95% CI | CER | script | STT p50 | STT p95 | RTF | time to first text | TTS | round-trip WER | turn latency | VTS |")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
         ci = r["wer_ci"]
         ci_s = "%.2f-%.2f" % (ci[0], ci[1]) if ci else "n/a"
-        lines.append("| `%s` | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | **%s** |" % (
+        lines.append("| `%s` | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | **%s** |" % (
             r["model"], r["suite"], r["n"],
-            _fmt(r["wer"], 3), ci_s, _fmt(r["cer"], 3),
+            _fmt(r["wer"], 3), ci_s, _fmt(r["cer"], 3), _fmt(r["script_purity"], 2),
             _ms(r["stt_ms_p50"]), _ms(r["stt_ms_p95"]), _fmt(r["rtf"], 3),
             _ms(r["ttft_p50"]),
             ("`%s`" % r["tts"]) if r["tts"] else "n/a",
@@ -253,15 +253,15 @@ def html_page(merged, title="shruti", subtitle=None, include_synthetic=False, re
 
     parts.append("<h2>Every pipeline, every corpus</h2>")
     parts.append("<table><thead><tr><th>model</th><th>corpus</th><th>n</th><th>WER</th><th>CER</th>"
-                 "<th>STT p50</th><th>RTF</th><th>first text</th><th>TTS</th><th>round-trip WER</th>"
+                 "<th>script</th><th>STT p50</th><th>RTF</th><th>first text</th><th>TTS</th><th>round-trip WER</th>"
                  "<th>turn</th><th>VTS</th></tr></thead><tbody>")
     for r in rows:
         parts.append("<tr><td><code>%s</code></td><td>%s</td><td class=\"num\">%s</td>"
                      "<td class=\"num\">%s</td><td class=\"num\">%s</td><td class=\"num\">%s</td>"
-                     "<td class=\"num\">%s</td><td class=\"num\">%s</td><td>%s</td>"
+                     "<td class=\"num\">%s</td><td class=\"num\">%s</td><td class=\"num\">%s</td><td>%s</td>"
                      "<td class=\"num\">%s</td><td class=\"num\">%s</td><td class=\"num\"><b>%s</b></td></tr>" % (
                          esc(r["model"]), esc(r["suite"]), r["n"],
-                         _fmt(r["wer"], 3), _fmt(r["cer"], 3), _ms(r["stt_ms_p50"]),
+                         _fmt(r["wer"], 3), _fmt(r["cer"], 3), _fmt(r["script_purity"], 2), _ms(r["stt_ms_p50"]),
                          _fmt(r["rtf"], 3), _ms(r["ttft_p50"]),
                          ("<code>%s</code>" % esc(r["tts"])) if r["tts"] else "n/a",
                          _fmt(r["roundtrip_wer"], 3), _ms(r["turn_ms"]), _fmt(r["vts"], 1)))
