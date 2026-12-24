@@ -13,6 +13,7 @@ python3 -m shruti report --results 'runs/*.json' \
   --repo-url "https://github.com/Samrudh2006/shruti"
 git add -A
 git commit -q -m "Publish the measured table, the facts page and the CSV" || echo "nothing to commit"
+git pull -q --rebase "https://x-access-token:$TOK@github.com/Samrudh2006/shruti.git" main || true
 git push -q "https://x-access-token:$TOK@github.com/Samrudh2006/shruti.git" HEAD:main
 echo "pushed"
 curl -sS -X POST -H "Authorization: Bearer $TOK" -H "Accept: application/vnd.github+json" \
