@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.8", "3.12"]
+        python: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,4 +34,6 @@ jobs:
           python -m shruti run --suite fleurs-te --stt fake:stt --tts fake:tts --data tests/fixtures --out runs/ci-smoke.json --limit 2 --warmup 0 --tts-clips 1
           python -m shruti report --results runs/ci-smoke.json --md runs/ci-smoke.md
       - name: Synthetic runs must stay flagged
-        run: python -c "import json; d=json.load(open('runs/ci-smoke.json')); assert all(r['synthetic'] for r in d['runs']); print('synthetic runs flagged')"
+        run: python -c "import json; d=json.load(open('runs/ci-smoke.json',encoding='utf-8')); assert all(r['synthetic'] for r in d['runs']); print('synthetic runs flagged')"
+      - name: Non-ASCII corpus text survives a round trip on this platform
+        run: python -c "import json; d=json.load(open('runs/ci-smoke.json',encoding='utf-8')); refs=[c.get('ref','') for c in d['runs'][0]['clips']]; assert any(ord(ch)>0x900 for r in refs for ch in r), 'telugu reference text was lost'; print('utf-8 corpus text intact')"
