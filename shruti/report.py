@@ -10,7 +10,7 @@ import json
 from . import __version__
 from .score import sensitivity
 
-__all__ = ["markdown", "html_page", "csv_text", "table_rows"]
+__all__ = ["markdown", "html_page", "csv_text", "table_rows", "listening_sheet"]
 
 STT_ORDER = ["tiny", "base", "small", "medium", "large"]
 
@@ -312,3 +312,28 @@ def csv_text(merged, include_synthetic=False):
             vals.append("" if v is None else str(v))
         out.append(",".join(vals))
     return "\n".join(out) + "\n"
+
+
+LISTENING_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Listening sheet</title>
+<style>body{font:15px/1.6 ui-sans-serif,system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 18px;color:#111}
+.clip{border:1px solid #e3e6ea;border-radius:10px;padding:14px;margin:14px 0}
+.txt{color:#444;margin:6px 0 10px}audio{width:100%%}code{background:#f2f4f7;padding:1px 5px;border-radius:4px}
+.note{color:#555;font-size:13px}</style></head><body>
+<h1>Listening sheet</h1>
+<p class="note">Play each clip and score it 1-5 in <code>scores.csv</code> (5 = natural, 1 = broken).
+Score what you hear, not what you know the model is. Two listeners is better than one; note who scored what.</p>
+%s
+</body></html>"""
+
+
+def listening_sheet(entries, title="Listening sheet"):
+    """entries: list of {id, text, wav, model}. Returns HTML."""
+    esc = html.escape
+    blocks = []
+    for e in entries:
+        blocks.append(
+            '<div class="clip"><div><b>%s</b> &middot; <code>%s</code></div>'
+            '<div class="txt">%s</div><audio controls src="%s"></audio></div>' % (
+                esc(e.get("id", "")), esc(e.get("model", "")), esc(e.get("text", "")), esc(e.get("wav", ""))))
+    return LISTENING_HTML % "\n".join(blocks)
