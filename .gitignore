@@ -9,3 +9,6 @@ build/
 dist/
 *.egg-info/
 .venv/
+# run logs (the driver script is committed, its output is not)
+bench/*.log
+bench/*.out
