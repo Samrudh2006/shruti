@@ -39,6 +39,16 @@ pipeline on it, render a table from the raw records.
 | turn latency | speech end to reply audio: STT finalise plus TTS time to first audio |
 | **VTS** | the single number: `100 x quality x 800/(800 + turn_ms)` |
 
+<!-- headline:begin -->
+
+| model | fleurs-en | fleurs-hi | fleurs-te |
+|---|---|---|---|
+| `base` | WER 0.10, script 1.00 | WER 1.07, script 0.08 | WER 1.37, script 0.00 |
+| `tiny` | WER 0.16, script 1.00 | WER 1.03, script 0.00 | WER 1.27, script 0.00 |
+
+Measured on AMD EPYC 9655 96-Core Processor, 1 core, 1992 MB RAM, no GPU (fingerprint `sha256:aa41bddc04dec5c1`). Script purity is the share of output characters in the expected script: 0.00 means the model wrote nothing in Telugu/Hindi at all, which is what whisper tiny and base do - they romanise. Full table, latencies and method: [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md).
+<!-- headline:end -->
+
 ## The score, in full
 
 ```

@@ -1,0 +1,559 @@
+{
+ "schema": "shruti/1",
+ "shruti_version": "0.1.0",
+ "created": "2026-12-24T07:27:20Z",
+ "environment": {
+  "python": "3.10.12",
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_model": "AMD EPYC 9655 96-Core Processor",
+  "cpu_count": 1,
+  "ram_mb": 1992,
+  "libs": {
+   "faster-whisper": "1.2.1",
+   "torch": "2.14.1+cpu",
+   "transformers": "5.20.2",
+   "numpy": "2.2.6",
+   "av": "17.1.0"
+  },
+  "gpu": null,
+  "fingerprint": "sha256:aa41bddc04dec5c1"
+ },
+ "config": {
+  "reps": 1,
+  "warmup": 1,
+  "limit": 12,
+  "probe_clips": 2,
+  "tts_clips": 6,
+  "budget_ms": 800.0,
+  "beam_size": 1,
+  "data": "data"
+ },
+ "runs": [
+  {
+   "id": "faster-whisper:base__+mms:hi__fleurs-hi",
+   "suite": "fleurs-hi",
+   "lang": "hi",
+   "kind": "monolingual",
+   "stt": {
+    "spec": "faster-whisper:base",
+    "model": "Systran/faster-whisper-base",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 1,
+    "beam_size": 1,
+    "vad_filter": false,
+    "family": "faster-whisper"
+   },
+   "tts": {
+    "spec": "mms:hi",
+    "model": "facebook/mms-tts-hin",
+    "family": "mms-tts",
+    "lang": "hi",
+    "sample_rate": 16000,
+    "torch_threads": 1,
+    "streaming": false
+   },
+   "reps": 1,
+   "warmup": 1,
+   "synthetic": false,
+   "clips": [
+    {
+     "id": "fleurs-hi-0000",
+     "audio": "data/fleurs-hi/fleurs-hi-0000.wav",
+     "duration_s": 12.24,
+     "ref": "मेजरकेन खाना भूमध्य सागर में समान क्षेत्रों की तरह रोटी सब्जियों और मांस विशेष रूप से सूअर का मांस पर आधारित है और जैतून के तेल का उपयोग करता है।",
+     "hyp": "مجھر کنگھانا پھومتے ساگر میں سامانشیتروں کی طرح روٹی سبجیوں اور ماز ویشے شروب سے سور کا ماز پر آدارت ہے اور جیتون کی تلکھاوپی اکھڑتا ہے",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 30,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 1145.9,
+     "stt_ms_all": [
+      1145.9
+     ],
+     "rtf": 0.0936
+    },
+    {
+     "id": "fleurs-hi-0001",
+     "audio": "data/fleurs-hi/fleurs-hi-0001.wav",
+     "duration_s": 10.26,
+     "ref": "वैज्ञानिकों का मानना है कि ओसेलोट्स गंध के द्वारा जानवरों का पीछा करते और खाते शिकार हैं यह सूँघते हुए कि वे ज़मीन पर कहाँ रहे होंगे।",
+     "hyp": "Gyanikho kamanna hai ki ose lords gandke dwara jhanwaro ka pichha karte aur khaathe hai ye sunte huye ki wezameen par kaha raha hai huye huye",
+     "wer": 1.0,
+     "cer": 1.0943396226415094,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 27,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 957.7,
+     "stt_ms_all": [
+      957.7
+     ],
+     "rtf": 0.0933
+    },
+    {
+     "id": "fleurs-hi-0002",
+     "audio": "data/fleurs-hi/fleurs-hi-0002.wav",
+     "duration_s": 21.36,
+     "ref": "आर्मंड वर्सास ने कहा मैंने अपनी बहन और उसकी दोस्त को खो दिया और रास्ते में व्हीलचेयर में दो दिव्यांग लोग थे और लोग उनपर उछल रहे थे और उन्हें धक्का दे रहे थे",
+     "hyp": "آرمد ورسا سنے کہا, میں نے اپنی بہن اور ان کی دوست کو خوڑیا اور رہستے میں حول جہر میں دو دبیگ لوگ تھے اور لوگ اُن پر اُچھا رہے تھے اور انہیں دھاکہ دے رہے تھے",
+     "wer": 1.088235294117647,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.088235294117647,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 34,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 5101.1,
+     "stt_ms_all": [
+      5101.1
+     ],
+     "rtf": 0.2388
+    },
+    {
+     "id": "fleurs-hi-0003",
+     "audio": "data/fleurs-hi/fleurs-hi-0003.wav",
+     "duration_s": 6.42,
+     "ref": "कुतूहल गांव में आधे घंटे टहलना समय की हानि नहीं है",
+     "hyp": "Kutuhalgao mein ade kantiktahal na, Samay ki haini nahi hai.",
+     "wer": 1.0,
+     "cer": 1.225,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 11,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 765.6,
+     "stt_ms_all": [
+      765.6
+     ],
+     "rtf": 0.1193
+    },
+    {
+     "id": "fleurs-hi-0004",
+     "audio": "data/fleurs-hi/fleurs-hi-0004.wav",
+     "duration_s": 13.62,
+     "ref": "जब घायलों को लड़ाई बंद होने के बाद अस्पताल ले जाया गया तो लगभग 40 अन्य बचे हुए कैदी यार्ड में रुके और अपनी कोठरियों में लौटने से इनकार कर दिया",
+     "hyp": "جب کہا لو کو للالہے بن دھھنے کے بعد اس پتہ لی جہیا گیا تو لگابق چانلیس shaen une baje where kadi jeard میں رکے اور اپنی کوٹھریوں میں להوتنے سے انقانก کر دیا",
+     "wer": 1.096774193548387,
+     "cer": 1.0982142857142858,
+     "wer_excl_numerals": 1.1333333333333333,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 30,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 11186.7,
+     "stt_ms_all": [
+      11186.7
+     ],
+     "rtf": 0.8213
+    },
+    {
+     "id": "fleurs-hi-0005",
+     "audio": "data/fleurs-hi/fleurs-hi-0005.wav",
+     "duration_s": 14.22,
+     "ref": "पूर्व हाउस स्पीकर न्यूट गिंग्रिच टेक्सास के गर्वनर रिक पैरी और कांग्रेसवुमन मिशेल बैचमैन ने क्रमश चौथा पांचवां और छठा स्थान हासिल किया",
+     "hyp": "PURP House Speaker, Newt Green Kitch Taxiants Governor Rick Perry & Congresswoman Michelle Batch Manne Kramshad Chauta Panchwa & Chhatay Stan Hasheri Kiyah",
+     "wer": 1.0,
+     "cer": 1.1607142857142858,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 23,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 855.5,
+     "stt_ms_all": [
+      855.5
+     ],
+     "rtf": 0.0602
+    },
+    {
+     "id": "fleurs-hi-0006",
+     "audio": "data/fleurs-hi/fleurs-hi-0006.wav",
+     "duration_s": 9.48,
+     "ref": "रॉबिन उथप्पा ने केवल 41 गेंदों में 11 चौकों और 2 छक्कों की मदद से 70 रन बना कर पारी का सर्वोच्च स्कोर बनाया",
+     "hyp": "Robin Uthappa نے keval اختالیز گیندوں میں گیارا چاکو اور دو چھکوں کی مدد سے سترن بنا کر پاعدی کا سربو چیسکور بنایا",
+     "wer": 1.0,
+     "cer": 1.0952380952380953,
+     "wer_excl_numerals": 1.15,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 20,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 960.0,
+     "stt_ms_all": [
+      960.0
+     ],
+     "rtf": 0.1013
+    },
+    {
+     "id": "fleurs-hi-0007",
+     "audio": "data/fleurs-hi/fleurs-hi-0007.wav",
+     "duration_s": 14.16,
+     "ref": "यदि आप सर्दियों में आर्कटिक या अंटार्कटिक क्षेत्रों में जाते हैं तो आप ध्रुवीय रात का अनुभव करेंगे जिसका अर्थ है कि सूरज क्षितिज से ऊपर नहीं उगता है",
+     "hyp": "अदी आद्यों नयटिव मिं आद्या वे अद्या हमपजब यहा आंद्या नयचाण तिखी में जातिर पन तूं। यूदे है तो एक एदू यूदे है। यूदे दूवाण विराद का इवाफ करेंगे जख का अरत है की आजिट्वे आपनेी आप पाहे.",
+     "wer": 1.2413793103448276,
+     "cer": 0.8583333333333333,
+     "wer_excl_numerals": 1.2413793103448276,
+     "script_purity": 1.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 29,
+       "kept": 7,
+       "recall": 0.2413793103448276
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 28496.5,
+     "stt_ms_all": [
+      28496.5
+     ],
+     "rtf": 2.0125
+    },
+    {
+     "id": "fleurs-hi-0008",
+     "audio": "data/fleurs-hi/fleurs-hi-0008.wav",
+     "duration_s": 9.12,
+     "ref": "अभी भी वे यह पता लगाने की कोशिश कर रहे हैं कि क्रैश कितना बड़ा था और धरती किस तरह से प्रभावित होगी",
+     "hyp": "Abhi bhi veya pata laga na ki ko shish kar hai ki kras kith na bada tha aur dhaiti kis tara se pravahit hoge",
+     "wer": 1.0434782608695652,
+     "cer": 1.118421052631579,
+     "wer_excl_numerals": 1.0434782608695652,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 23,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 833.9,
+     "stt_ms_all": [
+      833.9
+     ],
+     "rtf": 0.0914
+    },
+    {
+     "id": "fleurs-hi-0009",
+     "audio": "data/fleurs-hi/fleurs-hi-0009.wav",
+     "duration_s": 9.72,
+     "ref": "समय के साथ जैसे-जैसे नई आबादी नए माहौल में ढलती जाती है वह भी दूसरी आबादी की तरह अनदेखी करना शुरू कर देती है",
+     "hyp": "Samae ke saad je se je se ne abadi ne mahal ma dal ti jati hai Uwa bhi dhushri abadi ki tara anndi ki karna shiru kar dhi ti hai",
+     "wer": 1.2,
+     "cer": 1.1785714285714286,
+     "wer_excl_numerals": 1.2,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 25,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 821.2,
+     "stt_ms_all": [
+      821.2
+     ],
+     "rtf": 0.0845
+    },
+    {
+     "id": "fleurs-hi-0010",
+     "audio": "data/fleurs-hi/fleurs-hi-0010.wav",
+     "duration_s": 9.24,
+     "ref": "इतालवी भाषा में उच्चारण करना तुलनात्मक रूप से आसान है क्योंकि ज़्यादातर शब्दों का उच्चारण वैसे ही किया जाता है जैसे उन्हें लिखा जाता है",
+     "hyp": "ایتالی بی باستر موچھر ان کرنا تلنات مگروب سے آسان ہے کیوں کہ جیادہ تشپنوں کو چارن ویسے کی آیا جیسوں نے لکھا جاتا ہے",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 25,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 955.0,
+     "stt_ms_all": [
+      955.0
+     ],
+     "rtf": 0.1034
+    },
+    {
+     "id": "fleurs-hi-0011",
+     "audio": "data/fleurs-hi/fleurs-hi-0011.wav",
+     "duration_s": 6.96,
+     "ref": "अर्जेंटीना दुनिया में सबसे अच्छी पोलो टीम और खिलाड़ियों के लिए जाना जाता है",
+     "hyp": "Arn Jain Tina, dunia me, sabse, achi polu team, or kielaadiyo ke liye jhana jata hai.",
+     "wer": 1.1428571428571428,
+     "cer": 1.0483870967741935,
+     "wer_excl_numerals": 1.1428571428571428,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 14,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 772.4,
+     "stt_ms_all": [
+      772.4
+     ],
+     "rtf": 0.111
+    }
+   ],
+   "ttft": {
+    "available": true,
+    "per_clip": [
+     {
+      "available": true,
+      "ttft_ms": 604.6,
+      "prefix_s": 1.0,
+      "text": "Major",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 9261.1,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.0,
+        "ms": 604.6,
+        "chars": 5
+       }
+      ],
+      "id": "fleurs-hi-0000"
+     },
+     {
+      "available": true,
+      "ttft_ms": 7069.3,
+      "prefix_s": 0.5,
+      "text": "Gyanik",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 7069.3,
+        "chars": 6
+       }
+      ],
+      "id": "fleurs-hi-0001"
+     }
+    ],
+    "p50_ms": 3836.9500000000003,
+    "p95_ms": 6746.0650000000005,
+    "probed": 2,
+    "found": 2
+   },
+   "tts_clips": [
+    {
+     "id": "fleurs-hi-0000",
+     "text": "मेजरकेन खाना भूमध्य सागर में समान क्षेत्रों की तरह रोटी सब्जियों और मांस विशेष रूप से सूअर का मांस पर आधारित है और जैतून के तेल का उपयोग करता है।",
+     "audio_s": 12.256,
+     "synth_ms": 3532.5,
+     "rtfa": 0.2882,
+     "wav": "/tmp/shruti-run-ycw7mbhw/tts-fleurs-hi-000.wav",
+     "roundtrip_hyp": "میں جے کہ ان کھانا بھومدھے, ساؤگر میں سمان کشتروں کی طرحہ روٹی سبجیوں اور مانس وشے شروب سے سور کا مانس پر آدھاریت ہے اور جاتون کے ٹیل کا اپیوگ کرتا ہے",
+     "roundtrip_wer": 1.1
+    },
+    {
+     "id": "fleurs-hi-0001",
+     "text": "वैज्ञानिकों का मानना है कि ओसेलोट्स गंध के द्वारा जानवरों का पीछा करते और खाते शिकार हैं यह सूँघते हुए कि वे ज़मीन पर कहाँ रहे होंगे।",
+     "audio_s": 10.192,
+     "synth_ms": 2695.5,
+     "rtfa": 0.2645,
+     "wav": "/tmp/shruti-run-ycw7mbhw/tts-fleurs-hi-001.wav",
+     "roundtrip_hyp": "ویک یانی کو کا معاننا ہے کہ اسے روٹس گند کے دورا جانواروں کا پیچھا کرتے اور خاتے شکار ہے یہ سمتے ہوئے کی وہ زمین پر تہارے ہوگئے",
+     "roundtrip_wer": 1.0740740740740742
+    },
+    {
+     "id": "fleurs-hi-0002",
+     "text": "आर्मंड वर्सास ने कहा मैंने अपनी बहन और उसकी दोस्त को खो दिया और रास्ते में व्हीलचेयर में दो दिव्यांग लोग थे और लोग उनपर उछल रहे थे और उन्हें धक्का दे रहे थे",
+     "audio_s": 13.392,
+     "synth_ms": 3533.3,
+     "rtfa": 0.2638,
+     "wav": "/tmp/shruti-run-ycw7mbhw/tts-fleurs-hi-002.wav",
+     "roundtrip_hyp": "ارمن دبر ساس نے کہا, میں نے اپنی بھن اور اس کی دوست کو خو دیا اور راستے میں ویشیر میں دو دیگیام گلوب تھے اور لوگ اُن پر اُچھر ہے تھے اور اُنے تکا دے رہے تھے",
+     "roundtrip_wer": 1.1176470588235294
+    },
+    {
+     "id": "fleurs-hi-0003",
+     "text": "कुतूहल गांव में आधे घंटे टहलना समय की हानि नहीं है",
+     "audio_s": 4.048,
+     "synth_ms": 951.3,
+     "rtfa": 0.235,
+     "wav": "/tmp/shruti-run-ycw7mbhw/tts-fleurs-hi-003.wav",
+     "roundtrip_hyp": "کو توhollgaum میں adeghant te terna samay ki hani nahi hai",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "fleurs-hi-0004",
+     "text": "जब घायलों को लड़ाई बंद होने के बाद अस्पताल ले जाया गया तो लगभग 40 अन्य बचे हुए कैदी यार्ड में रुके और अपनी कोठरियों में लौटने से इनकार कर दिया",
+     "audio_s": 12.304,
+     "synth_ms": 3279.9,
+     "rtfa": 0.2666,
+     "wav": "/tmp/shruti-run-ycw7mbhw/tts-fleurs-hi-004.wav",
+     "roundtrip_hyp": "جب گھالوں کو لڑائی بند ہونے کے بعد, اصفتال لجایا گیا تو لبھاک چاہد انیہ بچے ہوئے کہدی یارٹ میں رکے اور اپنی کوٹھیوں میں لوگنے سے انکار کر دیا.",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "fleurs-hi-0005",
+     "text": "पूर्व हाउस स्पीकर न्यूट गिंग्रिच टेक्सास के गर्वनर रिक पैरी और कांग्रेसवुमन मिशेल बैचमैन ने क्रमश चौथा पांचवां और छठा स्थान हासिल किया",
+     "audio_s": 10.976,
+     "synth_ms": 2903.7,
+     "rtfa": 0.2645,
+     "wav": "/tmp/shruti-run-ycw7mbhw/tts-fleurs-hi-005.wav",
+     "roundtrip_hyp": "پوروہ ہواスピ کر نیوٹ گیگریچ کے ایک ساس کے گارونار ایک پیری اور کنگریسوں من مشر بےچنے نے کمش چو تھا پچوہ اور چھاکہ ستھان حاصل کیا",
+     "roundtrip_wer": 1.173913043478261
+    }
+   ],
+   "aggregate": {
+    "n": 12,
+    "errors": 0,
+    "audio_s": 136.8,
+    "wer_mean": 1.067727016811464,
+    "wer_median": 1.0217391304347827,
+    "wer_ci": [
+     1.0247311827956989,
+     1.1189037834024165
+    ],
+    "wer_excl_numerals": 1.0832736117935429,
+    "cer_mean": 1.0731016000515592,
+    "script_purity": 0.08333333333333333,
+    "code_mix_fidelity": null,
+    "indic_recall": 0.020114942528735632,
+    "latin_recall": null,
+    "stt_ms_p50": 956.35,
+    "stt_ms_p95": 18976.109999999986,
+    "rtf_mean": 0.32755000000000006,
+    "ttft_p50_ms": 3836.9500000000003,
+    "ttft_p95_ms": 6746.0650000000005,
+    "tts": {
+     "n": 6,
+     "synth_ms_p50": 3091.8,
+     "rtfa_p50": 0.2645,
+     "audio_s": 63.17,
+     "roundtrip_wer": 1.077605696062644,
+     "roundtrip_ci": [
+      1.0290123456790123,
+      1.1283145464304887
+     ]
+    }
+   },
+   "score": {
+    "vts": 0.0,
+    "quality": 0.0,
+    "quality_stt": 0.0,
+    "quality_tts": 0.0,
+    "turn_ms": 4048.15,
+    "latency_credit": 0.16501139609954313,
+    "budget_ms": 800.0,
+    "quality_mode": "geometric"
+   }
+  }
+ ]
+}

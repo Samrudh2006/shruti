@@ -10,6 +10,9 @@ Machine: AMD EPYC 9655 96-Core Processor, 1 core(s), 1992 MB RAM, no GPU. Finger
 
 | model | corpus | n | WER | 95% CI | CER | script | STT p50 | STT p95 | RTF | time to first text | TTS | round-trip WER | turn latency | VTS |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `faster-whisper:base` | fleurs-en | 12 | 0.104 | 0.02-0.24 | 0.054 | 1.00 | 763ms | 874ms | 0.109 | 668ms | `mms:en` | 0.264 | 2.16s | **21.9** |
+| `faster-whisper:tiny` | fleurs-en | 12 | 0.160 | 0.05-0.32 | 0.065 | 1.00 | 435ms | 529ms | 0.064 | 379ms | `mms:en` | 0.284 | 1.78s | **24.0** |
+| `faster-whisper:base` | fleurs-hi | 12 | 1.068 | 1.02-1.12 | 1.073 | 0.08 | 956ms | 18.98s | 0.328 | 3.84s | `mms:hi` | 1.078 | 4.05s | **0.0** |
 | `faster-whisper:tiny` | fleurs-hi | 12 | 1.027 | 0.99-1.08 | 1.115 | 0.00 | 3.87s | 7.75s | 0.391 | 1.78s | `mms:hi` | 1.062 | 7.02s | **0.0** |
 | `faster-whisper:base` | fleurs-te | 12 | 1.369 | 1.18-1.58 | 1.006 | 0.00 | 5.37s | 10.54s | 0.570 | 828ms | `mms:te` | 1.213 | 8.01s | **0.0** |
 | `faster-whisper:tiny` | fleurs-te | 12 | 1.270 | 1.05-1.60 | 1.016 | 0.00 | 5.45s | 7.28s | 0.555 | 930ms | `mms:te` | 1.113 | 8.19s | **0.0** |
@@ -22,7 +25,10 @@ Each pipeline re-scored under six different judgements: latency budgets of 400, 
 
 | pipeline | best rank | worst rank | stable |
 |---|---|---|---|
-| `faster-whisper:tiny / fleurs-te` | 1 | 1 | yes |
-| `faster-whisper:tiny / fleurs-hi` | 2 | 2 | yes |
-| `faster-whisper:base / fleurs-te` | 3 | 3 | yes |
+| `faster-whisper:tiny / fleurs-en` | 1 | 1 | yes |
+| `faster-whisper:base / fleurs-en` | 2 | 2 | yes |
+| `faster-whisper:tiny / fleurs-te` | 3 | 3 | yes |
+| `faster-whisper:tiny / fleurs-hi` | 4 | 4 | yes |
+| `faster-whisper:base / fleurs-te` | 5 | 5 | yes |
+| `faster-whisper:base / fleurs-hi` | 6 | 6 | yes |
 

@@ -1,0 +1,569 @@
+{
+ "schema": "shruti/1",
+ "shruti_version": "0.1.0",
+ "created": "2026-12-24T07:28:18Z",
+ "environment": {
+  "python": "3.10.12",
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_model": "AMD EPYC 9655 96-Core Processor",
+  "cpu_count": 1,
+  "ram_mb": 1992,
+  "libs": {
+   "faster-whisper": "1.2.1",
+   "torch": "2.14.1+cpu",
+   "transformers": "5.20.2",
+   "numpy": "2.2.6",
+   "av": "17.1.0"
+  },
+  "gpu": null,
+  "fingerprint": "sha256:aa41bddc04dec5c1"
+ },
+ "config": {
+  "reps": 1,
+  "warmup": 1,
+  "limit": 12,
+  "probe_clips": 2,
+  "tts_clips": 6,
+  "budget_ms": 800.0,
+  "beam_size": 1,
+  "data": "data"
+ },
+ "runs": [
+  {
+   "id": "faster-whisper:base__+mms:en__fleurs-en",
+   "suite": "fleurs-en",
+   "lang": "en",
+   "kind": "monolingual",
+   "stt": {
+    "spec": "faster-whisper:base",
+    "model": "Systran/faster-whisper-base",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 1,
+    "beam_size": 1,
+    "vad_filter": false,
+    "family": "faster-whisper"
+   },
+   "tts": {
+    "spec": "mms:en",
+    "model": "facebook/mms-tts-eng",
+    "family": "mms-tts",
+    "lang": "en",
+    "sample_rate": 16000,
+    "torch_threads": 1,
+    "streaming": false
+   },
+   "reps": 1,
+   "warmup": 1,
+   "synthetic": false,
+   "clips": [
+    {
+     "id": "fleurs-en-0000",
+     "audio": "data/fleurs-en/fleurs-en-0000.wav",
+     "duration_s": 6.54,
+     "ref": "when you call someone who is thousands of miles away you are using a satellite",
+     "hyp": "When you call someone who is thousands of miles away, you are using a satellite.",
+     "wer": 0.0,
+     "cer": 0.0,
+     "wer_excl_numerals": 0.0,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 1.0,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 15,
+       "kept": 15,
+       "recall": 1.0
+      }
+     },
+     "stt_ms": 765.0,
+     "stt_ms_all": [
+      765.0
+     ],
+     "rtf": 0.117
+    },
+    {
+     "id": "fleurs-en-0001",
+     "audio": "data/fleurs-en/fleurs-en-0001.wav",
+     "duration_s": 16.38,
+     "ref": "now widely available throughout the archipelago javanese cuisine features an array of simply seasoned dishes the predominant flavorings the javanese favor being peanuts chillies sugar especially javanese coconut sugar and various aromatic spices",
+     "hyp": "Now widely available throughout the Archipelago, Japanese cuisine features an array of simply seasoned dishes. The predominant flavorings, the Japanese favor being peanut, chili, sugar, especially Japanese coconut sugar and various aromatic spices.",
+     "wer": 0.15151515151515152,
+     "cer": 0.03286384976525822,
+     "wer_excl_numerals": 0.15151515151515152,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 0.8484848484848485,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 33,
+       "kept": 28,
+       "recall": 0.8484848484848485
+      }
+     },
+     "stt_ms": 925.0,
+     "stt_ms_all": [
+      925.0
+     ],
+     "rtf": 0.0565
+    },
+    {
+     "id": "fleurs-en-0002",
+     "audio": "data/fleurs-en/fleurs-en-0002.wav",
+     "duration_s": 7.92,
+     "ref": "the u.n. also hopes to finalize a fund to help countries affected by global warming to cope with the impacts",
+     "hyp": "The UN also hopes to finalize a fund to help countries affected by global warming to cope with the impacts.",
+     "wer": 0.09523809523809523,
+     "cer": 0.0,
+     "wer_excl_numerals": 0.09523809523809523,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 0.9047619047619048,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 21,
+       "kept": 19,
+       "recall": 0.9047619047619048
+      }
+     },
+     "stt_ms": 783.4,
+     "stt_ms_all": [
+      783.4
+     ],
+     "rtf": 0.0989
+    },
+    {
+     "id": "fleurs-en-0003",
+     "audio": "data/fleurs-en/fleurs-en-0003.wav",
+     "duration_s": 4.14,
+     "ref": "then lakkha singh took the lead in singing the bhajans",
+     "hyp": "Then lock us in to delete and syncing the passions.",
+     "wer": 0.8,
+     "cer": 0.4888888888888889,
+     "wer_excl_numerals": 0.8,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 0.4,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 10,
+       "kept": 3,
+       "recall": 0.3
+      }
+     },
+     "stt_ms": 712.1,
+     "stt_ms_all": [
+      712.1
+     ],
+     "rtf": 0.172
+    },
+    {
+     "id": "fleurs-en-0004",
+     "audio": "data/fleurs-en/fleurs-en-0004.wav",
+     "duration_s": 4.92,
+     "ref": "the major religion in moldova is orthodox christian",
+     "hyp": "The major religion in Moldova is Orthodox Christian.",
+     "wer": 0.0,
+     "cer": 0.0,
+     "wer_excl_numerals": 0.0,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 1.0,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 8,
+       "kept": 8,
+       "recall": 1.0
+      }
+     },
+     "stt_ms": 709.5,
+     "stt_ms_all": [
+      709.5
+     ],
+     "rtf": 0.1442
+    },
+    {
+     "id": "fleurs-en-0005",
+     "audio": "data/fleurs-en/fleurs-en-0005.wav",
+     "duration_s": 4.44,
+     "ref": "the east african islands are in the indian ocean off the eastern coast of africa",
+     "hyp": "The East African Islands are in the Indian Ocean off the eastern coast of Africa.",
+     "wer": 0.0,
+     "cer": 0.0,
+     "wer_excl_numerals": 0.0,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 1.0,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 15,
+       "kept": 15,
+       "recall": 1.0
+      }
+     },
+     "stt_ms": 743.2,
+     "stt_ms_all": [
+      743.2
+     ],
+     "rtf": 0.1674
+    },
+    {
+     "id": "fleurs-en-0006",
+     "audio": "data/fleurs-en/fleurs-en-0006.wav",
+     "duration_s": 6.84,
+     "ref": "some festivals have special camping areas for families with young children",
+     "hyp": "Some festivals have special camping areas for families with young children.",
+     "wer": 0.0,
+     "cer": 0.0,
+     "wer_excl_numerals": 0.0,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 1.0,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 11,
+       "kept": 11,
+       "recall": 1.0
+      }
+     },
+     "stt_ms": 720.1,
+     "stt_ms_all": [
+      720.1
+     ],
+     "rtf": 0.1053
+    },
+    {
+     "id": "fleurs-en-0007",
+     "audio": "data/fleurs-en/fleurs-en-0007.wav",
+     "duration_s": 10.02,
+     "ref": "the tibetan buddhism is based on the teachings of buddha but were extended by the mahayana path of love and by a lot of techniques from indian yoga",
+     "hyp": "The Tibetan Buddhism is based on the teachings of Buddha but were extended by the Mayana, path of love, and by a lot of techniques from Indian yoga.",
+     "wer": 0.03571428571428571,
+     "cer": 0.016666666666666666,
+     "wer_excl_numerals": 0.03571428571428571,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 0.9642857142857143,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 28,
+       "kept": 27,
+       "recall": 0.9642857142857143
+      }
+     },
+     "stt_ms": 831.8,
+     "stt_ms_all": [
+      831.8
+     ],
+     "rtf": 0.083
+    },
+    {
+     "id": "fleurs-en-0008",
+     "audio": "data/fleurs-en/fleurs-en-0008.wav",
+     "duration_s": 9.32,
+     "ref": "pronunciation is relatively easy in italian since most words are pronounced exactly how they are written",
+     "hyp": "Pronunciation is relatively easy in Italian since most wars are pronounced exactly how they are written.",
+     "wer": 0.0625,
+     "cer": 0.02247191011235955,
+     "wer_excl_numerals": 0.0625,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 0.9375,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 16,
+       "kept": 15,
+       "recall": 0.9375
+      }
+     },
+     "stt_ms": 768.3,
+     "stt_ms_all": [
+      768.3
+     ],
+     "rtf": 0.0824
+    },
+    {
+     "id": "fleurs-en-0009",
+     "audio": "data/fleurs-en/fleurs-en-0009.wav",
+     "duration_s": 9.48,
+     "ref": "in this dynamic transport shuttle everyone is somehow connected with and supporting a transport system based on private cars",
+     "hyp": "In this dynamic transport shuttle, everyone is connected with in supporting a transport system based on private cars.",
+     "wer": 0.10526315789473684,
+     "cer": 0.08490566037735849,
+     "wer_excl_numerals": 0.10526315789473684,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 0.8947368421052632,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 19,
+       "kept": 17,
+       "recall": 0.8947368421052632
+      }
+     },
+     "stt_ms": 753.5,
+     "stt_ms_all": [
+      753.5
+     ],
+     "rtf": 0.0795
+    },
+    {
+     "id": "fleurs-en-0010",
+     "audio": "data/fleurs-en/fleurs-en-0010.wav",
+     "duration_s": 7.32,
+     "ref": "as soon as you get out of the current swimming back is no more difficult than normally",
+     "hyp": "As soon as you get out of the current, swimming back is no more difficult than normally.",
+     "wer": 0.0,
+     "cer": 0.0,
+     "wer_excl_numerals": 0.0,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 1.0,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 17,
+       "kept": 17,
+       "recall": 1.0
+      }
+     },
+     "stt_ms": 761.6,
+     "stt_ms_all": [
+      761.6
+     ],
+     "rtf": 0.104
+    },
+    {
+     "id": "fleurs-en-0011",
+     "audio": "data/fleurs-en/fleurs-en-0011.wav",
+     "duration_s": 8.16,
+     "ref": "local authorities are warning residents in the vicinity of the plant to stay indoors turn off air-conditioners and not to drink tap water",
+     "hyp": "Local authorities are warning residents in the vicinity of the plant to stay indoors, turn off air conditioners and not to drink tap water.",
+     "wer": 0.0,
+     "cer": 0.0,
+     "wer_excl_numerals": 0.0,
+     "script_purity": 1.0,
+     "code_mix_fidelity": 1.0,
+     "script_recall": {
+      "indic": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      },
+      "latin": {
+       "n": 24,
+       "kept": 24,
+       "recall": 1.0
+      }
+     },
+     "stt_ms": 800.4,
+     "stt_ms_all": [
+      800.4
+     ],
+     "rtf": 0.0981
+    }
+   ],
+   "ttft": {
+    "available": true,
+    "per_clip": [
+     {
+      "available": true,
+      "ttft_ms": 665.6,
+      "prefix_s": 1.5,
+      "text": "When you come",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 673.5,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.0,
+        "ms": 679.1,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.5,
+        "ms": 665.6,
+        "chars": 13
+       }
+      ],
+      "id": "fleurs-en-0000"
+     },
+     {
+      "available": true,
+      "ttft_ms": 671.2,
+      "prefix_s": 1.0,
+      "text": "Now what?",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 656.2,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.0,
+        "ms": 671.2,
+        "chars": 9
+       }
+      ],
+      "id": "fleurs-en-0001"
+     }
+    ],
+    "p50_ms": 668.4000000000001,
+    "p95_ms": 670.9200000000001,
+    "probed": 2,
+    "found": 2
+   },
+   "tts_clips": [
+    {
+     "id": "fleurs-en-0000",
+     "text": "when you call someone who is thousands of miles away you are using a satellite",
+     "audio_s": 5.696,
+     "synth_ms": 1485.9,
+     "rtfa": 0.2609,
+     "wav": "/tmp/shruti-run-7v14my3r/tts-fleurs-en-000.wav",
+     "roundtrip_hyp": "When you call someone who is thousands of miles away, you are using a satellite.",
+     "roundtrip_wer": 0.0
+    },
+    {
+     "id": "fleurs-en-0001",
+     "text": "now widely available throughout the archipelago javanese cuisine features an array of simply seasoned dishes the predominant flavorings the javanese favor being peanuts chillies sugar especially javanese coconut sugar and various aromatic spices",
+     "audio_s": 15.312,
+     "synth_ms": 4116.5,
+     "rtfa": 0.2688,
+     "wav": "/tmp/shruti-run-7v14my3r/tts-fleurs-en-001.wav",
+     "roundtrip_hyp": "Now, widely available throughout the archipelago, Javin is cousin features an array of simply seasoned dishes, the predominant flavorings that Javin is favorably in peanuts, chilies, sumer, especially Javin is cocken that's sumer and various aromatic spices.",
+     "roundtrip_wer": 0.48484848484848486
+    },
+    {
+     "id": "fleurs-en-0002",
+     "text": "the u.n. also hopes to finalize a fund to help countries affected by global warming to cope with the impacts",
+     "audio_s": 7.584,
+     "synth_ms": 1738.0,
+     "rtfa": 0.2292,
+     "wav": "/tmp/shruti-run-7v14my3r/tts-fleurs-en-002.wav",
+     "roundtrip_hyp": "The UN also hopes to finalize a fund to help countries affected by global warming to to cope with the impacts.",
+     "roundtrip_wer": 0.14285714285714285
+    },
+    {
+     "id": "fleurs-en-0003",
+     "text": "then lakkha singh took the lead in singing the bhajans",
+     "audio_s": 3.584,
+     "synth_ms": 823.0,
+     "rtfa": 0.2296,
+     "wav": "/tmp/shruti-run-7v14my3r/tts-fleurs-en-003.wav",
+     "roundtrip_hyp": "Then like a sink to up the mid in singing the badgens.",
+     "roundtrip_wer": 0.7
+    },
+    {
+     "id": "fleurs-en-0004",
+     "text": "the major religion in moldova is orthodox christian",
+     "audio_s": 3.904,
+     "synth_ms": 909.2,
+     "rtfa": 0.2329,
+     "wav": "/tmp/shruti-run-7v14my3r/tts-fleurs-en-004.wav",
+     "roundtrip_hyp": "The Medjah religion in Moldova is Orthodox Christian.",
+     "roundtrip_wer": 0.125
+    },
+    {
+     "id": "fleurs-en-0005",
+     "text": "the east african islands are in the indian ocean off the eastern coast of africa",
+     "audio_s": 5.584,
+     "synth_ms": 1310.3,
+     "rtfa": 0.2346,
+     "wav": "/tmp/shruti-run-7v14my3r/tts-fleurs-en-005.wav",
+     "roundtrip_hyp": "The east of Frickin Islands are in the Indian Ocean off the eastern coast of Africa.",
+     "roundtrip_wer": 0.13333333333333333
+    }
+   ],
+   "aggregate": {
+    "n": 12,
+    "errors": 0,
+    "audio_s": 95.48,
+    "wer_mean": 0.10418589086352244,
+    "wer_median": 0.017857142857142856,
+    "wer_ci": [
+     0.019345238095238096,
+     0.24331496354522672
+    ],
+    "wer_excl_numerals": 0.10418589086352244,
+    "cer_mean": 0.05381641465087766,
+    "script_purity": 1.0,
+    "code_mix_fidelity": 0.9124807758031442,
+    "indic_recall": null,
+    "latin_recall": 0.9041474424698109,
+    "stt_ms_p50": 763.3,
+    "stt_ms_p95": 873.7399999999999,
+    "rtf_mean": 0.109025,
+    "ttft_p50_ms": 668.4000000000001,
+    "ttft_p95_ms": 670.9200000000001,
+    "tts": {
+     "n": 6,
+     "synth_ms_p50": 1398.1,
+     "rtfa_p50": 0.23375,
+     "audio_s": 41.66,
+     "roundtrip_wer": 0.2643398268398268,
+     "roundtrip_ci": [
+      0.08750000000000001,
+      0.4738636363636364
+     ]
+    }
+   },
+   "score": {
+    "vts": 21.93009366718765,
+    "quality": 0.8117972423251186,
+    "quality_stt": 0.8958141091364775,
+    "quality_tts": 0.7356601731601732,
+    "turn_ms": 2161.3999999999996,
+    "latency_credit": 0.2701425001688391,
+    "budget_ms": 800.0,
+    "quality_mode": "geometric"
+   }
+  }
+ ]
+}
