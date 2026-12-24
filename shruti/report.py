@@ -250,8 +250,12 @@ def html_page(merged, title="shruti", subtitle=None, include_synthetic=False, re
     if best:
         a = best
         parts.append("<div class=\"kpis\">")
-        parts.append("<div class=\"kpi\"><div class=\"v\">%.1f</div><div class=\"k\">best VTS, %s on %s</div></div>"
-                     % (a["vts"], esc(a["model"]), esc(a["suite"])))
+        if (a["vts"] or 0) <= 0:
+            label = "best VTS: every pipeline floors at zero. Read script purity"
+        else:
+            label = "best VTS, %s on %s" % (esc(a["model"]), esc(a["suite"]))
+        parts.append("<div class=\"kpi\"><div class=\"v\">%.1f</div><div class=\"k\">%s</div></div>"
+                     % (a["vts"], label))
         parts.append("<div class=\"kpi\"><div class=\"v\">%s</div><div class=\"k\">word error rate, same run</div></div>"
                      % _fmt(a["wer"], 3))
         parts.append("<div class=\"kpi\"><div class=\"v\">%s</div><div class=\"k\">turn latency, speech end to reply audio</div></div>"
