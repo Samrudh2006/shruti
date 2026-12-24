@@ -353,6 +353,7 @@ def save_results(path, runs, config, env=None):
 
 
 def load_results(path):
+    # Windows defaults to cp1252; every file this tool writes is UTF-8.
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
