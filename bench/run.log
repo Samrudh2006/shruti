@@ -1,0 +1,33 @@
+=== 07:19:35 te-tiny
+/home/sandbox/.local/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+== fleurs-te  stt=faster-whisper:tiny  tts=mms:te  n=12
+Loading weights:   0%|          | 0/762 [00:00<?, ?it/s]Loading weights: 100%|██████████| 762/762 [00:00<00:00, 38155.53it/s]
+  fleurs-te-0000 te     10.98s    5342ms  wer=1.58
+  fleurs-te-0001 te      3.84s    3959ms  wer=1.00
+  fleurs-te-0002 te     13.56s    6330ms  wer=1.00
+  fleurs-te-0003 te      4.20s    4368ms  wer=1.17
+  fleurs-te-0004 te     12.78s    1059ms  wer=1.00
+  fleurs-te-0005 te      6.60s    5977ms  wer=1.31
+  fleurs-te-0006 te      9.96s    7999ms  wer=2.71
+  fleurs-te-0007 te     12.42s    5549ms  wer=1.47
+  fleurs-te-0008 te      7.98s    6169ms  wer=1.00
+  fleurs-te-0009 te     15.78s    6684ms  wer=1.00
+  fleurs-te-0010 te     16.56s    1656ms  wer=1.00
+  fleurs-te-0011 te      9.48s     989ms  wer=1.00
+  ttft p50=930.0ms over 2/2 clips
+  tts fleurs-te-0000 11.12s audio    3111ms  roundtrip_wer=1.63
+  tts fleurs-te-0001  4.38s audio     993ms  roundtrip_wer=1.00
+  tts fleurs-te-0002 12.70s audio    3535ms  roundtrip_wer=1.00
+  tts fleurs-te-0003  5.36s audio    1336ms  roundtrip_wer=1.00
+  tts fleurs-te-0004 12.53s audio    3411ms  roundtrip_wer=1.05
+  tts fleurs-te-0005  9.54s audio    2372ms  roundtrip_wer=1.00
+   WER 1.270  VTS 0.0
+wrote runs/te-tiny.json
+--- exit 0 07:21:28
+=== 07:21:28 te-base
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/sandbox/.local/lib/python3.10/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+== fleurs-te  stt=faster-whisper:base  tts=mms:te  n=12
+Loading weights:   0%|          | 0/762 [00:00<?, ?it/s]Loading weights: 100%|██████████| 762/762 [00:00<00:00, 40043.85it/s]

@@ -1,0 +1,11 @@
+# downloaded corpora (re-fetch with `shruti fetch`; the manifests are committed)
+data/
+# local run scratch
+runs/*.tmp
+*.pyc
+__pycache__/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+.venv/

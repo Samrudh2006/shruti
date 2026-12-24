@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shruti-bench"
+version = "0.1.0"
+description = "One number for a voice pipeline: accuracy and user-perceived latency measured on the same audio, code-mixed speech included"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Samrudh Dwivedula" }]
+keywords = ["asr", "tts", "voice", "benchmark", "latency", "code-mixed", "telugu", "indic", "whisper"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = []
+
+[project.optional-dependencies]
+stt = ["faster-whisper>=1.0"]
+tts = ["torch>=2.0", "transformers>=4.40", "numpy"]
+hf = ["torch>=2.0", "transformers>=4.40", "numpy"]
+piper = ["piper-tts>=1.2"]
+all = ["faster-whisper>=1.0", "torch>=2.0", "transformers>=4.40", "numpy", "piper-tts>=1.2"]
+
+[project.scripts]
+shruti = "shruti.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["shruti*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
