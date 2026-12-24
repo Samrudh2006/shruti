@@ -159,6 +159,15 @@ def markdown(merged, title="Measured", include_synthetic=False):
                  "ranking moves when they change are in `docs/METHOD.md`.")
     lines.append("")
 
+    if rows and all((r["vts"] or 0) == 0 for r in rows):
+        lines.append("**Reading a zero.** Every pipeline in this table scores 0, and the reason "
+                     "is in the columns beside it: WER is at or above 1.0 for all of them, so the "
+                     "quality term is zero before latency is even counted. A WER above 1.0 means "
+                     "more edits than reference words - the model is not transcribing, it is "
+                     "romanising or garbling. The columns that still discriminate are script "
+                     "purity (0.00 means nothing came out in the expected script) and the latency "
+                     "columns. The score starts separating models the moment one of them is usable.")
+        lines.append("")
     cm = _code_mix_table(rows)
     if cm:
         lines.append("## Code-mixed speech")
@@ -267,6 +276,15 @@ def html_page(merged, title="shruti", subtitle=None, include_synthetic=False, re
                          _fmt(r["roundtrip_wer"], 3), _ms(r["turn_ms"]), _fmt(r["vts"], 1)))
     parts.append("</tbody></table>")
 
+    if rows and all((r["vts"] or 0) == 0 for r in rows):
+        lines.append("**Reading a zero.** Every pipeline in this table scores 0, and the reason "
+                     "is in the columns beside it: WER is at or above 1.0 for all of them, so the "
+                     "quality term is zero before latency is even counted. A WER above 1.0 means "
+                     "more edits than reference words - the model is not transcribing, it is "
+                     "romanising or garbling. The columns that still discriminate are script "
+                     "purity (0.00 means nothing came out in the expected script) and the latency "
+                     "columns. The score starts separating models the moment one of them is usable.")
+        lines.append("")
     cm = _code_mix_table(rows)
     if cm:
         parts.append("<h2>What code-mixing costs</h2>")

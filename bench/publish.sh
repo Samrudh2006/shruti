@@ -16,7 +16,6 @@ git commit -q -m "Publish the measured table, the facts page and the CSV" || ech
 git pull -q --rebase "https://x-access-token:$TOK@github.com/Samrudh2006/shruti.git" main || true
 git push -q "https://x-access-token:$TOK@github.com/Samrudh2006/shruti.git" HEAD:main
 echo "pushed"
-curl -sS -X POST -H "Authorization: Bearer $TOK" -H "Accept: application/vnd.github+json" \
-  https://api.github.com/repos/Samrudh2006/shruti/pages \
-  -d '{"source":{"branch":"main","path":"/docs"}}' | head -c 400
-echo
+# Pages is enabled once, through the browser: the token carries Pages write for
+# publishing, not repository administration, so it cannot create the Pages site.
+echo "pages: $(curl -sS -o /dev/null -w '%{http_code}' https://samrudh2006.github.io/shruti/)"
