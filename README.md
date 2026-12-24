@@ -1,3 +1,13 @@
+<p align="center"><img src="docs/banner.png" alt="shruti - one number for a voice pipeline" width="100%"></p>
+
+<p align="center">
+  <a href="https://samrudh2006.github.io/shruti/">site</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Samrudh2006/shruti/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/Samrudh2006/shruti/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="python" src="https://img.shields.io/badge/python-3.8%2B-blue">
+  <img alt="measured" src="https://img.shields.io/badge/every%20number-measured-8a2f1d">
+</p>
+
 # shruti
 
 **One number for a voice pipeline.** Speech in, text, speech out, measured on the
@@ -12,15 +22,40 @@ and the person using it does not experience a word error rate. They experience
 corpus, and turns them into a single comparable score with the formula published
 next to it.
 
+Not on PyPI yet; install from source:
+
 ```
+git clone https://github.com/Samrudh2006/shruti && cd shruti
 pip install -e ".[stt,tts]"
 shruti fetch --suite fleurs-te --n 12 --out data
 shruti run --suite fleurs-te --stt faster-whisper:base --tts mms:te --data data --out runs/te.json
-shruti report --results runs/te.json --md docs/MEASUREMENTS.md --html site/index.html
+shruti report --results runs/te.json --md docs/MEASUREMENTS.md --html docs/index.html
 ```
 
 That is the whole loop: fetch real audio with published transcripts, measure a
 pipeline on it, render a table from the raw records.
+
+## The result, before the method
+
+| pipeline | corpus | n | WER | script purity | turn latency | VTS |
+|---|---|---:|---:|---:|---:|---:|
+| `faster-whisper:tiny` | fleurs-en | 12 | 0.160 | 1.00 | 1.78 s | **24.0** |
+| `faster-whisper:base` | fleurs-en | 12 | 0.104 | 1.00 | 2.16 s | **21.9** |
+| `faster-whisper:tiny` | fleurs-hi | 12 | 1.027 | 0.00 | 7.02 s | 0.0 |
+| `faster-whisper:base` | fleurs-hi | 12 | 1.068 | 0.08 | 4.05 s | 0.0 |
+| `faster-whisper:tiny` | fleurs-te | 12 | 1.270 | 0.00 | 8.19 s | 0.0 |
+| `faster-whisper:base` | fleurs-te | 12 | 1.369 | 0.00 | 8.01 s | 0.0 |
+| `faster-whisper:base` | fleurs-te (5 clips) | 5 | 1.182 | 0.00 | 11.86 s | 0.0 |
+| `faster-whisper:tiny` | cm-bn-en | 12 | 1.017 | 0.00 | 8.39 s | 0.0 |
+
+A word error rate above 1.0 means the transcript is further from the reference than an
+empty transcript would be. Whisper tiny and base romanise Telugu and Hindi - they write the
+sounds in Latin letters - so no word matches and script purity is 0.00. That is the honest
+state of a small multilingual model on Indian languages, and it stays in the table.
+
+Every gap, including the runs that were killed before they produced a number, is in
+[`docs/KNOWN-GAPS.md`](docs/KNOWN-GAPS.md).
+
 
 ## What it measures
 
