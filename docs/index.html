@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- numbers read from docs/results.csv at 7ab01a183f12, the current head of main -->
+<!-- numbers read from docs/results.csv at 206da97f120c, the commit that last changed that file -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -177,9 +177,11 @@ html[data-theme="dark"] .limits{background:var(--card)}
       <p class="lede">How accurate the recognition is, how long a person actually waits, and what survives when the speaker mixes English into an Indian language. Measured on real audio, the same way every time.</p>
 <div class="wavebox"><svg class="wave" viewBox="0 0 760 120" role="img" aria-label="Word error rate for each measured run, lower is better"><line x1="0" y1="119" x2="760" y2="119" stroke="currentColor" stroke-opacity=".25"/><rect x="29.7" y="44.2" width="35.6" height="75.8" fill="currentColor" fill-opacity="0.76"><title>measured run</title></rect><rect x="124.7" y="112.2" width="35.6" height="7.8" fill="currentColor" fill-opacity="0.39"><title>measured run</title></rect><rect x="219.7" y="108.1" width="35.6" height="11.9" fill="currentColor" fill-opacity="0.41"><title>measured run</title></rect><rect x="314.7" y="40.4" width="35.6" height="79.6" fill="currentColor" fill-opacity="0.78"><title>measured run</title></rect><rect x="409.7" y="43.5" width="35.6" height="76.5" fill="currentColor" fill-opacity="0.76"><title>measured run</title></rect><rect x="504.7" y="31.9" width="35.6" height="88.1" fill="currentColor" fill-opacity="0.83"><title>measured run</title></rect><rect x="599.7" y="18.0" width="35.6" height="102.0" fill="currentColor" fill-opacity="0.90"><title>measured run</title></rect><rect x="694.7" y="25.4" width="35.6" height="94.6" fill="currentColor" fill-opacity="0.86"><title>measured run</title></rect></svg></div><p class="wavecap">Each bar is one measured run: its word error rate, lower is better. Drawn to one scale, so the tallest bar (1.37) and the shortest (0.10) are the same axis. Each bar names its run and its WER on hover; the same rows are listed in full in the measured table below.</p>
       <div class="btns">
-        <a class="btn" href="#measured">See the measurement</a>
+        <a class="btn" href="./console.html">Use now</a>
+        <a class="btn alt" href="#measured">See the measurement</a>
         <a class="btn alt" href="https://github.com/Samrudh2006/shruti">Read the harness</a>
       </div>
+      <p class="note" style="margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--muted)">Use now recomputes the word error rate from the committed reference and hypothesis pairs in this tab, and checks every clip against the number the run published.</p>
       <div class="inst">pip install -e ".[stt,tts]" &nbsp;&middot;&nbsp; then <span style="white-space:nowrap">shruti run</span></div>
     </div>
     <div class="panel">

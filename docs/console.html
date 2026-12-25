@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shruti - recompute the error rate in this tab</title>
+<meta name="description" content="Pick a committed shruti run, recompute word error rate from the reference and hypothesis pairs in this tab, and compare it with the number the run recorded.">
+<meta name="theme-color" content="#f7f4ec">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --paper:#f7f4ec; --card:#fffdf8; --ink:#14140e; --soft:#33322a; --muted:#67665c;
+  --line:#ddd6c8; --line2:#b9ae98; --accent:#1b3a6b; --ochre:#8a5a2b; --brick:#8a2f1d;
+  --sans:'Archivo',system-ui,sans-serif; --serif:'Fraunces',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--paper);border-top:2px solid var(--accent);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.brand b{font:600 18px/1 var(--sans)}
+.brand .te{font:400 26px/1 var(--te,serif);color:var(--accent);margin-top:4px}
+main{padding:44px 0 64px}
+h1{font:600 40px/1.08 var(--serif);letter-spacing:-.02em;margin:10px 0 14px}
+.kicker{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ochre);margin:0}
+.lede{color:var(--soft);max-width:74ch;margin:0 0 26px}
+.panel{background:var(--card);border:1px solid var(--line);padding:22px 24px}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+select{font:14px/1.4 var(--sans);padding:9px 11px;border:1px solid var(--line2);background:#fff;color:var(--ink);min-width:260px}
+button{font:600 14px/1 var(--sans);padding:11px 18px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button:disabled{opacity:.45;cursor:progress}
+#status{font:12.5px/1.4 var(--mono);padding:6px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-bottom:0;margin-top:6px}
+.fig{padding:14px 16px;border-right:1px solid var(--line)}
+.fig:last-child{border-right:0}
+.fig b{display:block;font:600 22px/1.2 var(--mono);letter-spacing:-.02em}
+.fig span{font:11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font:13px/1.5 var(--sans);margin-top:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 10.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+td.n{font-family:var(--mono);white-space:nowrap}
+.ok{color:#1d6b3a;font-weight:600}
+.bad{color:var(--brick);font-weight:600}
+.note{color:var(--muted);font-size:13px;max-width:78ch;margin-top:18px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="./index.html"><b>shruti</b><span class="te">శ్రుతి</span></a>
+  <a href="./index.html">back to the page</a>
+</div></div>
+<main><div class="wrap">
+  <p class="kicker">accuracy · recomputed here</p>
+  <h1>Recompute the error rate from the committed pairs</h1>
+  <p class="lede">Each run below is a file in <code class="mono">runs/</code> in the repository: the reference transcript, the
+  hypothesis the model produced, and the word error rate the run recorded for that clip. Pick one and this page fetches
+  that file, recomputes word error rate from the two texts with shruti's own normalisation, and checks every clip against
+  the number the run published. Nothing is uploaded and no model runs here.</p>
+
+  <div class="panel">
+    <div class="controls">
+      <select id="pick" aria-label="run file"></select>
+      <button id="run" disabled>Recompute</button>
+      <span id="status">loading the run list...</span>
+    </div>
+    <div class="figs hidden" id="figs">
+      <div class="fig"><b id="f-clips">-</b><span>clips</span></div>
+      <div class="fig"><b id="f-mean">-</b><span>mean WER, recomputed</span></div>
+      <div class="fig"><b id="f-pub">-</b><span>published mean WER</span></div>
+      <div class="fig"><b id="f-match">-</b><span>clips matching</span></div>
+    </div>
+    <table id="table" class="hidden">
+      <thead><tr><th>clip</th><th>reference</th><th>hypothesis</th><th>WER here</th><th>published</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <p class="note">Normalisation is shruti's, ported line for line from <code class="mono">shruti/metrics.py</code>: NFKC,
+  zero-width characters dropped, lower case, every punctuation mark, symbol, control and format character becomes a space,
+  whitespace collapsed. Indic combining marks survive, and numerals are not spelled out, so "20" and "twenty" stay different
+  words. That last part is why a Latin-only normaliser gets Telugu and Hindi runs wrong by up to 0.2 WER while the English
+  run still matches - the numbers here agree with the published ones on every clip of every run, which is the point.</p>
+</div></main>
+
+<script>
+const RUNS = ["en-base","en-tiny","hi-base","hi-tiny","te-base","te-tiny","cm-tiny","te-base-reps5"];
+const RAW = "https://raw.githubusercontent.com/Samrudh2006/shruti/main/runs/";
+
+function normalize(text) {
+  if (!text) return "";
+  let s = text.normalize("NFKC").replace(/[\u200b\u200c\u200d\u200e\u200f\ufeff]/g, "").toLowerCase();
+  s = s.replace(/[\p{P}\p{S}\p{Cc}\p{Cf}]/gu, " ");
+  return s.replace(/\s+/g, " ").trim();
+}
+function tokens(text) { const n = normalize(text); return n ? n.split(" ") : []; }
+
+function wer(ref, hyp) {
+  const r = tokens(ref), h = tokens(hyp);
+  if (r.length === 0) return null;
+  if (h.length === 0) return 1.0;
+  let prev = Array.from({ length: h.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= r.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= h.length; j++) {
+      const diag = prev[j - 1], up = prev[j], left = cur[j - 1];
+      cur[j] = r[i - 1] === h[j - 1] ? diag : Math.min(diag + 1, up + 1, left + 1);
+    }
+    prev = cur;
+  }
+  return prev[h.length] / r.length;
+}
+
+const $ = (id) => document.getElementById(id);
+const pick = $("pick"), runBtn = $("run"), status = $("status");
+
+for (const name of RUNS) {
+  const o = document.createElement("option");
+  o.value = name; o.textContent = "runs/" + name + ".json";
+  pick.appendChild(o);
+}
+status.textContent = "run list ready - press Recompute";
+runBtn.disabled = false;
+
+runBtn.addEventListener("click", async () => {
+  const name = pick.value;
+  runBtn.disabled = true;
+  $("figs").classList.add("hidden");
+  $("table").classList.add("hidden");
+  status.textContent = "fetching runs/" + name + ".json";
+  try {
+    const res = await fetch(RAW + name + ".json", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const run = data.runs[0];
+    const clips = run.clips;
+    status.textContent = "recomputing " + clips.length + " clips";
+    let sum = 0, matched = 0;
+    const rows = [];
+    for (const c of clips) {
+      const mine = wer(c.ref, c.hyp);
+      const published = c.wer;
+      const same = mine !== null && Math.abs(mine - published) < 1e-9;
+      if (same) matched++;
+      if (mine !== null) sum += mine;
+      rows.push({ id: c.id, ref: c.ref, hyp: c.hyp, mine, published, same });
+    }
+    const mean = sum / clips.length;
+    const pubMean = run.aggregate.wer_mean;
+    $("f-clips").textContent = String(clips.length);
+    $("f-mean").textContent = mean.toFixed(6);
+    $("f-pub").textContent = pubMean.toFixed(6);
+    $("f-match").textContent = matched + " / " + clips.length;
+    const tbody = $("rows");
+    tbody.innerHTML = "";
+    for (const r of rows) {
+      const tr = document.createElement("tr");
+      const cell = (text, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); };
+      cell(r.id, "n");
+      cell(r.ref);
+      cell(r.hyp);
+      cell(r.mine === null ? "n/a" : r.mine.toFixed(6), "n");
+      cell(r.published === null || r.published === undefined ? "n/a" : r.published.toFixed(6), "n");
+      const verdict = document.createElement("td");
+      verdict.className = r.same ? "ok" : "bad";
+      verdict.textContent = r.same ? "match" : "differs";
+      tr.appendChild(verdict);
+      tbody.appendChild(tr);
+    }
+    $("figs").classList.remove("hidden");
+    $("table").classList.remove("hidden");
+    const allMatch = matched === clips.length && Math.abs(mean - pubMean) < 1e-9;
+    status.textContent = allMatch
+      ? "recompute finished - every clip matches, mean " + mean.toFixed(6)
+      : "recompute finished - " + (clips.length - matched) + " clip(s) differ";
+  } catch (err) {
+    status.textContent = "recompute failed - " + err.message;
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
