@@ -25,6 +25,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e .
           python -m pip install pytest
+      - name: the clone commits as him, so the identity guard has something to read
+        run: |
+          git config user.name "Venkata Satya Samrudh Dwivedula"
+          git config user.email "samrudhdwivedula12@gmail.com"
       - name: Unit tests
         run: python -m pytest -q
       - name: CLI smoke test (synthetic backends, never published)
@@ -37,3 +41,24 @@ jobs:
         run: python -c "import json; d=json.load(open('runs/ci-smoke.json',encoding='utf-8')); assert all(r['synthetic'] for r in d['runs']); print('synthetic runs flagged')"
       - name: Non-ASCII corpus text survives a round trip on this platform
         run: python -c "import json; d=json.load(open('runs/ci-smoke.json',encoding='utf-8')); refs=[c.get('ref','') for c in d['runs'][0]['clips']]; assert any(ord(ch)>0x900 for r in refs for ch in r), 'telugu reference text was lost'; print('utf-8 corpus text intact')"
+
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The identity guard reads the last fifty commits. A shallow checkout
+          # would leave it reading one, which is a check that passes because it
+          # cannot see what it is checking.
+          fetch-depth: 50
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the clone commits as him, so the identity guard has something to read
+        run: |
+          git config user.name "Venkata Satya Samrudh Dwivedula"
+          git config user.email "samrudhdwivedula12@gmail.com"
+      - name: identity and citation guards
+        run: |
+          python scripts/check_commit_identity.py
+          python scripts/check_cited_sources.py
