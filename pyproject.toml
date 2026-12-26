@@ -9,7 +9,7 @@ description = "One number for a voice pipeline: accuracy and user-perceived late
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "Samrudh Dwivedula" }]
+authors = [{ name = "Venkata Satya Samrudh Dwivedula", email = "samrudhdwivedula12@gmail.com" }]
 keywords = ["asr", "tts", "voice", "benchmark", "latency", "code-mixed", "telugu", "indic", "whisper"]
 classifiers = [
   "Programming Language :: Python :: 3",
