@@ -46,20 +46,31 @@ def main() -> int:
             for line in page.splitlines():
                 if "<tr>" not in line or "data-label=\"WER\"" not in line:
                     continue
-                cells = [re.sub(r"<[^>]+>", "", c).strip()
-                         for c in re.findall(r"<td[^>]*>(.*?)</td>", line)]
+                raw = re.findall(r"<td([^>]*)>(.*?)</td>", line)
+                cells = [re.sub(r"<[^>]+>", "", body).strip() for _, body in raw]
                 if len(cells) >= 7 and cells[0] == pipeline and cells[1] == corpus:
                     row = [c.strip() for c in cells]
+                    # The page's column order is the page's business; each cell carries
+                    # its own label, so a new column cannot silently shift the others.
+                    row_by_label = {}
+                    for attrs, _ in raw:
+                        m = re.search(r'data-label="([^"]+)"', attrs)
+                        if m:
+                            row_by_label[m.group(1)] = re.sub(r"<[^>]+>", "", _).strip()
                     break
             checks += 1
             if row is None:
                 failures.append(f"{os.path.basename(path)}: page has no row for "
                                 f"{pipeline} on {corpus}")
                 continue
-            expected = [str(agg["n"]), f"{agg['wer_mean']:.3f}", f"{agg['script_purity']:.2f}",
-                        f"{score['turn_ms'] / 1000:.2f} s", f"{score['vts']:.1f}"]
-            for got, want, what in zip(row[2:7], expected,
-                                       ("n", "WER", "script", "turn", "VTS")):
+            lo, hi = (agg.get("wer_ci") or [float("nan"), float("nan")])[:2]
+            expected = [("n", str(agg["n"])), ("WER", f"{agg['wer_mean']:.3f}"),
+                        ("95% CI", f"{lo:.2f}-{hi:.2f}"),
+                        ("Script", f"{agg['script_purity']:.2f}"),
+                        ("Turn", f"{score['turn_ms'] / 1000:.2f} s"),
+                        ("VTS", f"{score['vts']:.1f}")]
+            for what, want in expected:
+                got = row_by_label.get(what)
                 checks += 1
                 if got != want:
                     failures.append(f"{os.path.basename(path)}: row {pipeline}/{corpus} says "

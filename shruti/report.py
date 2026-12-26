@@ -377,14 +377,17 @@ def csv_text(merged, include_synthetic=False):
     rows = table_rows(merged, include_synthetic=include_synthetic)
     if not rows:
         return ""
-    cols = ["model", "suite", "lang", "kind", "n", "wer", "cer", "wer_excl_numerals",
-            "script_purity", "code_mix_fidelity", "stt_ms_p50", "stt_ms_p95", "rtf",
+    cols = ["model", "suite", "lang", "kind", "n", "wer", "wer_ci_low", "wer_ci_high", "cer",
+            "wer_excl_numerals", "script_purity", "code_mix_fidelity", "stt_ms_p50", "stt_ms_p95", "rtf",
             "ttft_p50", "tts", "roundtrip_wer", "synth_ms_p50", "rtfa", "turn_ms", "vts"]
     out = [",".join(cols)]
     for r in rows:
         vals = []
+        ci = r.get("wer_ci") or [None, None]
+        flat = dict(r)
+        flat["wer_ci_low"], flat["wer_ci_high"] = (ci + [None, None])[:2]
         for c in cols:
-            v = r.get(c)
+            v = flat.get(c)
             vals.append("" if v is None else str(v))
         out.append(",".join(vals))
     return "\n".join(out) + "\n"
