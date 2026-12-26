@@ -68,14 +68,14 @@ Every gap, including the runs that were killed before they produced a number, is
 | word error rate | Levenshtein over normalised words, with a bootstrap 95% interval |
 | character error rate | same, character level, for scripts where word boundaries are hard |
 | WER excluding numerals | a second number, because no inverse text normalisation is applied |
-| script purity | share of output characters in the expected script; catches transliteration |
+| script purity | share of the transcript's alphabetic characters in the expected script, averaged over clips; catches transliteration |
 | code-mix fidelity | share of the reference's English words that survive into the transcript |
 | word recall by script | recall split into Indic words and English words, inside the same sentence |
 | STT latency | wall time per clip, p50 and p95, and real-time factor |
 | time to first text | prefix-probe estimate of when a transcript first appears |
 | TTS latency | synthesis time, real-time factor, time to first audio |
 | round-trip WER | synthesise the corpus's own references, transcribe them back, score the result |
-| turn latency | speech end to reply audio: STT finalise plus TTS time to first audio |
+| turn latency | speech end to reply audio: the corpus's median STT finalise plus its median TTS time to first audio |
 | **VTS** | the single number: `100 x quality x 800/(800 + turn_ms)` |
 
 <!-- headline:begin -->
@@ -85,7 +85,7 @@ Every gap, including the runs that were killed before they produced a number, is
 | `base` | WER 0.10, script 1.00 | WER 1.07, script 0.08 | WER 1.37, script 0.00 | not measured |
 | `tiny` | WER 0.16, script 1.00 | WER 1.03, script 0.00 | WER 1.27, script 0.00 | WER 1.02, script 0.00 |
 
-Measured on AMD EPYC 9655 96-Core Processor, 1 core, 1992 MB RAM, no GPU (fingerprint `sha256:aa41bddc04dec5c1`). Script purity is the share of output characters in the expected script: 0.00 means the model wrote nothing in Telugu/Hindi at all, which is what whisper tiny and base do - they romanise. Full table, latencies and method: [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md).
+Measured on AMD EPYC 9655 96-Core Processor, 1 core, 1992 MB RAM, no GPU (fingerprint `sha256:aa41bddc04dec5c1`). Script purity is the share of the transcript's alphabetic characters in the expected script, averaged over the corpus's clips: 0.00 means the model wrote nothing in Telugu/Hindi at all, which is what whisper tiny and base do - they romanise. Full table, latencies and method: [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md).
 <!-- headline:end -->
 
 ## The score, in full

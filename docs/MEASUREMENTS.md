@@ -19,7 +19,7 @@ Machine: AMD EPYC 9655 96-Core Processor, 1 core(s), 1992 MB RAM, no GPU. Finger
 | `faster-whisper:base` | fleurs-te | 12 | 1.369 | 1.18-1.58 | 1.006 | 0.00 | 5.37s | 10.54s | 0.570 | 828ms | `mms:te` | 1.213 | 8.01s | **0.0** |
 | `faster-whisper:tiny` | fleurs-te | 12 | 1.270 | 1.05-1.60 | 1.016 | 0.00 | 5.45s | 7.28s | 0.555 | 930ms | `mms:te` | 1.113 | 8.19s | **0.0** |
 
-VTS is the Voice Turn Score: `100 x quality x 800/(800 + turn_ms)`, where quality is the geometric mean of `1 - WER` for speech in and `1 - round-trip WER` for speech out, and turn latency is STT finalize plus TTS time to first audio. The formula, its weights and how the ranking moves when they change are in `docs/METHOD.md`.
+VTS is the Voice Turn Score: `100 x quality x 800/(800 + turn_ms)`, where quality is the geometric mean of `1 - WER` for speech in and `1 - round-trip WER` for speech out, and turn latency is STT finalize plus TTS time to first audio. The formula, its weights and how the ranking moves when they change are in `docs/METHOD.md`. Script purity is the share of the transcript's alphabetic characters that fall in the corpus language's script, averaged over its clips: 0.00 means the model wrote nothing in Telugu or Hindi at all, which is what whisper tiny and base do. Turn latency is the corpus's median STT finalise time plus its median TTS time to first audio (no TTS here streams, so that is total synthesis time), not a per-clip sum averaged, and VTS uses the corpus's mean WER with those two medians.
 
 ## Noise floor
 
