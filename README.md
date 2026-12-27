@@ -263,5 +263,8 @@ hook is in the repository, and it is a repository that has to be told to use it:
 
     git config core.hooksPath .githooks
 
-Without that line the hook file sits there and never runs, which is the failure it exists
-to catch.
+Two things have to be true before that line does anything: the file has to be executable in
+the clone, which means committed with mode 100755 rather than 100644, and the line has to be
+set in that clone. Miss either and the hook sits there while the README says the commit is
+checked, which is the failure the hook exists to catch. `scripts/check_commit_identity.py`
+reads both: the mode in the index, and the identity the next commit would use.

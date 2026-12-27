@@ -98,6 +98,32 @@ def history(limit: Optional[int] = None) -> List[Tuple[str, str, str, str, str]]
     return commits
 
 
+HOOK = ".githooks/pre-commit"
+
+
+def hook_problems() -> List[str]:
+    """A hook that exists but cannot execute is worse than no hook.
+
+    It is committed as a regular file unless its mode is set in the index, and the
+    working tree is not what a stranger clones: a clone gets mode 100644, git
+    silently declines to run it, and the README goes on saying the commit is
+    checked. Found by cloning and committing with a wrong identity, which the hook
+    let through.
+    """
+    out = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", HOOK],
+                         capture_output=True, text=True)
+    line = out.stdout.strip()
+    if not line:
+        if os.path.exists(os.path.join(ROOT, HOOK)):
+            return ["%s exists but is not tracked, so a clone never receives it" % HOOK]
+        return []
+    mode = line.split()[0]
+    if mode != "100755":
+        return ["%s is committed with mode %s, so a fresh clone gets a file git will not "
+                "execute (fix: git update-index --chmod=+x %s)" % (HOOK, mode, HOOK)]
+    return []
+
+
 def check_history(limit: Optional[int] = None) -> List[str]:
     problems: List[str] = []
     commits = history(limit)
@@ -143,7 +169,8 @@ def main(argv=None) -> int:
     parser.add_argument("--staged-identity", action="store_true")
     args = parser.parse_args(argv)
 
-    problems = staged_identity() if args.staged_identity else check_history(args.limit)
+    problems = (staged_identity() if args.staged_identity
+                else check_history(args.limit) + hook_problems())
     if problems:
         for problem in problems:
             print("FAIL: %s" % problem, file=sys.stderr)
@@ -156,7 +183,8 @@ def main(argv=None) -> int:
     else:
         read = len(history(args.limit))
         where = ("the last %d commits" % read) if args.limit else ("all %d commits in the history" % read)
-        print("every one of %s is %s <%s> as author and committer" % (where, NAME, EMAIL))
+        hook = " and the pre-commit hook is committed executable" if not hook_problems() else ""
+        print("every one of %s is %s <%s> as author and committer%s" % (where, NAME, EMAIL, hook))
     return 0
 
 
