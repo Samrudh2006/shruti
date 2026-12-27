@@ -45,7 +45,22 @@ def main() -> int:
         print("  served   %s" % got)
         print("read the change, then update scripts/engine.json deliberately")
         return 1
-    print("engine verified: %s, %d bytes, sha256 %s" % (rec.get("version", "?"), len(body), got[:16]))
+    # The page imports a second, cache-busted copy of the same URL for its retry
+    # path. That must be the same bytes, or the retry would run a different build.
+    retry_url = url + "?retry=1"
+    try:
+        with urllib.request.urlopen(retry_url, timeout=60) as r:
+            retry_body = r.read()
+    except Exception as exc:
+        print("could not reach %s (%s) - retry copy not verified" % (retry_url, exc))
+        return 0
+    retry_got = hashlib.sha256(retry_body).hexdigest()
+    if retry_got != expected:
+        print("the cache-busted retry URL serves different bytes")
+        print("  recorded %s" % expected)
+        print("  served   %s from %s" % (retry_got, retry_url))
+        return 1
+    print("engine verified: %s, %d bytes, sha256 %s (retry copy identical)" % (rec.get("version", "?"), len(body), got[:16]))
     return 0
 
 
