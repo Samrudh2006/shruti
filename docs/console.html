@@ -345,6 +345,23 @@ function scriptPurity(text, lang) {
   for (const ch of text || "") { if (isAlpha(ch)) { total++; if (inRanges(ch, ranges)) hit++; } }
   return total ? hit / total : null;
 }
+function referenceScriptLang(ref) {
+  /* The expected script, taken from the reference the visitor typed, for the case
+     where they left the language on detect. Purity then answers the question they
+     actually asked: did the model write my language in its own script, or romanise
+     it? Five letters is the floor: a stray word is not a language choice. */
+  if (!ref) return null;
+  const counts = {};
+  for (const ch of ref) {
+    if (!isAlpha(ch)) continue;
+    for (const lang of Object.keys(SCRIPT_RANGES)) {
+      if (inRanges(ch, SCRIPT_RANGES[lang])) { counts[lang] = (counts[lang] || 0) + 1; break; }
+    }
+  }
+  let best = null, most = 0;
+  for (const [lang, n] of Object.entries(counts)) if (n > most) { best = lang; most = n; }
+  return most >= 5 ? best : null;
+}
 function isLatinToken(t) { const l = [...t].filter(isAlpha); return l.length > 0 && l.every(c => inRanges(c, SCRIPT_RANGES.en)); }
 function isIndicToken(t) { const l = [...t].filter(isAlpha); return l.length > 0 && l.every(c => INDIC.some(s => inRanges(c, SCRIPT_RANGES[s]))); }
 function scriptRecall(ref, hyp) {
@@ -691,7 +708,17 @@ $("run").addEventListener("click", async () => {
   try {
     const m = await measure(modelId, langSel, progressFor(modelId));
     const { hyp, ref, decodeMs, firstTokenMs, loadMs } = m;
-    const w = m.wer, c = m.cer, rec = m.rec, cm = m.cm, sp = m.sp;
+    const w = m.wer, c = m.cer, rec = m.rec, cm = m.cm;
+    /* No language picked means purity had nothing to compare against, so the row
+       said "pick a language" on a Telugu clip that the Telugu model transcribed in
+       Telugu script. The reference is the visitor's own statement of what they said,
+       so its script is the expectation, and the note says where it came from. */
+    const inferredLang = m.sp === null ? referenceScriptLang(ref) : null;
+    const sp = m.sp === null && inferredLang ? scriptPurity(hyp, inferredLang) : m.sp;
+    const spNote = m.sp !== null
+      ? "share of letters in the expected script; 0.00 means it romanised"
+      : (sp === null ? "pick a language, or type a reference in that script"
+                     : "share of letters in the script your reference is written in (" + inferredLang + "), since no language was picked");
     state.result = {
       source: "visitor-browser",
       synthetic: false,
@@ -710,6 +737,7 @@ $("run").addEventListener("click", async () => {
       wer: w === null ? null : Number(w.toFixed(6)),
       cer: c === null ? null : Number(c.toFixed(6)),
       script_purity: sp === null ? null : Number(sp.toFixed(4)),
+      script_purity_script: m.sp !== null ? langSel : (inferredLang || null),
       code_mix_fidelity: cm === null ? null : Number(cm.toFixed(4)),
       script_recall: rec,
       tts: null,
@@ -726,7 +754,7 @@ $("run").addEventListener("click", async () => {
     row("words wrong", w === null ? "needs a reference" : Math.round(w * tokens(ref).length) + " of " + tokens(ref).length + " reference words", "the count behind the rate, because a rate over one clip is a fraction of that clip");
     row("word error rate", w === null ? "needs a reference" : w.toFixed(4), "wrong words divided by reference words, over this one clip");
     row("character error rate", c === null ? "needs a reference" : c.toFixed(4), "same, character level");
-    row("script purity", sp === null ? "pick a language" : sp.toFixed(3), "share of letters in the expected script; 0.00 means it romanised");
+    row("script purity", sp === null ? "pick a language, or type a reference in that script" : sp.toFixed(3), spNote);
     row("code-mix fidelity", cm === null ? "no Latin words in the reference" : cm.toFixed(3), "share of the reference's English words that survived");
     if (rec && (rec.latin.n || rec.indic.n)) {
       row("word recall, Latin", rec.latin.recall === null ? "n/a" : rec.latin.recall.toFixed(3), `${rec.latin.kept} of ${rec.latin.n} English words kept`);
@@ -789,6 +817,10 @@ $("compare").addEventListener("click", async () => {
     say(`comparing ${i + 1} of ${models.length}: ${id.split("/").pop()}`);
     try {
       const r = await measure(id, langSel, progressFor(id));
+      if (r.sp === null) {
+        const inferred = referenceScriptLang($("ref").value.trim());
+        if (inferred) { r.sp = scriptPurity(r.hyp, inferred); r.spScript = inferred; }
+      }
       runs.push(r);
       cmpRow(r);
       addSessionRowFromMeasure(r);

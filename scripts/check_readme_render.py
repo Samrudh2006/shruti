@@ -35,7 +35,10 @@ TIMEOUT = 10
 # A rate limit is not a missing file. 403 and 429 are what raw.githubusercontent and
 # camo return when a CI runner asks too often, so they are counted as unverified
 # rather than as a broken image - otherwise a busy afternoon turns every repo red.
-UNVERIFIABLE = {403, 429}
+# The same goes for 5xx: a server that could not answer has not said the image is
+# missing, and a 503 from the CDN turned a green run red at 01:54 while the same
+# image loaded a minute later. A 404 is still a broken reference and still fails.
+UNVERIFIABLE = {403, 429, 500, 502, 503, 504}
 SEP = re.compile(r"^\s*\|[\s:\-|]+\|\s*$")
 MD_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*([^)\s]+)")
 HTML_IMAGE = re.compile(r"<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
