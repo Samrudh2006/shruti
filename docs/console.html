@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>shruti - recompute the error rate in this tab</title>
-<meta name="description" content="Pick a committed shruti run, recompute word error rate from the reference and hypothesis pairs in this tab, and compare it with the number the run recorded.">
+<title>shruti - measure your own voice pipeline</title>
+<meta name="description" content="Record or drop your own audio and a speech model runs in this tab: the transcript it produced, how long it took, and the word error rate against your own reference text. No account, no key, nothing uploaded.">
 <meta name="theme-color" content="#f7f4ec">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
@@ -23,18 +24,27 @@ a:hover{text-decoration:underline;text-underline-offset:2px}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink)}
 .brand b{font:600 18px/1 var(--sans)}
-.brand .te{font:400 26px/1 var(--te,serif);color:var(--accent);margin-top:4px}
-main{padding:44px 0 64px}
-h1{font:600 40px/1.08 var(--serif);letter-spacing:-.02em;margin:10px 0 14px}
+.brand .te{font:400 26px/1 var(--serif);color:var(--accent);margin-top:4px}
+main{padding:40px 0 64px}
+h1{font:600 40px/1.08 var(--serif);letter-spacing:-.02em;margin:10px 0 14px;max-width:22ch}
 .kicker{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ochre);margin:0}
-.lede{color:var(--soft);max-width:74ch;margin:0 0 26px}
-.panel{background:var(--card);border:1px solid var(--line);padding:22px 24px}
-.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
-select{font:14px/1.4 var(--sans);padding:9px 11px;border:1px solid var(--line2);background:#fff;color:var(--ink);min-width:260px}
+.lede{color:var(--soft);max-width:76ch;margin:0 0 26px}
+.panel{background:var(--card);border:1px solid var(--line);padding:22px 24px;margin-bottom:26px}
+.panel h2{font:600 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ochre);margin:0 0 12px}
+.panel h2 .opt{font:400 11px/1 var(--mono);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:8px}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+select,textarea,input[type=file]{font:14px/1.4 var(--sans);padding:9px 11px;border:1px solid var(--line2);background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:76px;resize:vertical}
 button{font:600 14px/1 var(--sans);padding:11px 18px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
-button:disabled{opacity:.45;cursor:progress}
-#status{font:12.5px/1.4 var(--mono);padding:6px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--soft)}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-bottom:0;margin-top:6px}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.file{position:relative;overflow:hidden;display:inline-block}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.file span{display:inline-block;font:600 14px/1 var(--sans);padding:11px 18px;border:1px solid var(--line2);color:var(--ink)}
+#status{font:12.5px/1.4 var(--mono);padding:6px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--soft);max-width:100%}
+#status.err{border-color:var(--brick);color:var(--brick)}
+#wave{width:100%;height:72px;display:block;margin:10px 0 4px;border:1px solid var(--line);background:#fff}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-bottom:0;margin-top:14px}
 .fig{padding:14px 16px;border-right:1px solid var(--line)}
 .fig:last-child{border-right:0}
 .fig b{display:block;font:600 22px/1.2 var(--mono);letter-spacing:-.02em}
@@ -45,8 +55,13 @@ th{font:500 10.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase
 td.n{font-family:var(--mono);white-space:nowrap}
 .ok{color:#1d6b3a;font-weight:600}
 .bad{color:var(--brick);font-weight:600}
-.note{color:var(--muted);font-size:13px;max-width:78ch;margin-top:18px}
+.note{color:var(--muted);font-size:13px;max-width:80ch;margin-top:18px}
 .hidden{display:none}
+.transcript{font:15px/1.7 var(--sans);background:var(--paper);border-left:2px solid var(--accent);padding:12px 16px;margin:16px 0 4px;white-space:pre-wrap;word-break:break-word}
+.transcript.empty{color:var(--muted);border-left-color:var(--line2)}
+pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:auto;font:11.5px/1.7 var(--mono);color:var(--soft);max-height:320px}
+.steps{display:grid;gap:20px}
+@media(max-width:720px){.figs{grid-template-columns:1fr 1fr}.fig:nth-child(2){border-right:0}}
 </style>
 </head>
 <body>
@@ -55,41 +70,119 @@ td.n{font-family:var(--mono);white-space:nowrap}
   <a href="./index.html">back to the page</a>
 </div></div>
 <main><div class="wrap">
-  <p class="kicker">accuracy · recomputed here</p>
-  <h1>Recompute the error rate from the committed pairs</h1>
-  <p class="lede">Each run below is a file in <code class="mono">runs/</code> in the repository: the reference transcript, the
-  hypothesis the model produced, and the word error rate the run recorded for that clip. Pick one and this page fetches
-  that file, recomputes word error rate from the two texts with shruti's own normalisation, and checks every clip against
-  the number the run published. Nothing is uploaded and no model runs here.</p>
+  <p class="kicker">measure · your own audio</p>
+  <h1>Bring your own audio. Get your own number.</h1>
+  <p class="lede">Record a sentence or drop a file. A speech model runs in this tab, on your device: you get the transcript it
+  actually produced, how long it actually took, and, if you type what you said, the word error rate for your own clip.
+  No account, no key, and the audio is never uploaded. Two different clips give two different results because nothing here
+  is pre-computed.</p>
 
   <div class="panel">
+    <div class="steps">
+      <div>
+        <h2>1 &middot; your audio</h2>
+        <div class="controls">
+          <button id="rec">Record</button>
+          <label class="file"><span>Choose a file</span><input type="file" id="file" accept="audio/*"></label>
+          <span id="audio-info" class="mono" style="font-family:var(--mono);font-size:12.5px;color:var(--muted)">no audio yet</span>
+        </div>
+        <canvas id="wave" width="960" height="72" aria-label="waveform of the loaded audio"></canvas>
+        <audio id="playback" controls hidden style="width:100%"></audio>
+      </div>
+
+      <div>
+        <h2>2 &middot; what you actually said<span class="opt">optional, needed for WER</span></h2>
+        <textarea id="ref" placeholder="Type the words that are in the clip. With this the page scores the transcript the way shruti scores every run: word error rate, character error rate, recall split by script."></textarea>
+      </div>
+
+      <div>
+        <h2>3 &middot; run it</h2>
+        <div class="controls">
+          <label style="font:12px/1 var(--mono);color:var(--muted)">model
+            <select id="model">
+              <option value="onnx-community/whisper-tiny">whisper-tiny (fast, 40 MB)</option>
+              <option value="onnx-community/whisper-base">whisper-base (slower, 80 MB)</option>
+              <option value="onnx-community/whisper-small">whisper-small (slow, 250 MB)</option>
+            </select>
+          </label>
+          <label style="font:12px/1 var(--mono);color:var(--muted)">language
+            <select id="lang">
+              <option value="auto">detect</option>
+              <option value="en">English</option>
+              <option value="te">Telugu</option>
+              <option value="hi">Hindi</option>
+            </select>
+          </label>
+          <button id="run" disabled>Transcribe and measure</button>
+          <span id="status" role="status" aria-live="polite">load a clip to start</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="out" class="hidden">
+      <h2 style="margin-top:24px">your result</h2>
+      <div class="transcript empty" id="hyp">-</div>
+      <div class="figs">
+        <div class="fig"><b id="f-audio">-</b><span>audio</span></div>
+        <div class="fig"><b id="f-decode">-</b><span>decode</span></div>
+        <div class="fig"><b id="f-rtf">-</b><span>real-time factor</span></div>
+        <div class="fig"><b id="f-ttft">-</b><span>first text</span></div>
+      </div>
+      <table>
+        <thead><tr><th>measure</th><th>value</th><th>how it was produced</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="controls" style="margin-top:16px">
+        <button id="speak" class="ghost" disabled>Speak it back and time the TTS leg</button>
+        <button id="copy" class="ghost">Copy this result as JSON</button>
+        <span id="tts-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
+      </div>
+      <pre id="json" class="hidden"></pre>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>check a published run, in this tab</h2>
+    <p class="lede" style="margin-bottom:14px;font-size:14.5px">Every row on the front page comes from a file in <code class="mono">runs/</code>.
+    Pick one and this page fetches it, recomputes word error rate from the reference and hypothesis pairs with shruti's own
+    normalisation, and checks every clip against the number the run published.</p>
     <div class="controls">
       <select id="pick" aria-label="run file"></select>
-      <button id="run" disabled>Recompute</button>
-      <span id="status">loading the run list...</span>
+      <button id="recompute" class="ghost" disabled>Recompute</button>
+      <span id="rc-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)">loading the run list...</span>
     </div>
-    <div class="figs hidden" id="figs">
+    <div class="figs hidden" id="rc-figs">
       <div class="fig"><b id="f-clips">-</b><span>clips</span></div>
       <div class="fig"><b id="f-mean">-</b><span>mean WER, recomputed</span></div>
       <div class="fig"><b id="f-pub">-</b><span>published mean WER</span></div>
       <div class="fig"><b id="f-match">-</b><span>clips matching</span></div>
     </div>
-    <table id="table" class="hidden">
+    <table id="rc-table" class="hidden">
       <thead><tr><th>clip</th><th>reference</th><th>hypothesis</th><th>WER here</th><th>published</th><th></th></tr></thead>
-      <tbody id="rows"></tbody>
+      <tbody id="rc-rows"></tbody>
     </table>
   </div>
 
-  <p class="note">Normalisation is shruti's, ported line for line from <code class="mono">shruti/metrics.py</code>: NFKC,
-  zero-width characters dropped, lower case, every punctuation mark, symbol, control and format character becomes a space,
-  whitespace collapsed. Indic combining marks survive, and numerals are not spelled out, so "20" and "twenty" stay different
-  words. That last part is why a Latin-only normaliser gets Telugu and Hindi runs wrong by up to 0.2 WER while the English
-  run still matches - the numbers here agree with the published ones on every clip of every run, which is the point.</p>
+  <p class="note"><b>What this page measures, and what it does not.</b> The model runs as quantised ONNX in WebAssembly in
+  this tab, on your machine, through transformers.js; the weights are downloaded from the Hugging Face CDN on first use and
+  cached by the browser. Latency here is your device's, so it is not comparable to the published table, which was measured
+  on one CPU core with faster-whisper. Word error rate is computed with the same normalisation as the harness
+  (<code class="mono">shruti/metrics.py</code>: NFKC, punctuation and symbols to spaces, no inverse text normalisation), and it
+  needs your own reference text, because a transcript cannot be scored against itself. Script purity is the share of
+  alphabetic characters in the expected script, which is how a romanised Telugu transcript shows up. The TTS leg is the
+  browser's own speech synthesiser, timed from the call to the moment audio starts, so it is a proxy for time to first
+  audio and is labelled as one. Nothing on this page is a published row: a published row is a committed file in
+  <code class="mono">runs/</code> produced by the harness.</p>
 </div></main>
 
-<script>
-const RUNS = ["en-base","en-tiny","hi-base","hi-tiny","te-base","te-tiny","cm-tiny","te-base-reps5"];
-const RAW = "https://raw.githubusercontent.com/Samrudh2006/shruti/main/runs/";
+<script type="module">
+/* ---------- metrics, ported from shruti/metrics.py ---------- */
+const SCRIPT_RANGES = {
+  te: [[0x0C00,0x0C7F]], hi: [[0x0900,0x097F]], bn: [[0x0980,0x09FF]], ta: [[0x0B80,0x0BFF]],
+  kn: [[0x0C80,0x0CFF]], ml: [[0x0D00,0x0D7F]], gu: [[0x0A80,0x0AFF]], pa: [[0x0A00,0x0A7F]],
+  or: [[0x0B00,0x0B7F]], ar: [[0x0600,0x06FF]], en: [[0x0041,0x005A],[0x0061,0x007A]],
+};
+const INDIC = ["te","hi","bn","ta","kn","ml","gu","pa","or"];
 
 function normalize(text) {
   if (!text) return "";
@@ -98,47 +191,368 @@ function normalize(text) {
   return s.replace(/\s+/g, " ").trim();
 }
 function tokens(text) { const n = normalize(text); return n ? n.split(" ") : []; }
-
-function wer(ref, hyp) {
-  const r = tokens(ref), h = tokens(hyp);
-  if (r.length === 0) return null;
-  if (h.length === 0) return 1.0;
+function editDistance(r, h) {
   let prev = Array.from({ length: h.length + 1 }, (_, j) => j);
   for (let i = 1; i <= r.length; i++) {
     const cur = [i];
     for (let j = 1; j <= h.length; j++) {
-      const diag = prev[j - 1], up = prev[j], left = cur[j - 1];
-      cur[j] = r[i - 1] === h[j - 1] ? diag : Math.min(diag + 1, up + 1, left + 1);
+      cur[j] = r[i-1] === h[j-1] ? prev[j-1] : Math.min(prev[j-1] + 1, prev[j] + 1, cur[j-1] + 1);
     }
     prev = cur;
   }
-  return prev[h.length] / r.length;
+  return prev[h.length];
+}
+function wer(ref, hyp) {
+  const r = tokens(ref), h = tokens(hyp);
+  if (!r.length) return null;
+  if (!h.length) return 1.0;
+  return editDistance(r, h) / r.length;
+}
+function cer(ref, hyp) {
+  const r = normalize(ref).replace(/ /g, ""), h = normalize(hyp).replace(/ /g, "");
+  if (!r.length) return null;
+  if (!h.length) return 1.0;
+  return editDistance([...r], [...h]) / r.length;
+}
+function inRanges(ch, ranges) { const cp = ch.codePointAt(0); return ranges.some(([lo,hi]) => cp >= lo && cp <= hi); }
+function isAlpha(ch) { return /\p{L}/u.test(ch); }
+function scriptPurity(text, lang) {
+  const ranges = SCRIPT_RANGES[lang]; if (!ranges) return null;
+  let total = 0, hit = 0;
+  for (const ch of text || "") { if (isAlpha(ch)) { total++; if (inRanges(ch, ranges)) hit++; } }
+  return total ? hit / total : null;
+}
+function isLatinToken(t) { const l = [...t].filter(isAlpha); return l.length > 0 && l.every(c => inRanges(c, SCRIPT_RANGES.en)); }
+function isIndicToken(t) { const l = [...t].filter(isAlpha); return l.length > 0 && l.every(c => INDIC.some(s => inRanges(c, SCRIPT_RANGES[s]))); }
+function scriptRecall(ref, hyp) {
+  const r = tokens(ref), h = tokens(hyp), budget = {};
+  for (const t of h) budget[t] = (budget[t] || 0) + 1;
+  const out = { indic: { n: 0, kept: 0 }, latin: { n: 0, kept: 0 } };
+  for (const t of r) {
+    const cls = isLatinToken(t) ? "latin" : isIndicToken(t) ? "indic" : null;
+    if (!cls) continue;
+    out[cls].n++;
+    if (budget[t] > 0) { budget[t]--; out[cls].kept++; }
+  }
+  for (const k of Object.keys(out)) out[k].recall = out[k].n ? out[k].kept / out[k].n : null;
+  return out;
+}
+function codeMixFidelity(ref, hyp) {
+  const r = tokens(ref), h = new Set(tokens(hyp));
+  const latin = r.filter(isLatinToken);
+  if (!latin.length) return null;
+  return latin.filter(t => h.has(t)).length / latin.length;
+}
+/* VTS, exactly as shruti/score.py defines it */
+function vts({ werStt, werTts, sttMs, ttsMs, budget = 800 }) {
+  const qStt = 1 - Math.min(1, Math.max(0, werStt == null ? 1 : werStt));
+  let q = qStt;
+  if (werTts != null) {
+    const qTts = 1 - Math.min(1, Math.max(0, werTts));
+    q = Math.sqrt(Math.max(0, qStt) * Math.max(0, qTts));
+  }
+  const turn = (sttMs || 0) + (ttsMs || 0);
+  return { quality: q, turnMs: turn, vts: 100 * q * (budget / (budget + turn)) };
 }
 
+/* ---------- page plumbing ---------- */
 const $ = (id) => document.getElementById(id);
-const pick = $("pick"), runBtn = $("run"), status = $("status");
+const statusEl = $("status");
+function say(msg, isErr) {
+  statusEl.textContent = msg;
+  statusEl.classList.toggle("err", !!isErr);
+}
+const state = { audio: null, sampleRate: 16000, durationS: 0, sha: "", url: "", name: "", model: null, modelName: "", result: null };
 
+/* ---------- audio in ---------- */
+async function decodeToMono16k(arrayBuffer) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC({ sampleRate: 16000 });
+  const buf = await ctx.decodeAudioData(arrayBuffer.slice(0));
+  const chs = buf.numberOfChannels, n = buf.length;
+  const mono = new Float32Array(n);
+  for (let c = 0; c < chs; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) mono[i] += d[i] / chs;
+  }
+  const sr = buf.sampleRate, dur = buf.duration;
+  await ctx.close();
+  let out = mono;
+  if (sr !== 16000) {
+    const ratio = sr / 16000, len = Math.floor(n / ratio);
+    out = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const pos = i * ratio, i0 = Math.floor(pos), i1 = Math.min(n - 1, i0 + 1), f = pos - i0;
+      out[i] = mono[i0] * (1 - f) + mono[i1] * f;
+    }
+  }
+  return { audio: out, sampleRate: sr, durationS: dur };
+}
+async function sha256Hex(arrayBuffer) {
+  const d = await crypto.subtle.digest("SHA-256", arrayBuffer);
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function drawWave(audio) {
+  const cv = $("wave"), ctx = cv.getContext("2d");
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#1b3a6b"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+  ctx.strokeStyle = "#14140e";
+  const per = Math.max(1, Math.floor(audio.length / w));
+  ctx.beginPath();
+  for (let x = 0; x < w; x++) {
+    let lo = 1, hi = -1;
+    for (let i = x * per; i < Math.min(audio.length, (x + 1) * per); i++) { const v = audio[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    if (lo > hi) { lo = 0; hi = 0; }
+    ctx.moveTo(x + 0.5, h / 2 - hi * (h / 2 - 2));
+    ctx.lineTo(x + 0.5, h / 2 - lo * (h / 2 - 2));
+  }
+  ctx.stroke();
+}
+async function loadAudio(arrayBuffer, label) {
+  say("decoding the audio in this tab");
+  try {
+    const { audio, sampleRate, durationS } = await decodeToMono16k(arrayBuffer);
+    if (!audio.length) throw new Error("the clip decoded to zero samples");
+    state.audio = audio; state.sampleRate = 16000; state.durationS = durationS;
+    state.sha = await sha256Hex(arrayBuffer); state.name = label;
+    drawWave(audio);
+    if (state.url) URL.revokeObjectURL(state.url);
+    state.url = URL.createObjectURL(new Blob([arrayBuffer]));
+    const p = $("playback"); p.src = state.url; p.hidden = false;
+    $("audio-info").textContent = `${durationS.toFixed(2)} s · ${sampleRate} Hz source · sha256 ${state.sha.slice(0, 12)}`;
+    $("run").disabled = false;
+    $("out").classList.add("hidden");
+    say("ready - press Transcribe and measure");
+  } catch (err) {
+    say("could not decode that file: " + (err && err.message ? err.message : err), true);
+  }
+}
+$("file").addEventListener("change", async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  say("reading " + f.name);
+  loadAudio(await f.arrayBuffer(), f.name);
+});
+
+/* recording */
+let rec = null, chunks = [], recStart = 0, recTimer = null;
+$("rec").addEventListener("click", async () => {
+  if (rec && rec.state === "recording") { rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunks = [];
+    rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      clearInterval(recTimer);
+      $("rec").textContent = "Record";
+      const blob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : "audio/webm" });
+      say("recorded " + ((Date.now() - recStart) / 1000).toFixed(1) + " s - decoding");
+      loadAudio(await blob.arrayBuffer(), "recording");
+    };
+    rec.start();
+    recStart = Date.now();
+    $("rec").textContent = "Stop";
+    recTimer = setInterval(() => { say("recording " + ((Date.now() - recStart) / 1000).toFixed(1) + " s - press Stop"); }, 250);
+    say("recording - press Stop when you finish the sentence");
+  } catch (err) {
+    say("microphone not available: " + (err && err.message ? err.message : err) + " - use Choose a file instead", true);
+  }
+});
+
+/* ---------- the model ---------- */
+let tfPromise = null;
+function transformers() {
+  if (!tfPromise) {
+    tfPromise = import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2").then((mod) => {
+      mod.env.allowLocalModels = false;
+      mod.env.useBrowserCache = true;
+      return mod;
+    });
+  }
+  return tfPromise;
+}
+const asrCache = new Map();
+async function getASR(modelId, onProgress) {
+  if (asrCache.has(modelId)) return asrCache.get(modelId);
+  const { pipeline } = await transformers();
+  const asr = await pipeline("automatic-speech-recognition", modelId, {
+    dtype: "q8",
+    device: "wasm",
+    progress_callback: onProgress,
+  });
+  asrCache.set(modelId, asr);
+  return asr;
+}
+
+/* ---------- run ---------- */
+function fmtMs(ms) { return ms == null ? "n/a" : (ms >= 1000 ? (ms / 1000).toFixed(2) + " s" : Math.round(ms) + " ms"); }
+function row(label, value, how) {
+  const tr = document.createElement("tr");
+  const td = (t, cls) => { const d = document.createElement("td"); if (cls) d.className = cls; d.textContent = t; tr.appendChild(d); };
+  td(label); td(value, "n"); td(how);
+  $("rows").appendChild(tr);
+}
+
+$("run").addEventListener("click", async () => {
+  if (!state.audio) return;
+  const modelId = $("model").value;
+  const langSel = $("lang").value;
+  $("run").disabled = true; $("speak").disabled = true;
+  $("out").classList.add("hidden");
+  $("rows").innerHTML = "";
+  say("loading " + modelId + " (first use downloads the weights)");
+  let lastPct = -1;
+  const onProgress = (p) => {
+    if (!p || p.status !== "progress" || !p.total) return;
+    const pct = Math.round((p.loaded / p.total) * 100);
+    if (pct !== lastPct) { lastPct = pct; say(`loading ${modelId}: ${p.file || "weights"} ${pct}%`); }
+  };
+  try {
+    const t0 = performance.now();
+    const asr = await getASR(modelId, onProgress);
+    const loadMs = performance.now() - t0;
+    const { WhisperTextStreamer } = await transformers();
+    let firstTokenMs = null, partial = "";
+    const tStart = performance.now();
+    const streamer = new WhisperTextStreamer(asr.tokenizer, {
+      callback_function: (text) => { if (firstTokenMs === null) firstTokenMs = performance.now() - tStart; partial += text; },
+      skip_prompt: true,
+      skip_special_tokens: true,
+    });
+    say("transcribing " + state.durationS.toFixed(1) + " s of audio on this device");
+    const opts = { task: "transcribe", chunk_length_s: 30, stride_length_s: 5, streamer };
+    if (langSel !== "auto") opts.language = langSel;
+    const out = await asr(state.audio, opts);
+    const decodeMs = performance.now() - tStart;
+    const hyp = (out && out.text ? out.text : "").trim();
+    const ref = $("ref").value.trim();
+    const lang = langSel === "auto" ? null : langSel;
+
+    const w = ref ? wer(ref, hyp) : null;
+    const c = ref ? cer(ref, hyp) : null;
+    const rec = ref ? scriptRecall(ref, hyp) : null;
+    const cm = ref ? codeMixFidelity(ref, hyp) : null;
+    const sp = lang ? scriptPurity(hyp, lang) : null;
+    const detected = out && out.chunks && out.chunks.length ? null : null;
+
+    state.result = {
+      source: "visitor-browser",
+      synthetic: false,
+      measured_where: "this browser tab, WebAssembly, single tab, no GPU",
+      engine: { pipeline: "transformers.js", model: modelId, dtype: "q8", device: "wasm", runtime: navigator.userAgent },
+      audio: { name: state.name, duration_s: Number(state.durationS.toFixed(3)), sha256: state.sha },
+      stt: {
+        wall_ms: Number(decodeMs.toFixed(1)),
+        first_text_ms: firstTokenMs === null ? null : Number(firstTokenMs.toFixed(1)),
+        rtf: Number((decodeMs / 1000 / state.durationS).toFixed(4)),
+        model_load_ms: Number(loadMs.toFixed(1)),
+        language_requested: langSel,
+      },
+      hypothesis: hyp,
+      reference: ref || null,
+      wer: w === null ? null : Number(w.toFixed(6)),
+      cer: c === null ? null : Number(c.toFixed(6)),
+      script_purity: sp === null ? null : Number(sp.toFixed(4)),
+      code_mix_fidelity: cm === null ? null : Number(cm.toFixed(4)),
+      script_recall: rec,
+      tts: null,
+      vts: null,
+    };
+
+    $("hyp").textContent = hyp || "(the model produced no text for this clip)";
+    $("hyp").classList.toggle("empty", !hyp);
+    $("f-audio").textContent = state.durationS.toFixed(2) + " s";
+    $("f-decode").textContent = (decodeMs / 1000).toFixed(2) + " s";
+    $("f-rtf").textContent = (decodeMs / 1000 / state.durationS).toFixed(3);
+    $("f-ttft").textContent = fmtMs(firstTokenMs);
+    row("transcript", hyp ? hyp.slice(0, 90) + (hyp.length > 90 ? "…" : "") : "(empty)", "the model in this tab, on your audio");
+    row("word error rate", w === null ? "needs a reference" : w.toFixed(4), "Levenshtein over normalised words, against the text you typed");
+    row("character error rate", c === null ? "needs a reference" : c.toFixed(4), "same, character level");
+    row("script purity", sp === null ? "pick a language" : sp.toFixed(3), "share of letters in the expected script; 0.00 means it romanised");
+    row("code-mix fidelity", cm === null ? "no Latin words in the reference" : cm.toFixed(3), "share of the reference's English words that survived");
+    if (rec && (rec.latin.n || rec.indic.n)) {
+      row("word recall, Latin", rec.latin.recall === null ? "n/a" : rec.latin.recall.toFixed(3), `${rec.latin.kept} of ${rec.latin.n} English words kept`);
+      row("word recall, Indic", rec.indic.recall === null ? "n/a" : rec.indic.recall.toFixed(3), `${rec.indic.kept} of ${rec.indic.n} Indic words kept`);
+    }
+    row("real-time factor", (decodeMs / 1000 / state.durationS).toFixed(3), "decode wall time ÷ audio duration");
+    row("first text", fmtMs(firstTokenMs), "first streamed token, measured in this tab");
+    row("model load", fmtMs(loadMs), "weights already cached in this browser");
+    $("out").classList.remove("hidden");
+    $("speak").disabled = !hyp;
+    say("done - " + (w === null ? "add your reference text to score it" : "WER " + w.toFixed(4)));
+  } catch (err) {
+    say("run failed: " + (err && err.message ? err.message : err), true);
+  } finally {
+    $("run").disabled = false;
+  }
+});
+
+/* TTS leg: the browser's own synthesiser, timed to first audio */
+$("speak").addEventListener("click", () => {
+  const r = state.result;
+  if (!r || !r.hypothesis) return;
+  if (!("speechSynthesis" in window)) { $("tts-status").textContent = "this browser has no speech synthesiser"; return; }
+  const u = new SpeechSynthesisUtterance(r.hypothesis);
+  const lang = r.stt.language_requested === "auto" ? "" : r.stt.language_requested;
+  if (lang) u.lang = lang;
+  const voice = speechSynthesis.getVoices().find(v => lang && v.lang && v.lang.toLowerCase().startsWith(lang));
+  if (voice) u.voice = voice;
+  const t0 = performance.now();
+  let ttfa = null;
+  u.onstart = () => {
+    ttfa = performance.now() - t0;
+    const v = vts({ werStt: r.wer, sttMs: r.stt.wall_ms, ttsMs: ttfa });
+    r.tts = { engine: "browser SpeechSynthesis", voice: u.voice ? u.voice.name : "default", lang: u.lang || "default", ttfa_ms: Number(ttfa.toFixed(1)) };
+    r.vts = { score: Number(v.vts.toFixed(2)), quality: Number(v.quality.toFixed(4)), turn_ms: Number(v.turnMs.toFixed(1)), budget_ms: 800 };
+    $("tts-status").textContent = "first audio after " + fmtMs(ttfa) + " · turn " + fmtMs(v.turnMs) + " · VTS " + v.vts.toFixed(2);
+    row("TTS time to first audio", fmtMs(ttfa), "browser speech synthesiser, a proxy for the TTS leg");
+    row("turn latency", fmtMs(v.turnMs), "decode + TTS first audio, the way score.py adds them");
+    row("VTS", r.wer === null ? "needs a reference for the quality half" : v.vts.toFixed(2), "100 × quality × 800/(800 + turn_ms)");
+  };
+  u.onerror = (e) => { $("tts-status").textContent = "speech synthesis failed: " + (e.error || "unknown"); };
+  $("tts-status").textContent = "speaking…";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+});
+
+$("copy").addEventListener("click", async () => {
+  if (!state.result) return;
+  const text = JSON.stringify(state.result, null, 2);
+  $("json").textContent = text;
+  $("json").classList.remove("hidden");
+  try { await navigator.clipboard.writeText(text); $("tts-status").textContent = "result JSON copied"; }
+  catch { $("tts-status").textContent = "copy blocked - select the JSON below"; }
+});
+
+/* ---------- published-run recompute (unchanged behaviour) ---------- */
+const RUNS = ["en-base","en-tiny","hi-base","hi-tiny","te-base","te-tiny","cm-tiny","te-base-reps5"];
+const RAW = "https://raw.githubusercontent.com/Samrudh2006/shruti/main/runs/";
+const pick = $("pick"), rcBtn = $("recompute"), rcStatus = $("rc-status");
 for (const name of RUNS) {
   const o = document.createElement("option");
   o.value = name; o.textContent = "runs/" + name + ".json";
   pick.appendChild(o);
 }
-status.textContent = "run list ready - press Recompute";
-runBtn.disabled = false;
-
-runBtn.addEventListener("click", async () => {
+rcStatus.textContent = "run list ready - press Recompute";
+rcBtn.disabled = false;
+rcBtn.addEventListener("click", async () => {
   const name = pick.value;
-  runBtn.disabled = true;
-  $("figs").classList.add("hidden");
-  $("table").classList.add("hidden");
-  status.textContent = "fetching runs/" + name + ".json";
+  rcBtn.disabled = true;
+  $("rc-figs").classList.add("hidden");
+  $("rc-table").classList.add("hidden");
+  rcStatus.textContent = "fetching runs/" + name + ".json";
   try {
     const res = await fetch(RAW + name + ".json", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     const run = data.runs[0];
     const clips = run.clips;
-    status.textContent = "recomputing " + clips.length + " clips";
+    rcStatus.textContent = "recomputing " + clips.length + " clips";
     let sum = 0, matched = 0;
     const rows = [];
     for (const c of clips) {
@@ -155,14 +569,12 @@ runBtn.addEventListener("click", async () => {
     $("f-mean").textContent = mean.toFixed(6);
     $("f-pub").textContent = pubMean.toFixed(6);
     $("f-match").textContent = matched + " / " + clips.length;
-    const tbody = $("rows");
+    const tbody = $("rc-rows");
     tbody.innerHTML = "";
     for (const r of rows) {
       const tr = document.createElement("tr");
       const cell = (text, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); };
-      cell(r.id, "n");
-      cell(r.ref);
-      cell(r.hyp);
+      cell(r.id, "n"); cell(r.ref); cell(r.hyp);
       cell(r.mine === null ? "n/a" : r.mine.toFixed(6), "n");
       cell(r.published === null || r.published === undefined ? "n/a" : r.published.toFixed(6), "n");
       const verdict = document.createElement("td");
@@ -171,16 +583,16 @@ runBtn.addEventListener("click", async () => {
       tr.appendChild(verdict);
       tbody.appendChild(tr);
     }
-    $("figs").classList.remove("hidden");
-    $("table").classList.remove("hidden");
+    $("rc-figs").classList.remove("hidden");
+    $("rc-table").classList.remove("hidden");
     const allMatch = matched === clips.length && Math.abs(mean - pubMean) < 1e-9;
-    status.textContent = allMatch
+    rcStatus.textContent = allMatch
       ? "recompute finished - every clip matches, mean " + mean.toFixed(6)
       : "recompute finished - " + (clips.length - matched) + " clip(s) differ";
   } catch (err) {
-    status.textContent = "recompute failed - " + err.message;
+    rcStatus.textContent = "recompute failed - " + err.message;
   } finally {
-    runBtn.disabled = false;
+    rcBtn.disabled = false;
   }
 });
 </script>
