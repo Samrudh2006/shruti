@@ -212,13 +212,13 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
   <code class="mono">transformers.js</code> bundle is 141,744. The model weights are the other cost and are not in that
   list: the weights CDN sends no <code class="mono">Timing-Allow-Origin</code>, so the browser reports 0 bytes for them
   and the figure stays a content-length size, about 40 MB for whisper-tiny, rather than a measured transfer. The
-  WebAssembly file is 96.8% of the engine, and ONNX Runtime also ships a plain
-  <code class="mono">ort-wasm-simd-threaded.wasm</code> that does the same work in a smaller download. Measured with
-  <code class="mono">?wasm=plain</code> on the same clip, in one browser: the same transcript, the same WER 0.0667, and
-  2,845,739 bytes of engine instead of 4,863,452 - 2.0 MB less, the wasm file down from 4,704,800 to 2,695,632. It is not
-  the default yet. One browser is not every browser, and the asyncify build exists because some browsers need it; the
-  next step is to make the smaller build the default with a fallback that retries the compatible one when it fails, and
-  to prove that fallback by pointing the switch at a path that does not exist.</p>
+  WebAssembly file is 96.8% of the engine. The page now runs ONNX Runtime's plain
+  <code class="mono">ort-wasm-simd-threaded.wasm</code> by default, measured on the same clip: the same transcript, the same
+  WER 0.0667, and 2,845,739 bytes of engine instead of 4,863,452 - 2.0 MB less, the wasm file down from 4,704,800 to
+  2,695,632. If that build fails to load, the page retries the compatible one in a fresh module instance and says so; that
+  fallback was proven by pointing the switch at a path that does not exist
+  (<code class="mono">?wasm=broken</code>), which fell back and still produced the same transcript at WER 0.0667. The line
+  above every result names the build that actually ran, so a screenshot says which one it was.</p>
 </div></main>
 
 <script type="module">
