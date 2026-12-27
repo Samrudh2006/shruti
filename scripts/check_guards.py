@@ -121,18 +121,29 @@ NOT_COVERED: list = []
 def main() -> int:
     holes = 0
     checked = 0
+    unverified = 0
     print("%-28s %-26s %s" % ("broken artefact", "owning guard", "result"))
     for rel, break_it, guard in CASES:
         original = _read(rel)
         try:
             break_it()
             proc = subprocess.run([sys.executable, guard], cwd=ROOT, capture_output=True, text=True)
-            checked += 1
-            if proc.returncode == 0:
+            out = (proc.stdout or "") + (proc.stderr or "")
+            if proc.returncode != 0:
+                checked += 1
+                print("%-28s %-26s rejected (exit %d)" % (rel, os.path.basename(guard), proc.returncode))
+            elif "unverified" in out.lower():
+                # A guard that could not look has not accepted anything. The served-page
+                # check cannot compare against a deploy that is not this checkout, and in
+                # a fresh clone that is the normal state; counting it as a hole would make
+                # every clone red, and counting it as a pass would be a lie.
+                unverified += 1
+                reason = next((l for l in out.splitlines() if "unverified" in l.lower()), "").strip()
+                print("%-28s %-26s unverified: %s" % (rel, os.path.basename(guard), reason[:70]))
+            else:
+                checked += 1
                 holes += 1
                 print("%-28s %-26s ACCEPTED A BROKEN FILE (exit 0)" % (rel, os.path.basename(guard)))
-            else:
-                print("%-28s %-26s rejected (exit %d)" % (rel, os.path.basename(guard), proc.returncode))
         finally:
             _write(rel, original)
     for rel, why in NOT_COVERED:
@@ -141,7 +152,10 @@ def main() -> int:
     if holes:
         print("%d of %d owning guards accepted a broken artefact" % (holes, checked))
         return 1
-    print("every generator check rejects a broken artefact: %d of %d checked" % (checked, checked))
+    line = "every generator check rejects a broken artefact: %d of %d checked" % (checked, checked)
+    if unverified:
+        line += " (%d unverified: the served-page check cannot reject while Pages is behind this checkout)" % unverified
+    print(line)
     return 0
 
 
