@@ -26,8 +26,14 @@ published transcript.
 
 | model | transcript | WER | script purity | decode | RTF | first text |
 |---|---|---:|---:|---:|---:|---:|
-| whisper-tiny | "Ciao!" | 1.0000 | 0.000 | 1.05 s | 0.095 | 1.02 s |
-| whisper-base | "dhb" | 1.0000 | 0.000 | 1.93 s | 0.176 | 1.88 s |
+| whisper-tiny | "Ciao!" | 1.0000 (19 of 19 words) | 0.000 | 1.05 s | 0.095 | 1.02 s |
+| whisper-base | "dhb" | 1.0000 (19 of 19 words) | 0.000 | 1.93 s | 0.176 | 1.88 s |
+| whisper-small | Devanagari for Telugu speech: "चाला सन्दर्बाल्ए विदेसाल्ए वोक ग्याप येर कोर्स्लो चरेडम लग" | 1.0526 (20 of 19 words) | 0.000 | 18.65 s | 1.699 | 8.53 s |
+
+whisper-small's run was measured the same way on the same clip: 250 MB of weights,
+107.95 s to load, and it wrote Devanagari - the wrong script - for Telugu speech,
+with a word error rate above 1.0, which means the transcript is further from the
+reference than an empty transcript would be.
 
 ### Hindi, 12.24 s (sha256 6182aea3b3ac)
 
@@ -40,8 +46,10 @@ What these three tables say, stated plainly:
 
 - On English both builds transcribe correctly, and base is more accurate at
   roughly twice the decode.
-- On Telugu neither build writes a single Telugu character. Tiny answers
-  "Ciao!", base answers "dhb", and both score WER 1.0 with script purity 0.00.
+- On Telugu none of the three builds is usable. Tiny answers "Ciao!", base
+  answers "dhb", and small writes Devanagari for Telugu speech at WER 1.0526
+  after 250 MB of weights and 18.65 s of decode. Neither the script nor the words
+  survive in any of them.
 - On Hindi neither build writes a single Devanagari character. Both romanise into
   Latin, and base is slightly *worse* than tiny (1.0667 against 1.0333) at nearly
   twice the decode.

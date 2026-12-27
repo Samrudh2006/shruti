@@ -191,6 +191,32 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
     </div>
   </div>
 
+  <div class="panel" id="which-model">
+    <h2>can you use these models for your language?</h2>
+    <p class="lede" style="font-size:14.5px;margin-bottom:14px">This is the question a visitor actually arrives with, so it is measured here rather
+    than argued. One Telugu clip, 10.98 s, 19 reference words, every model the page can run, measured in this tab on 2026-12-27 in one
+    browser with no GPU. Press <b>Compare models on this clip</b> above and tick whisper-small to reproduce it on your own audio.</p>
+    <div class="tscroll" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>model</th><th>what it wrote for Telugu speech</th><th>WER</th><th>wrong / words</th><th>script purity</th><th>decode</th></tr></thead>
+        <tbody>
+          <tr><td class="n">whisper-tiny</td><td>"Ciao!"</td><td class="n">1.0000</td><td class="n">19 / 19</td><td class="n">0.000</td><td class="n">1.05 s</td></tr>
+          <tr><td class="n">whisper-base</td><td>"dhb"</td><td class="n">1.0000</td><td class="n">19 / 19</td><td class="n">0.000</td><td class="n">1.93 s</td></tr>
+          <tr><td class="n">whisper-small</td><td>Devanagari, for Telugu speech: "चाला सन्दर्बाल्ए विदेसाल्ए वोक ग्याप येर कोर्स्लो चरेडम लग"</td><td class="n">1.0526</td><td class="n">20 / 19</td><td class="n">0.000</td><td class="n">18.65 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:14px"><b>What that says, plainly:</b> none of the three builds this page can run is usable for Telugu.
+    Tiny and base write no Telugu at all - one answers "Ciao!", the other "dhb" - and small writes Devanagari, the wrong script, for
+    Telugu speech, with a word error rate above 1.0, which means the transcript is further from the reference than an empty one would be.
+    A larger model is not the fix: small is 250 MB, took 107.95 s to load and 18.65 s to decode 11 s of audio here, and still scored
+    worse than the 40 MB build. What is needed is a model trained on the language, not a bigger one trained on everything.</p>
+    <p class="note"><b>What this is not:</b> it is one clip, on one device, in one browser, and it is a signal rather than a benchmark.
+    It does not say every small model fails on Telugu, and it does not measure Hindi, English or code-mixed speech beyond the rows above.
+    It does say that the models a visitor can run in a tab are the wrong tool for this language, and it says so before they spend a week
+    finding out.</p>
+  </div>
+
   <div class="panel">
     <h2>check a published run, in this tab</h2>
     <p class="lede" style="margin-bottom:14px;font-size:14.5px">Every row on the front page comes from a file in <code class="mono">runs/</code>.
