@@ -165,7 +165,9 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
       about how these models do on Telugu or Hindi in general - one clip is one clip - and nothing about speed on a different
       machine. What it does show is narrow and checkable: the two smallest whisper builds, which are what a browser can run
       without a GPU, do not write Indic script at all on this clip, so their word error rate sits at 1.0 by construction and
-      script purity at 0.00. A larger model, or a fine-tune trained on the language, is the thing to compare against that.</p>
+      script purity at 0.00. A larger model, or a fine-tune trained on the language, is the thing to compare against that.
+      <b>A model that does not write the script cannot be rescued by size</b>: on the Hindi clip below, whisper-base scores
+      slightly worse than whisper-tiny at nearly twice the decode, and neither writes a single Devanagari character.</p>
     </div>
   </div>
 
