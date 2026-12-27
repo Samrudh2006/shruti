@@ -66,7 +66,7 @@ The three whisper builds above are what a page can run by default. They are not 
 | model | language | what it wrote | wrong / words | first load | cached reload | decode | size, licence |
 |---|---|---|---:|---:|---:|---:|---|
 | `John-Elliot/whisper-telugu-small-onnx` | Telugu | Telugu, correct; only a comma differs | 0 / 19 | 86.5 s on one link, about 7 min on another | 1.56 s | 15.7-19 s per 11 s | 289 MB, Apache-2.0 |
-| `onnx-community/indicwav2vec-hindi-ONNX` | Hindi | Devanagari, usable | 6 / 30 | not measured in a browser | - | 2.0 s per 12.2 s (node) | 317 MB, upstream Apache-2.0, export states none |
+| `onnx-community/indicwav2vec-hindi-ONNX` | Hindi | Devanagari, usable | 6 / 30 | download about 2.5 min on this link on 2026-12-28, not separately timed | not measured | 8.82 s per 12.24 s in the browser (0.72x real time); 2.0 s per 12.2 s in node | 317 MB, upstream Apache-2.0, export states none |
 
 Two things worth keeping:
 

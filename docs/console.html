@@ -596,14 +596,14 @@ const HINTS = {
   "onnx-community/whisper-base": "80 MB \u00b7 measured here: 3.1 s to decode 6.5 s of English audio \u00b7 does not write Telugu or Hindi",
   "onnx-community/whisper-small": "250 MB \u00b7 measured here: 108 s to load the first time on the connection measured, 18.7 s to decode 11 s of Telugu, written in the wrong script \u00b7 not worth the size on Indian languages",
   "John-Elliot/whisper-telugu-small-onnx": "289 MB \u00b7 measured here: 86 s the first time on one connection and 1.6 s on a reload in the same browser, 15.7-19 s to decode 11 s of Telugu \u00b7 the only one here that writes Telugu \u00b7 Apache-2.0, exported by John-Elliot",
-  "onnx-community/indicwav2vec-hindi-ONNX": "317 MB \u00b7 writes Devanagari for Hindi; measured in node at 2.0 s decode for 12.2 s of audio, not yet measured in a browser here \u00b7 upstream AI4Bharat is Apache-2.0, the export repo states no licence",
+  "onnx-community/indicwav2vec-hindi-ONNX": "317 MB \u00b7 writes Devanagari for Hindi; measured here on 2026-12-28: 6 of 30 reference words wrong on a 12.24 s Hindi clip, 8.82 s to decode it (0.72x real time), no first-text figure because this model does not stream \u00b7 upstream AI4Bharat is Apache-2.0, the export repo states no licence",
 };
 function showHint() {
   const id = $("model").value;
   const size = (HINTS[id] || "").split("\u00b7")[0].trim();
   $("model-hint").textContent = (HINTS[id] || "") +
     " \u00b7 the weights download only when you press the button, so you can pick another model or leave before anything large is fetched" +
-    " \u00b7 the first load is a download, so its time is your connection's, not the model's: the same 289 MB took 86 s on one link and about seven minutes on another, and the progress line above is the only honest estimate until it finishes";
+    " \u00b7 the first load is a download, so its time is your connection's, not the model's: the same download took 86 s on one link and about seven minutes on another, and the progress line above is the only honest estimate until it finishes";
 }
 const asrCache = new Map();
 function getASR(modelId, onProgress) {
