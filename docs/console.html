@@ -308,7 +308,7 @@ function say(msg, isErr) {
   statusEl.textContent = msg;
   statusEl.classList.toggle("err", !!isErr);
 }
-const state = { audio: null, sampleRate: 16000, durationS: 0, sha: "", url: "", name: "", model: null, modelName: "", result: null };
+const state = { audio: null, sampleRate: 16000, durationS: 0, sha: "", url: "", name: "", model: null, modelName: "", result: null, wasmBuild: "none" };
 
 /* ---------- audio in ---------- */
 async function decodeToMono16k(arrayBuffer) {
@@ -421,41 +421,69 @@ $("rec").addEventListener("click", async () => {
 });
 
 /* ---------- the model ---------- */
+const ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/";
+const WASM_MODE = new URLSearchParams(location.search).get("wasm") || "auto";
+/* auto: the smaller build first, the compatible one if that fails. default: the
+   library's own pick. plain: the smaller build only. broken: a path that does
+   not exist, which exists so the fallback itself can be proven in a browser. */
+const WASM_ORDER = {
+  auto: ["plain", "default"],
+  default: ["default"],
+  plain: ["plain"],
+  broken: ["broken", "default"],
+}[WASM_MODE] || ["plain", "default"];
+
 let tfPromise = null;
 function transformers() {
   if (!tfPromise) {
     tfPromise = import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2").then((mod) => {
       mod.env.allowLocalModels = false;
       mod.env.useBrowserCache = true;
-      // ?wasm=plain pins ONNX Runtime's non-asyncify build instead of the one the
-      // library picks. That build is a smaller download, and it is an experiment
-      // until a real transcription on it has been measured and the transfer
-      // compared on the same page load. Without the flag nothing changes.
-      if (new URLSearchParams(location.search).get("wasm") === "plain") {
-        const base = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/";
-        mod.env.backends.onnx.wasm.wasmPaths = {
-          mjs: base + "ort-wasm-simd-threaded.mjs",
-          wasm: base + "ort-wasm-simd-threaded.wasm",
-        };
-      }
       return mod;
     });
   }
   return tfPromise;
 }
+function pinWasm(mod, variant) {
+  if (variant === "default") {
+    // let the library choose its own runtime build
+    if (mod.env.backends && mod.env.backends.onnx && mod.env.backends.onnx.wasm) {
+      delete mod.env.backends.onnx.wasm.wasmPaths;
+    }
+    return;
+  }
+  const base = variant === "broken" ? ORT_BASE + "missing/" : ORT_BASE;
+  mod.env.backends.onnx.wasm.wasmPaths = {
+    mjs: base + "ort-wasm-simd-threaded.mjs",
+    wasm: base + "ort-wasm-simd-threaded.wasm",
+  };
+}
 const asrCache = new Map();
 function getASR(modelId, onProgress) {
-  if (asrCache.has(modelId)) return asrCache.get(modelId);
+  const key = modelId + "|" + state.wasmBuild;
+  if (asrCache.has(key)) return asrCache.get(key);
   const job = (async () => {
-    const { pipeline } = await transformers();
-    return pipeline("automatic-speech-recognition", modelId, {
-      dtype: "q8",
-      device: "wasm",
-      progress_callback: onProgress,
-    });
+    const mod = await transformers();
+    let lastErr = null;
+    for (const variant of WASM_ORDER) {
+      try {
+        pinWasm(mod, variant);
+        const asr = await mod.pipeline("automatic-speech-recognition", modelId, {
+          dtype: "q8",
+          device: "wasm",
+          progress_callback: onProgress,
+        });
+        state.wasmBuild = variant;
+        if (variant !== WASM_ORDER[0]) say("the smaller runtime build did not load - running on the compatible one");
+        return asr;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr;
   })();
-  asrCache.set(modelId, job);
-  job.catch(() => asrCache.delete(modelId));
+  asrCache.set(key, job);
+  job.catch(() => asrCache.delete(key));
   return job;
 }
 /* start the download while the visitor is still reading, so the wait is not
@@ -544,7 +572,7 @@ $("run").addEventListener("click", async () => {
       source: "visitor-browser",
       synthetic: false,
       measured_where: "this browser tab, WebAssembly, single tab, no GPU",
-      engine: { pipeline: "transformers.js", model: modelId, dtype: "q8", device: "wasm", runtime: navigator.userAgent },
+      engine: { pipeline: "transformers.js", model: modelId, dtype: "q8", device: "wasm", wasm_build: state.wasmBuild, runtime: navigator.userAgent },
       audio: { name: state.name, duration_s: Number(state.durationS.toFixed(3)), sha256: state.sha },
       stt: {
         wall_ms: Number(decodeMs.toFixed(1)),
@@ -582,7 +610,7 @@ $("run").addEventListener("click", async () => {
     row("real-time factor", (decodeMs / 1000 / state.durationS).toFixed(3), "decode wall time ÷ audio duration");
     row("first text", fmtMs(firstTokenMs), "first streamed token, measured in this tab");
     row("model load", fmtMs(loadMs), "weights already cached in this browser");
-    $("run-meta").textContent = `${modelId.split("/").pop()} · q8 · WebAssembly · ${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · measured in this tab`;
+    $("run-meta").textContent = `${modelId.split("/").pop()} · q8 · WebAssembly (${state.wasmBuild} build) · ${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · measured in this tab`;
     $("out").classList.remove("hidden");
     $("speak").disabled = !hyp;
     say("done - " + (w === null ? "add your reference text to score it" : "WER " + w.toFixed(4)));
