@@ -135,3 +135,37 @@ Three numbers, because one is not enough:
   them unless explicitly asked, and stamps them `synthetic`.
 - Results from different machines in one table. The report warns when merged
   results carry more than one hardware fingerprint.
+
+## 11. The in-browser measurement on the page
+
+The page has a second mode that is not a published run and is not in the
+results files: the visitor's own audio, measured in their own tab. It exists
+because a reader who cannot run a Python harness should still be able to put a
+number on a pipeline, and because "pick one of our committed runs" is not a
+measurement of anything they care about.
+
+What it does, and where each number comes from:
+
+- The clip is decoded by the browser's own decoder to mono at 16 kHz. Audio never
+  leaves the device; the weights are fetched from the Hugging Face CDN once and
+  cached by the browser.
+- The model is a quantised ONNX build of whisper-tiny, base or small, run through
+  transformers.js in WebAssembly in the same tab. Latency is therefore the
+  visitor's device and browser, not the one-core box in section 1, and the page
+  says so beside the number.
+- WER, CER, script purity, code-mix fidelity and word recall by script use the
+  same definitions as sections 4 and 9, ported to JavaScript line for line from
+  `shruti/metrics.py`. WER and CER need the visitor's own reference text; a
+  transcript cannot be scored against itself, so the page asks for it and says
+  what is missing when it is absent.
+- Time to first text is measured from the first streamed token, not the prefix
+  probe of section 6, because a streamer exists in the browser. The two are not
+  the same measurement and are never compared.
+- The TTS leg is the browser's speech synthesiser, timed from the call to the
+  moment audio starts. That is a proxy for time to first audio, not MMS or piper
+  on a measured machine. When the browser has no voice, the synthesiser fails or
+  nothing starts within five seconds, the page reports the leg as unmeasured
+  rather than showing a number.
+- The composite uses the formula of section 8 unchanged, with the two legs it has.
+  A visitor run is never written to `runs/` and never appears in the published
+  table.

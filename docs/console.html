@@ -135,7 +135,7 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
       <div class="controls" style="margin-top:16px">
         <button id="speak" class="ghost" disabled>Speak it back and time the TTS leg</button>
         <button id="copy" class="ghost">Copy this result as JSON</button>
-        <span id="tts-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
+        <span id="tts-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)">the browser's own voice; if this browser has none, the TTS leg stays unmeasured</span>
       </div>
       <pre id="json" class="hidden"></pre>
     </div>
@@ -325,7 +325,9 @@ async function loadAudio(arrayBuffer, label) {
     $("audio-info").textContent = `${durationS.toFixed(2)} s · ${sampleRate} Hz source · sha256 ${state.sha.slice(0, 12)}`;
     $("run").disabled = false;
     $("out").classList.add("hidden");
-    say("ready - press Transcribe and measure");
+    if (durationS > 90) say(`ready - ${durationS.toFixed(0)} s of audio; it decodes in 30 s chunks, so this will take a while`);
+    else say("ready - press Transcribe and measure");
+    prefetchModel($("model").value);
   } catch (err) {
     say("could not decode that file: " + (err && err.message ? err.message : err), true);
   }
@@ -377,22 +379,40 @@ function transformers() {
   return tfPromise;
 }
 const asrCache = new Map();
-async function getASR(modelId, onProgress) {
+function getASR(modelId, onProgress) {
   if (asrCache.has(modelId)) return asrCache.get(modelId);
-  const { pipeline } = await transformers();
-  const asr = await pipeline("automatic-speech-recognition", modelId, {
-    dtype: "q8",
-    device: "wasm",
-    progress_callback: onProgress,
-  });
-  asrCache.set(modelId, asr);
-  return asr;
+  const job = (async () => {
+    const { pipeline } = await transformers();
+    return pipeline("automatic-speech-recognition", modelId, {
+      dtype: "q8",
+      device: "wasm",
+      progress_callback: onProgress,
+    });
+  })();
+  asrCache.set(modelId, job);
+  job.catch(() => asrCache.delete(modelId));
+  return job;
+}
+/* start the download while the visitor is still reading, so the wait is not
+   paid at the moment they press the button */
+function prefetchModel(modelId) {
+  getASR(modelId, (p) => {
+    if (p && p.status === "progress" && p.total) {
+      const pct = Math.round((p.loaded / p.total) * 100);
+      if (pct % 10 === 0) say(`preloading ${modelId.split("/").pop()}: ${pct}%`);
+    }
+  }).catch(() => {});
 }
 
 /* ---------- run ---------- */
 function fmtMs(ms) { return ms == null ? "n/a" : (ms >= 1000 ? (ms / 1000).toFixed(2) + " s" : Math.round(ms) + " ms"); }
-function row(label, value, how) {
+function row(label, value, how, key) {
+  if (key) {
+    const old = document.querySelector('tr[data-key="' + key + '"]');
+    if (old) old.remove();
+  }
   const tr = document.createElement("tr");
+  if (key) tr.dataset.key = key;
   const td = (t, cls) => { const d = document.createElement("td"); if (cls) d.className = cls; d.textContent = t; tr.appendChild(d); };
   td(label); td(value, "n"); td(how);
   $("rows").appendChild(tr);
@@ -503,18 +523,24 @@ $("speak").addEventListener("click", () => {
   const voice = speechSynthesis.getVoices().find(v => lang && v.lang && v.lang.toLowerCase().startsWith(lang));
   if (voice) u.voice = voice;
   const t0 = performance.now();
-  let ttfa = null;
+  let ttfa = null, guard = null;
+  const fail = (why) => {
+    clearTimeout(guard);
+    $("tts-status").textContent = "no audio started: " + why + " - this browser has no usable voice, so the TTS leg stays unmeasured here";
+  };
   u.onstart = () => {
+    clearTimeout(guard);
     ttfa = performance.now() - t0;
     const v = vts({ werStt: r.wer, sttMs: r.stt.wall_ms, ttsMs: ttfa });
     r.tts = { engine: "browser SpeechSynthesis", voice: u.voice ? u.voice.name : "default", lang: u.lang || "default", ttfa_ms: Number(ttfa.toFixed(1)) };
     r.vts = { score: Number(v.vts.toFixed(2)), quality: Number(v.quality.toFixed(4)), turn_ms: Number(v.turnMs.toFixed(1)), budget_ms: 800 };
     $("tts-status").textContent = "first audio after " + fmtMs(ttfa) + " · turn " + fmtMs(v.turnMs) + " · VTS " + v.vts.toFixed(2);
-    row("TTS time to first audio", fmtMs(ttfa), "browser speech synthesiser, a proxy for the TTS leg");
-    row("turn latency", fmtMs(v.turnMs), "decode + TTS first audio, the way score.py adds them");
-    row("VTS", r.wer === null ? "needs a reference for the quality half" : v.vts.toFixed(2), "100 × quality × 800/(800 + turn_ms)");
+    row("TTS time to first audio", fmtMs(ttfa), "browser speech synthesiser, a proxy for the TTS leg", "tts");
+    row("turn latency", fmtMs(v.turnMs), "decode + TTS first audio, the way score.py adds them", "turn");
+    row("VTS", r.wer === null ? "needs a reference for the quality half" : v.vts.toFixed(2), "100 × quality × 800/(800 + turn_ms)", "vts");
   };
-  u.onerror = (e) => { $("tts-status").textContent = "speech synthesis failed: " + (e.error || "unknown"); };
+  u.onerror = (e) => { fail("the synthesiser reported " + (e.error || "an error")); };
+  guard = setTimeout(() => { if (ttfa === null) fail("nothing started within 5 s"); }, 5000);
   $("tts-status").textContent = "speaking…";
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
