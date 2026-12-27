@@ -211,7 +211,7 @@ guard, then the count:
     ok   scripts/check_page.py  page numbers match the committed runs (64 checks)
     ok   the test suite  29 tests (pytest)
 
-    guards: 11 ran, floor 11
+    guards: 12 ran, floor 12
     all guards pass
 
 Two things stop that being a script that prints OK. The run fails when fewer guards run
@@ -230,6 +230,12 @@ the file in a `finally` block:
 | `docs/MEASUREMENTS.md` | one rendered WER | `check_measurements.py` |
 | `docs/results.csv` | one rendered WER | `check_measurements.py` |
 | `docs/index.html` | one table cell | `check_live.py` (compares it with the served page) |
+
+One guard does not break an artefact but hashes every tracked file against the blob
+the index holds (`check_worktree_matches_index.py`), because git decides whether a
+file changed from its stat cache: a same-size edit inside the same timestamp tick is
+called unmodified, `git add -A` skips it, and the commit goes out without the change
+while the working tree still shows it.
 
 It reports `every generator check rejects a broken artefact: 7 of 7 checked`. The last two
 rows are there because the first run of this script found them: the rendered tables were
