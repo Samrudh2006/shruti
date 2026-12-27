@@ -211,7 +211,7 @@ guard, then the count:
     ok   scripts/check_page.py  page numbers match the committed runs (64 checks)
     ok   the test suite  29 tests (pytest)
 
-    guards: 10 ran, floor 10
+    guards: 11 ran, floor 11
     all guards pass
 
 Two things stop that being a script that prints OK. The run fails when fewer guards run
@@ -229,8 +229,9 @@ the file in a `finally` block:
 | `scripts/engine.json` | the recorded sha256 | `check_engine.py` |
 | `docs/MEASUREMENTS.md` | one rendered WER | `check_measurements.py` |
 | `docs/results.csv` | one rendered WER | `check_measurements.py` |
+| `docs/index.html` | one table cell | `check_live.py` (compares it with the served page) |
 
-It reports `every generator check rejects a broken artefact: 6 of 6 checked`. The last two
+It reports `every generator check rejects a broken artefact: 7 of 7 checked`. The last two
 rows are there because the first run of this script found them: the rendered tables were
 generated from `runs/*.json` and no guard read either one back, so a hand-edited WER in the
 table a reader actually reads passed every check in the repository.

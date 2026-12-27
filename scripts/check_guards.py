@@ -109,6 +109,9 @@ CASES = [
     ("scripts/engine.json", lambda: _bump_engine_digest("scripts/engine.json"), "scripts/check_engine.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
+    # The served page is the same file seen from outside: breaking it locally must
+    # also be caught by the guard that compares it with what GitHub Pages serves.
+    ("docs/index.html", lambda: _bump_page_cell("docs/index.html"), "scripts/check_live.py"),
 ]
 
 # Artefacts this repository generates that no guard checks numerically yet.
