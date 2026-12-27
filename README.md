@@ -202,6 +202,38 @@ shruti run --suite fleurs-te --stt hf:/path/to/checkpoint-800 --tts mms:te --dat
   listening sheet for a human to score; no human MOS is published here.
 - No model is described as better than another in general. The tables describe
   what was measured, on these corpora, on this machine.
+## What is checked, and what proves the check can fail
+
+`python3 scripts/check_all.py` runs every guard and the test suite and prints one line per
+guard, then the count:
+
+    ok   scripts/check_commit_identity.py  every one of all ... commits in the history is ...
+    ok   scripts/check_page.py  page numbers match the committed runs (64 checks)
+    ok   the test suite  29 tests (pytest)
+
+    guards: 10 ran, floor 10
+    all guards pass
+
+Two things stop that being a script that prints OK. The run fails when fewer guards run
+than the floor recorded in [`scripts/check_all.json`](scripts/check_all.json), so a guard
+deleted from the repository turns the build red instead of shrinking a green list nobody
+counts. And [`scripts/check_guards.py`](scripts/check_guards.py) breaks one number in each
+generated artefact, runs the guard that owns it, requires a non-zero exit, and restores
+the file in a `finally` block:
+
+| artefact | broken by | owning guard |
+|---|---|---|
+| `runs/*.json` | one aggregate WER | `check_page.py` |
+| `docs/runs/*.json` | one aggregate WER | `check_runs_copy.py` |
+| `docs/index.html` | one table cell | `check_page.py` |
+| `scripts/engine.json` | the recorded sha256 | `check_engine.py` |
+| `docs/MEASUREMENTS.md` | one rendered WER | `check_measurements.py` |
+| `docs/results.csv` | one rendered WER | `check_measurements.py` |
+
+It reports `every generator check rejects a broken artefact: 6 of 6 checked`. The last two
+rows are there because the first run of this script found them: the rendered tables were
+generated from `runs/*.json` and no guard read either one back, so a hand-edited WER in the
+table a reader actually reads passed every check in the repository.
 
 ## Prior art
 
@@ -225,6 +257,11 @@ gives it, so set it once per clone:
     git config user.name "Venkata Satya Samrudh Dwivedula"
     git config user.email "samrudhdwivedula12@gmail.com"
 
-`scripts/check_commit_identity.py` reads the last fifty commits, the identity the next
-commit would use, and the pre-commit hook, and fails on anything that is not his. CI
-runs it on every push.
+`scripts/check_commit_identity.py` reads every commit in the history and the identity the
+next commit would use, and fails on anything that is not his. CI runs it on every push. The
+hook is in the repository, and it is a repository that has to be told to use it:
+
+    git config core.hooksPath .githooks
+
+Without that line the hook file sits there and never runs, which is the failure it exists
+to catch.

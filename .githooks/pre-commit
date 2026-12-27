@@ -1,0 +1,7 @@
+#!/bin/sh
+# Refuse a commit that would not carry his identity.
+#
+# The identity is read from the environment the commit would use, not from the
+# commit that does not exist yet. Enable once per clone:
+#   git config core.hooksPath .githooks
+exec python3 scripts/check_commit_identity.py --staged-identity
