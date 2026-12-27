@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Prove that the guards can fail.
+
+A guard that cannot fail is a script that prints OK. Every number in this
+repository comes from a file some script generated, and each of those files has a
+guard meant to notice when it drifts. This script tests that claim the only way
+it can be tested: break one number in each artefact, run the guard that owns it,
+require a non-zero exit, and put the file back exactly as it was.
+
+The alternative - trusting that check_page.py would catch a stale number because
+it reads one - is the mistake loghawk's meta-guard found on its first run: a
+check that rebuilt the artefact in memory and validated that, never reading the
+committed file, so a hand-edited export passed forever.
+
+    python3 scripts/check_guards.py
+
+Exit status is non-zero when an artefact's owning guard accepts a broken file.
+Artefacts with no owning guard at all are printed as NOT COVERED, because a hole
+that is named is a hole someone can close, and a hole that is silent is not.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _read(rel: str) -> bytes:
+    with open(os.path.join(ROOT, rel), "rb") as fh:
+        return fh.read()
+
+
+def _write(rel: str, data: bytes) -> None:
+    with open(os.path.join(ROOT, rel), "wb") as fh:
+        fh.write(data)
+
+
+def _bump_json_number(rel: str, path: tuple) -> None:
+    """Add 0.01 to one number deep inside a committed JSON artefact."""
+    full = os.path.join(ROOT, rel)
+    with open(full, encoding="utf-8") as fh:
+        data = json.load(fh)
+    node = data
+    for key in path[:-1]:
+        node = node[key]
+    node[path[-1]] = round(float(node[path[-1]]) + 0.01, 6)
+    with open(full, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2, ensure_ascii=False)
+
+
+def _bump_page_cell(rel: str) -> None:
+    """Change one WER cell the page presents, leaving everything else alone."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    pattern = re.compile(r'(data-label="WER"[^>]*>)(\d\.\d+)')
+    match = pattern.search(text)
+    if not match:
+        raise SystemExit("no WER cell found in %s to break" % rel)
+    broken = pattern.sub(lambda m: m.group(1) + ("%.2f" % (float(m.group(2)) + 0.01)), text, count=1)
+    open(full, "w", encoding="utf-8").write(broken)
+
+
+def _bump_engine_digest(rel: str) -> None:
+    full = os.path.join(ROOT, rel)
+    with open(full, encoding="utf-8") as fh:
+        rec = json.load(fh)
+    rec["sha256"] = "0" * 64
+    with open(full, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, indent=2)
+        fh.write("\n")
+
+
+def _bump_markdown_wer_cell(rel: str) -> None:
+    """Change the WER cell of the first per-run row in the rendered table."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    row = re.compile(r"^(\|\s*`faster-whisper:[^`]+`\s*\|[^\n]*)$", re.M)
+    match = row.search(text)
+    if not match:
+        raise SystemExit("no per-run row found in %s to break" % rel)
+    cells = match.group(1).split("|")
+    # cells[0] is empty (text before the leading pipe); the WER is the 4th cell.
+    cells[4] = " %s " % ("%.3f" % (float(cells[4].strip()) + 0.01))
+    open(full, "w", encoding="utf-8").write(text[:match.start(1)] + "|".join(cells) + text[match.end(1):])
+
+
+def _bump_csv_wer(rel: str) -> None:
+    """Change the WER column of the first data row in the rendered CSV."""
+    import csv as _csv
+    full = os.path.join(ROOT, rel)
+    with open(full, encoding="utf-8", newline="") as fh:
+        rows = list(_csv.reader(fh))
+    column = rows[0].index("wer")
+    rows[1][column] = "%.6f" % (float(rows[1][column]) + 0.01)
+    with open(full, "w", encoding="utf-8", newline="") as fh:
+        _csv.writer(fh).writerows(rows)
+
+
+# artefact, how to break it, the guard that owns it
+CASES = [
+    ("runs/en-base.json", lambda: _bump_json_number("runs/en-base.json", ("runs", 0, "aggregate", "wer_mean")), "scripts/check_page.py"),
+    ("docs/runs/en-base.json", lambda: _bump_json_number("docs/runs/en-base.json", ("runs", 0, "aggregate", "wer_mean")), "scripts/check_runs_copy.py"),
+    ("docs/index.html", lambda: _bump_page_cell("docs/index.html"), "scripts/check_page.py"),
+    ("scripts/engine.json", lambda: _bump_engine_digest("scripts/engine.json"), "scripts/check_engine.py"),
+    ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
+    ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
+]
+
+# Artefacts this repository generates that no guard checks numerically yet.
+NOT_COVERED: list = []
+
+
+def main() -> int:
+    holes = 0
+    checked = 0
+    print("%-28s %-26s %s" % ("broken artefact", "owning guard", "result"))
+    for rel, break_it, guard in CASES:
+        original = _read(rel)
+        try:
+            break_it()
+            proc = subprocess.run([sys.executable, guard], cwd=ROOT, capture_output=True, text=True)
+            checked += 1
+            if proc.returncode == 0:
+                holes += 1
+                print("%-28s %-26s ACCEPTED A BROKEN FILE (exit 0)" % (rel, os.path.basename(guard)))
+            else:
+                print("%-28s %-26s rejected (exit %d)" % (rel, os.path.basename(guard), proc.returncode))
+        finally:
+            _write(rel, original)
+    for rel, why in NOT_COVERED:
+        print("%-28s %-26s NOT COVERED: %s" % (rel, "-", why))
+    print()
+    if holes:
+        print("%d of %d owning guards accepted a broken artefact" % (holes, checked))
+        return 1
+    print("every generator check rejects a broken artefact: %d of %d checked" % (checked, checked))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
