@@ -140,10 +140,22 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
       <div class="controls" style="margin-top:16px">
         <button id="speak" class="ghost" disabled>Speak it back and time the TTS leg</button>
         <button id="copy" class="ghost">Copy this result as JSON</button>
+        <button id="download" class="ghost">Download it</button>
         <span id="tts-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)">the browser's own voice; if this browser has none, the TTS leg stays unmeasured</span>
         <span id="copy-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
       </div>
       <pre id="json" class="hidden"></pre>
+    </div>
+
+    <div id="session" class="hidden">
+      <h2 style="margin-top:26px">this session, every clip you measured</h2>
+      <p style="font:11.5px/1.6 var(--mono);color:var(--muted);margin:0 0 10px">Each row is a run you made in this tab. Two different clips give two different rows, because nothing here is pre-computed.</p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>clip</th><th>model</th><th>runtime</th><th>WER</th><th>decode</th><th>RTF</th></tr></thead>
+          <tbody id="session-rows"></tbody>
+        </table>
+      </div>
     </div>
 
     <div id="cmp" class="hidden">
@@ -621,6 +633,7 @@ $("run").addEventListener("click", async () => {
     $("run-meta").textContent = `${modelId.split("/").pop()} · q8 · WebAssembly (${state.wasmBuild} build) · ${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · measured in this tab`;
     $("out").classList.remove("hidden");
     $("speak").disabled = !hyp;
+    addSessionRow(state.result);
     say("done - " + (w === null ? "add your reference text to score it" : "WER " + w.toFixed(4)));
   } catch (err) {
     say("run failed: " + (err && err.message ? err.message : err), true);
@@ -748,6 +761,33 @@ $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(text); $("copy-status").textContent = "result JSON copied"; }
   catch { $("copy-status").textContent = "copy blocked - select the JSON below"; }
 });
+
+$("download").addEventListener("click", () => {
+  if (!state.result) { $("copy-status").textContent = "nothing measured yet"; return; }
+  const text = JSON.stringify(state.result, null, 2);
+  const name = `shruti-${state.result.audio.sha256.slice(0, 8)}-${state.result.engine.model.split("/").pop()}.json`;
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  $("copy-status").textContent = "saved " + name;
+});
+
+/* every run the visitor makes, in one table: two different clips give two
+   different rows, which is the property this page exists to demonstrate */
+function addSessionRow(r) {
+  const tr = document.createElement("tr");
+  const cell = (t, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = t; tr.appendChild(td); };
+  cell((r.audio.name || "clip") + " · " + r.audio.sha256.slice(0, 8) + " · " + r.audio.duration_s.toFixed(2) + " s");
+  cell(r.engine.model.split("/").pop(), "n");
+  cell(r.engine.wasm_build, "n");
+  cell(r.wer === null ? "needs a reference" : r.wer.toFixed(4), "n");
+  cell((r.stt.wall_ms / 1000).toFixed(2) + " s", "n");
+  cell(r.stt.rtf.toFixed(3), "n");
+  $("session-rows").appendChild(tr);
+  $("session").classList.remove("hidden");
+}
 
 /* ---------- published-run recompute (unchanged behaviour) ---------- */
 const RUNS = ["en-base","en-tiny","hi-base","hi-tiny","te-base","te-tiny","cm-tiny","te-base-reps5"];
