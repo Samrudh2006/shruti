@@ -223,12 +223,12 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
       <table>
         <thead><tr><th>model</th><th>what it wrote</th><th>wrong / words</th><th>first load</th><th>decode</th><th>size, licence</th></tr></thead>
         <tbody>
-          <tr><td class="n">whisper-telugu-small<br>(John-Elliot, ONNX)</td><td>Telugu, correct: the only difference from the reference is a comma</td><td class="n">0 / 19</td><td class="n">86.5 s first, 1.6 s cached</td><td class="n">15.7-19 s for 11 s</td><td>289 MB<br>Apache-2.0</td></tr>
-          <tr><td class="n">indicwav2vec-hindi<br>(AI4Bharat, ONNX)</td><td>Devanagari, usable: "मेजर केन खाना भूमध्य सागर में सामान क्षेत्रों की तरह…"</td><td class="n">6 / 30</td><td class="n">not measured here</td><td class="n">2.0 s for 12.2 s (node)</td><td>317 MB<br>upstream Apache-2.0, export unstated</td></tr>
+          <tr><td class="n">whisper-telugu-small<br>(John-Elliot, ONNX)</td><td>Telugu, correct: the only difference from the reference is a comma</td><td class="n">0 / 19</td><td class="n">86.5 s first on one link, 1.6 s cached</td><td class="n">15.7-19 s for 11 s</td><td>289 MB<br>Apache-2.0</td></tr>
+          <tr><td class="n">indicwav2vec-hindi<br>(AI4Bharat, ONNX)</td><td>Devanagari, usable: "मेजर केन खाना भूमध्य सागर में सामान क्षेत्रों की तरह…"</td><td class="n">6 / 30</td><td class="n">about 2.5 min on one link, 2026-12-28</td><td class="n">8.82 s for 12.24 s in this browser (0.72x real time); 2.0 s in node</td><td>317 MB<br>upstream Apache-2.0, export unstated</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note"><b>What a returning visitor pays:</b> the 86.5 s is the first load, weights and all. Reload the page in the same
+    <p class="note"><b>What a returning visitor pays:</b> the 86.5 s is the first load, weights and all, on the connection it was measured on - the same download took about seven minutes on a slower link on 2026-12-28. Reload the page in the same
     browser and the same model loads in <b>1.56 s</b>, measured the same way, so the model is not slow for anyone who comes back - it is
     slow once. Decode stays at 15.7-19 s per 11 s clip either way, because that is the model working, not the download.</p>
     <p class="note"><b>The trade, in one line:</b> the models that fit in a tab by default do not write these languages at all, and the
