@@ -100,16 +100,22 @@ def run_all(verbose: bool = True) -> int:
         elif verbose:
             tail = (result.stdout or result.stderr).strip().splitlines()
             print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
-    tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
-                           cwd=ROOT, capture_output=True, text=True)
+    tests = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT,
+                           capture_output=True, text=True)
     if tests.returncode != 0:
         failures += 1
-        print("FAIL the test suite", file=sys.stderr)
-        for line in (tests.stderr or tests.stdout).strip().splitlines()[-8:]:
+        print("FAIL the test suite (pytest)", file=sys.stderr)
+        for line in (tests.stdout + tests.stderr).strip().splitlines()[-8:]:
             print("     " + line, file=sys.stderr)
-    elif verbose:
-        ran = re.search(r"Ran (\d+) test", tests.stderr or "")
-        print("ok   the test suite  %s tests" % (ran.group(1) if ran else ""))
+    else:
+        # The runner and the count are printed every time, not only when verbose.
+        # unittest discovery collected 2 of the 29 tests in this repository and the
+        # line read "ok the test suite 2 tests", which looks exactly like a pass.
+        # pytest is the runner CI uses, so it is the runner this must use; a missing
+        # pytest lands in the FAIL branch above with its reason rather than a
+        # smaller suite reported as green.
+        passed = re.search(r"(\d+) passed", tests.stdout or "")
+        print("ok   the test suite  %s tests (pytest)" % (passed.group(1) if passed else "?"))
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -
