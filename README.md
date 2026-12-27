@@ -14,7 +14,7 @@
 
 **One number for a voice pipeline: what the transcription actually got right, measured end to end.**
 
-Measured: | pipeline | corpus | n | WER | 95% CI | script purity | turn latency | VTS |
+Measured: **0.104** word error rate on fleurs-en (95% CI 0.02-0.24), **VTS 21.93** at **2.16 s** turn latency, over 12 clips from `runs/en-base.json` - and three of the four language pairs usable.
 
 
 **One number for a voice pipeline.** Speech in, text, speech out, measured on the
