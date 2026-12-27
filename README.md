@@ -44,7 +44,7 @@ pipeline on it, render a table from the raw records.
 
 ### Try it now
 
-**<https://samrudh2006.github.io/shruti/>** - the leaderboard, the composite score with its weights written out, and the per-clip records behind every row. No install, no account, no key.
+**<https://samrudh2006.github.io/shruti/>** - the leaderboard, the composite score with its weights written out, and the per-clip records behind every row. The same page takes your own recording or audio file: a whisper model runs in the tab, on your device, and reports the transcript it produced, how long it took, and the word error rate against your own reference text. No install, no account, no key.
 
 ### Screenshots
 
