@@ -213,9 +213,12 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
   list: the weights CDN sends no <code class="mono">Timing-Allow-Origin</code>, so the browser reports 0 bytes for them
   and the figure stays a content-length size, about 40 MB for whisper-tiny, rather than a measured transfer. The
   WebAssembly file is 96.8% of the engine, and ONNX Runtime also ships a plain
-  <code class="mono">ort-wasm-simd-threaded.wasm</code> that should roughly halve that transfer. It is a candidate and it
-  is unproven: forcing a build that breaks inference on some browsers would be a page that loads faster and does not
-  work, so it ships only after a real transcription on it is measured.</p>
+  <code class="mono">ort-wasm-simd-threaded.wasm</code> that does the same work in a smaller download. Measured with
+  <code class="mono">?wasm=plain</code> on the same clip, in one browser: the same transcript, the same WER 0.0667, and
+  2,845,739 bytes of engine instead of 4,863,452 - 2.0 MB less, the wasm file down from 4,704,800 to 2,695,632. It is not
+  the default yet. One browser is not every browser, and the asyncify build exists because some browsers need it; the
+  next step is to make the smaller build the default with a fallback that retries the compatible one when it fails, and
+  to prove that fallback by pointing the switch at a path that does not exist.</p>
 </div></main>
 
 <script type="module">
