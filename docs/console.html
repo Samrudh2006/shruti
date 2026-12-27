@@ -136,6 +136,7 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
         <button id="speak" class="ghost" disabled>Speak it back and time the TTS leg</button>
         <button id="copy" class="ghost">Copy this result as JSON</button>
         <span id="tts-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)">the browser's own voice; if this browser has none, the TTS leg stays unmeasured</span>
+        <span id="copy-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
       </div>
       <pre id="json" class="hidden"></pre>
     </div>
@@ -551,8 +552,8 @@ $("copy").addEventListener("click", async () => {
   const text = JSON.stringify(state.result, null, 2);
   $("json").textContent = text;
   $("json").classList.remove("hidden");
-  try { await navigator.clipboard.writeText(text); $("tts-status").textContent = "result JSON copied"; }
-  catch { $("tts-status").textContent = "copy blocked - select the JSON below"; }
+  try { await navigator.clipboard.writeText(text); $("copy-status").textContent = "result JSON copied"; }
+  catch { $("copy-status").textContent = "copy blocked - select the JSON below"; }
 });
 
 /* ---------- published-run recompute (unchanged behaviour) ---------- */
