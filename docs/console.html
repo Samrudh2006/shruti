@@ -678,6 +678,7 @@ $("compare").addEventListener("click", async () => {
       const r = await measure(id, langSel, progressFor(id));
       runs.push(r);
       cmpRow(r);
+      addSessionRowFromMeasure(r);
     } catch (err) {
       failures.push({ model: id, error: err && err.message ? err.message : String(err) });
       cmpRow(null, id.split("/").pop() + " (failed)");
@@ -787,6 +788,16 @@ function addSessionRow(r) {
   cell(r.stt.rtf.toFixed(3), "n");
   $("session-rows").appendChild(tr);
   $("session").classList.remove("hidden");
+}
+
+/* a comparison row is a run too, and the table says "every clip you measured" */
+function addSessionRowFromMeasure(m) {
+  addSessionRow({
+    audio: { name: state.name, sha256: state.sha, duration_s: Number(state.durationS.toFixed(3)) },
+    engine: { model: m.modelId, wasm_build: state.wasmBuild },
+    wer: m.wer,
+    stt: { wall_ms: m.decodeMs, rtf: m.decodeMs / 1000 / state.durationS },
+  });
 }
 
 /* ---------- published-run recompute (unchanged behaviour) ---------- */
