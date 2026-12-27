@@ -219,8 +219,8 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
 
   <p class="note"><b>What this page costs to load, measured 2026-12-27 in a browser on the live URL.</b> These are
   transfer sizes from the browser's own resource timing, so compressed bytes on the wire, not file sizes: document
-  12,465 bytes; same-origin assets (fonts, css, favicon) 136,443 bytes; engine 4,863,452 bytes, of which
-  <code class="mono">ort-wasm-simd-threaded.asyncify.wasm</code> alone is 4,704,800 bytes and the
+  14,755 bytes on a cold load; same-origin assets (fonts, css, favicon) 135,896 bytes; engine 2,845,739 bytes, of which
+  <code class="mono">ort-wasm-simd-threaded.wasm</code> alone is 2,695,632 bytes and the
   <code class="mono">transformers.js</code> bundle is 141,744. The model weights are the other cost and are not in that
   list: the weights CDN sends no <code class="mono">Timing-Allow-Origin</code>, so the browser reports 0 bytes for them
   and the figure stays a content-length size, about 40 MB for whisper-tiny, rather than a measured transfer. The

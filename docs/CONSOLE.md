@@ -57,10 +57,16 @@ wire, not file sizes. Measured on the live page after a real run.
 
 | what | bytes |
 |---|---:|
-| document (`console.html`) | 12,465 |
-| same-origin assets: fonts, css, favicon | 136,443 |
+| document (`console.html`), cold load | 14,755 |
+| same-origin assets: fonts, css, favicon | 135,896 |
 | engine, default build: library + loader + `ort-wasm-simd-threaded.asyncify.wasm` | 4,863,452 |
 | engine, smaller build: library + loader + `ort-wasm-simd-threaded.wasm` | 2,845,739 |
+
+The smaller-runtime figure was re-measured on a cold load in a fresh browser after
+this page gained the session table: 2,845,739 bytes exactly, library included
+(141,744), so nothing in it is a cache artefact. The document grew from 12,465 to
+14,755 bytes with the session table and the download button, which is the only
+figure that moved.
 
 The smaller runtime is the default and saves 2,017,713 bytes (41.5% of the engine).
 The two builds were compared on the same clip and produced the same transcript at
