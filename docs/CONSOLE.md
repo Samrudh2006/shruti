@@ -1,0 +1,100 @@
+# What the console measured
+
+Every number the console reports is produced in the visitor's own tab, so this file
+records what it produced in the runs that were checked, with the method beside each
+figure. Nothing here is a published benchmark row: published rows come from
+`runs/*.json`, produced by the Python harness on a recorded machine. These are
+measurements of a browser page, on one machine, in one browser, and they are dated
+for that reason.
+
+Measured 2026-12-27 in the cloud browser against the live page
+(`samrudh2006.github.io/shruti/console.html`), whisper builds `q8` through
+transformers.js on WebAssembly, no GPU. The audio is Google FLEURS validation
+speech (CC-BY-4.0), one clip per language, each scored against that clip's own
+published transcript.
+
+## The same clip through each model
+
+### English, 6.54 s (sha256 e4216341b54a)
+
+| model | transcript | WER | script purity | decode | RTF | first text |
+|---|---|---:|---:|---:|---:|---:|
+| whisper-tiny | "When you call someone who is thousands of miles away, you're using a satellite." | 0.0667 | 1.000 | 1.65 s | 0.252 | 1.36 s |
+| whisper-base | "When you call someone who is thousands of miles away, you are using a satellite." | 0.0000 | 1.000 | 3.10 s | 0.474 | 2.67 s |
+
+### Telugu, 10.98 s (sha256 be9e440f03aa)
+
+| model | transcript | WER | script purity | decode | RTF | first text |
+|---|---|---:|---:|---:|---:|---:|
+| whisper-tiny | "Ciao!" | 1.0000 | 0.000 | 1.05 s | 0.095 | 1.02 s |
+| whisper-base | "dhb" | 1.0000 | 0.000 | 1.93 s | 0.176 | 1.88 s |
+
+### Hindi, 12.24 s (sha256 6182aea3b3ac)
+
+| model | transcript | WER | script purity | decode | RTF | first text |
+|---|---|---:|---:|---:|---:|---:|
+| whisper-tiny | "Major khin khanam poh Madhya Sahagar mein samashheetroom ki tarar roti subjiya and mass Vishesh Roop se sur ka maas par adhari thetheya. And jetoon ki tel kao piya kar thetheya." | 1.0333 | 0.000 | 2.13 s | 0.174 | 1.08 s |
+| whisper-base | "Mejr ki ngaanam phumadhi sagar me saaman shetra ki tarar roti sabjiya aur mas, vise shrupp se suwar ka mas, paar adharaath hai, aur jai tun ki tel kaupi hokkaar tha hai." | 1.0667 | 0.000 | 3.94 s | 0.322 | 2.10 s |
+
+What these three tables say, stated plainly:
+
+- On English both builds transcribe correctly, and base is more accurate at
+  roughly twice the decode.
+- On Telugu neither build writes a single Telugu character. Tiny answers
+  "Ciao!", base answers "dhb", and both score WER 1.0 with script purity 0.00.
+- On Hindi neither build writes a single Devanagari character. Both romanise into
+  Latin, and base is slightly *worse* than tiny (1.0667 against 1.0333) at nearly
+  twice the decode.
+
+So a model that does not write the script cannot be rescued by size. That is the
+one claim this table supports, and it is supported by two languages, not by every
+Indian language: three clips is three clips.
+
+## What the page transfers
+
+Transfer sizes from the browser's own resource timing, so compressed bytes on the
+wire, not file sizes. Measured on the live page after a real run.
+
+| what | bytes |
+|---|---:|
+| document (`console.html`) | 12,465 |
+| same-origin assets: fonts, css, favicon | 136,443 |
+| engine, default build: library + loader + `ort-wasm-simd-threaded.asyncify.wasm` | 4,863,452 |
+| engine, smaller build: library + loader + `ort-wasm-simd-threaded.wasm` | 2,845,739 |
+
+The smaller runtime is the default and saves 2,017,713 bytes (41.5% of the engine).
+The two builds were compared on the same clip and produced the same transcript at
+WER 0.0667, and the line above every result names the build that ran.
+
+Model weights are not in that table. The weights CDN sends no
+`Timing-Allow-Origin`, so the browser reports 0 bytes for them; the figure stays a
+content-length size, about 40 MB for whisper-tiny, and it is a size, not a
+measured transfer.
+
+## The fallback, proven rather than assumed
+
+The smaller runtime is not guaranteed to load in every browser, so the page tries
+it first and, on failure, retries the compatible build in a fresh module instance.
+That path was exercised by pointing the smaller build at a path that does not
+exist (`?wasm=broken`): the page fell back, said so, and produced the same
+transcript at WER 0.0667 with `WebAssembly (default build)` on the result line.
+
+Two things that first attempt got wrong, recorded because they are the reason the
+test exists:
+
+- Retrying inside the same module instance does not work. ONNX Runtime keeps the
+  failed initialisation inside the module, so the retry re-throws the first error.
+- Importing the retry instance with a cache-busting query broke the library's own
+  runtime path resolution, which then asked for a file under
+  `/npm/@huggingface/`. Every attempt now pins absolute runtime URLs, and
+  `scripts/check_engine.py` verifies that the cache-busted retry URL serves
+  byte-identical engine code to the pinned one.
+
+## What is not claimed
+
+- Not a benchmark. One clip per language, one browser, one machine, no GPU.
+- No claim about how these models do on Telugu or Hindi in general.
+- No claim about another device's speed: the latency figures are this device's.
+- The TTS leg (browser speech synthesis, timed to first audio) has not produced a
+  measured value anywhere yet. It fails honestly where the browser has no voice,
+  and it is not claimed to work.
