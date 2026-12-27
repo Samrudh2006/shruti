@@ -145,8 +145,9 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
   <div class="panel">
     <h2>check a published run, in this tab</h2>
     <p class="lede" style="margin-bottom:14px;font-size:14.5px">Every row on the front page comes from a file in <code class="mono">runs/</code>.
-    Pick one and this page fetches it, recomputes word error rate from the reference and hypothesis pairs with shruti's own
-    normalisation, and checks every clip against the number the run published.</p>
+    This page ships a copy of those files at <code class="mono">docs/runs/</code> and reads that copy from this site, so the numbers you
+    check are the ones this page was built with and not a later commit fetched past it. Pick one and the page recomputes word error rate
+    from the reference and hypothesis pairs with shruti's own normalisation, then checks every clip against the number the run published.</p>
     <div class="controls">
       <select id="pick" aria-label="run file"></select>
       <button id="recompute" class="ghost" disabled>Recompute</button>
@@ -558,7 +559,7 @@ $("copy").addEventListener("click", async () => {
 
 /* ---------- published-run recompute (unchanged behaviour) ---------- */
 const RUNS = ["en-base","en-tiny","hi-base","hi-tiny","te-base","te-tiny","cm-tiny","te-base-reps5"];
-const RAW = "https://raw.githubusercontent.com/Samrudh2006/shruti/main/runs/";
+const RAW = "./runs/";
 const pick = $("pick"), rcBtn = $("recompute"), rcStatus = $("rc-status");
 for (const name of RUNS) {
   const o = document.createElement("option");

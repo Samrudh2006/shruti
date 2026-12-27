@@ -63,5 +63,7 @@ jobs:
           python scripts/check_commit_identity.py
           python scripts/check_cited_sources.py
           python scripts/check_assets.py
+          python scripts/check_runs_copy.py
+          python scripts/check_engine.py
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py

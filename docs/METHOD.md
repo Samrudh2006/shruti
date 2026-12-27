@@ -169,3 +169,10 @@ What it does, and where each number comes from:
 - The composite uses the formula of section 8 unchanged, with the two legs it has.
   A visitor run is never written to `runs/` and never appears in the published
   table.
+- The run files the console checks are the ones the site ships, at `docs/runs/`,
+  read same-origin. `scripts/check_runs_copy.py` fails if that copy stops being
+  byte-identical to `runs/`, so the page can never check a reader's numbers
+  against a later commit fetched past the page.
+- The engine is a version-pinned third-party release imported at run time.
+  `scripts/check_engine.py` fetches exactly that URL and fails on any change to
+  its bytes, so the page cannot silently execute a build nobody reviewed.

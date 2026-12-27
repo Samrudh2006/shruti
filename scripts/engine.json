@@ -1,0 +1,9 @@
+{
+  "name": "@huggingface/transformers",
+  "version": "4.3.2",
+  "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2",
+  "sha256": "8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb",
+  "bytes": 587917,
+  "why": "The console imports this exact URL at run time. scripts/check_engine.py fetches it and fails on any change, so the page cannot silently run a different build.",
+  "recorded": "2026-12-27"
+}

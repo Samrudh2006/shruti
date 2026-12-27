@@ -1,0 +1,559 @@
+{
+ "schema": "shruti/1",
+ "shruti_version": "0.1.0",
+ "created": "2026-12-24T07:25:42Z",
+ "environment": {
+  "python": "3.10.12",
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "cpu_model": "AMD EPYC 9655 96-Core Processor",
+  "cpu_count": 1,
+  "ram_mb": 1992,
+  "libs": {
+   "faster-whisper": "1.2.1",
+   "torch": "2.14.1+cpu",
+   "transformers": "5.20.2",
+   "numpy": "2.2.6",
+   "av": "17.1.0"
+  },
+  "gpu": null,
+  "fingerprint": "sha256:aa41bddc04dec5c1"
+ },
+ "config": {
+  "reps": 1,
+  "warmup": 1,
+  "limit": 12,
+  "probe_clips": 2,
+  "tts_clips": 6,
+  "budget_ms": 800.0,
+  "beam_size": 1,
+  "data": "data"
+ },
+ "runs": [
+  {
+   "id": "faster-whisper:tiny__+mms:hi__fleurs-hi",
+   "suite": "fleurs-hi",
+   "lang": "hi",
+   "kind": "monolingual",
+   "stt": {
+    "spec": "faster-whisper:tiny",
+    "model": "Systran/faster-whisper-tiny",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 1,
+    "beam_size": 1,
+    "vad_filter": false,
+    "family": "faster-whisper"
+   },
+   "tts": {
+    "spec": "mms:hi",
+    "model": "facebook/mms-tts-hin",
+    "family": "mms-tts",
+    "lang": "hi",
+    "sample_rate": 16000,
+    "torch_threads": 1,
+    "streaming": false
+   },
+   "reps": 1,
+   "warmup": 1,
+   "synthetic": false,
+   "clips": [
+    {
+     "id": "fleurs-hi-0000",
+     "audio": "data/fleurs-hi/fleurs-hi-0000.wav",
+     "duration_s": 12.24,
+     "ref": "मेजरकेन खाना भूमध्य सागर में समान क्षेत्रों की तरह रोटी सब्जियों और मांस विशेष रूप से सूअर का मांस पर आधारित है और जैतून के तेल का उपयोग करता है।",
+     "hyp": "Major kinkana poema de sagar mein zaman shaitro pithara roti subjiya and mass, Vishayesh Roop se sur kamas par adhari thet. And jaitoon ke tel kao pi okar thet.",
+     "wer": 1.0,
+     "cer": 1.1217391304347826,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 30,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 4941.6,
+     "stt_ms_all": [
+      4941.6
+     ],
+     "rtf": 0.4037
+    },
+    {
+     "id": "fleurs-hi-0001",
+     "audio": "data/fleurs-hi/fleurs-hi-0001.wav",
+     "duration_s": 10.26,
+     "ref": "वैज्ञानिकों का मानना है कि ओसेलोट्स गंध के द्वारा जानवरों का पीछा करते और खाते शिकार हैं यह सूँघते हुए कि वे ज़मीन पर कहाँ रहे होंगे।",
+     "hyp": "Geaniko ka manna, ekki, Ose Lord Scundi ketoara janmero ka pi Cha kadeh or kadeh, Yessunute wo ekki ve zameen per ka hara hyonni.",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 27,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 6596.6,
+     "stt_ms_all": [
+      6596.6
+     ],
+     "rtf": 0.6429
+    },
+    {
+     "id": "fleurs-hi-0002",
+     "audio": "data/fleurs-hi/fleurs-hi-0002.wav",
+     "duration_s": 21.36,
+     "ref": "आर्मंड वर्सास ने कहा मैंने अपनी बहन और उसकी दोस्त को खो दिया और रास्ते में व्हीलचेयर में दो दिव्यांग लोग थे और लोग उनपर उछल रहे थे और उन्हें धक्का दे रहे थे",
+     "hyp": "Armd varsas ne kaa, me ne appnim bahan ar un ki dos ko kodya. And raste me huldjad me dodi byang loke te, And loog un par uchal rahete, and un ne dhaka de herahete.",
+     "wer": 1.0294117647058822,
+     "cer": 1.016260162601626,
+     "wer_excl_numerals": 1.0294117647058822,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 34,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 1218.2,
+     "stt_ms_all": [
+      1218.2
+     ],
+     "rtf": 0.057
+    },
+    {
+     "id": "fleurs-hi-0003",
+     "audio": "data/fleurs-hi/fleurs-hi-0003.wav",
+     "duration_s": 6.42,
+     "ref": "कुतूहल गांव में आधे घंटे टहलना समय की हानि नहीं है",
+     "hyp": "Kutuhal gau mein, Aade kandiktahal na, Samoi ki hani nehi hai.",
+     "wer": 1.0,
+     "cer": 1.225,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 11,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 801.1,
+     "stt_ms_all": [
+      801.1
+     ],
+     "rtf": 0.1248
+    },
+    {
+     "id": "fleurs-hi-0004",
+     "audio": "data/fleurs-hi/fleurs-hi-0004.wav",
+     "duration_s": 13.62,
+     "ref": "जब घायलों को लड़ाई बंद होने के बाद अस्पताल ले जाया गया तो लगभग 40 अन्य बचे हुए कैदी यार्ड में रुके और अपनी कोठरियों में लौटने से इनकार कर दिया",
+     "hyp": "Punjab has a lot of fun to watch. When people come to the hospital, they go to the hospital and go to the hospital. They say, in the evening, they have to take care of their children and their children.",
+     "wer": 1.2903225806451613,
+     "cer": 1.4017857142857142,
+     "wer_excl_numerals": 1.3333333333333333,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 30,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 3846.3,
+     "stt_ms_all": [
+      3846.3
+     ],
+     "rtf": 0.2824
+    },
+    {
+     "id": "fleurs-hi-0005",
+     "audio": "data/fleurs-hi/fleurs-hi-0005.wav",
+     "duration_s": 14.22,
+     "ref": "पूर्व हाउस स्पीकर न्यूट गिंग्रिच टेक्सास के गर्वनर रिक पैरी और कांग्रेसवुमन मिशेल बैचमैन ने क्रमश चौथा पांचवां और छठा स्थान हासिल किया",
+     "hyp": "Pooor House speaker, nude, drinkage, taxas, gawernal, Rick Barry, or Congresswoman Michel",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 23,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 2033.8,
+     "stt_ms_all": [
+      2033.8
+     ],
+     "rtf": 0.143
+    },
+    {
+     "id": "fleurs-hi-0006",
+     "audio": "data/fleurs-hi/fleurs-hi-0006.wav",
+     "duration_s": 9.48,
+     "ref": "रॉबिन उथप्पा ने केवल 41 गेंदों में 11 चौकों और 2 छक्कों की मदद से 70 रन बना कर पारी का सर्वोच्च स्कोर बनाया",
+     "hyp": "Robin ṭhapanekaywal ṭhalez gendo me giyara chokho and 2 chakho ki madad saisuhtaran bana kar pari ka servo chi eskul bana ya.",
+     "wer": 0.9583333333333334,
+     "cer": 1.2142857142857142,
+     "wer_excl_numerals": 1.05,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 20,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 2873.0,
+     "stt_ms_all": [
+      2873.0
+     ],
+     "rtf": 0.3031
+    },
+    {
+     "id": "fleurs-hi-0007",
+     "audio": "data/fleurs-hi/fleurs-hi-0007.wav",
+     "duration_s": 14.16,
+     "ref": "यदि आप सर्दियों में आर्कटिक या अंटार्कटिक क्षेत्रों में जाते हैं तो आप ध्रुवीय रात का अनुभव करेंगे जिसका अर्थ है कि सूरज क्षितिज से ऊपर नहीं उगता है",
+     "hyp": "If you are going to get an article on the article, then you will have to read the article which is not available in Suraj.",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 29,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 6186.5,
+     "stt_ms_all": [
+      6186.5
+     ],
+     "rtf": 0.4369
+    },
+    {
+     "id": "fleurs-hi-0008",
+     "audio": "data/fleurs-hi/fleurs-hi-0008.wav",
+     "duration_s": 9.12,
+     "ref": "अभी भी वे यह पता लगाने की कोशिश कर रहे हैं कि क्रैश कितना बड़ा था और धरती किस तरह से प्रभावित होगी",
+     "hyp": "Now, baby, Veya, Patalaghani, koshishkar Rehehe, Krash, Krash, Kittna, Bada Tha, Odh, Teikis, Thara, Se Prava Hayat, Ogeet.",
+     "wer": 1.0,
+     "cer": 1.2105263157894737,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 23,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 3895.3,
+     "stt_ms_all": [
+      3895.3
+     ],
+     "rtf": 0.4271
+    },
+    {
+     "id": "fleurs-hi-0009",
+     "audio": "data/fleurs-hi/fleurs-hi-0009.wav",
+     "duration_s": 9.72,
+     "ref": "समय के साथ जैसे-जैसे नई आबादी नए माहौल में ढलती जाती है वह भी दूसरी आबादी की तरह अनदेखी करना शुरू कर देती है",
+     "hyp": "Sumi ke saj jese jese nahi abadi nahi mahal medalti jati hai Uya bhi, dusri abadi ki tera Andi ki karna shru kar de ti hai",
+     "wer": 1.04,
+     "cer": 1.1428571428571428,
+     "wer_excl_numerals": 1.04,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 25,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 1721.6,
+     "stt_ms_all": [
+      1721.6
+     ],
+     "rtf": 0.1771
+    },
+    {
+     "id": "fleurs-hi-0010",
+     "audio": "data/fleurs-hi/fleurs-hi-0010.wav",
+     "duration_s": 9.24,
+     "ref": "इतालवी भाषा में उच्चारण करना तुलनात्मक रूप से आसान है क्योंकि ज़्यादातर शब्दों का उच्चारण वैसे ही किया जाता है जैसे उन्हें लिखा जाता है",
+     "hyp": "ITALY BASAMO CHARED KANNAT TULNAPMU BROPSIya ASANNAYE, KU Kijyata SABDHU KU CHARED VASIya Kiyata Jaiso, NELIKHA Jata HEE.",
+     "wer": 1.0,
+     "cer": 1.0,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 25,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 9169.0,
+     "stt_ms_all": [
+      9169.0
+     ],
+     "rtf": 0.9923
+    },
+    {
+     "id": "fleurs-hi-0011",
+     "audio": "data/fleurs-hi/fleurs-hi-0011.wav",
+     "duration_s": 6.96,
+     "ref": "अर्जेंटीना दुनिया में सबसे अच्छी पोलो टीम और खिलाड़ियों के लिए जाना जाता है",
+     "hyp": "Arun Jantina dunia mae sub se achipoluteem and killadeem ki liya jana jata hai.",
+     "wer": 1.0,
+     "cer": 1.0483870967741935,
+     "wer_excl_numerals": 1.0,
+     "script_purity": 0.0,
+     "code_mix_fidelity": null,
+     "script_recall": {
+      "indic": {
+       "n": 14,
+       "kept": 0,
+       "recall": 0.0
+      },
+      "latin": {
+       "n": 0,
+       "kept": 0,
+       "recall": null
+      }
+     },
+     "stt_ms": 4874.8,
+     "stt_ms_all": [
+      4874.8
+     ],
+     "rtf": 0.7004
+    }
+   ],
+   "ttft": {
+    "available": true,
+    "per_clip": [
+     {
+      "available": true,
+      "ttft_ms": 713.5,
+      "prefix_s": 1.0,
+      "text": "Major",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 785.4,
+        "chars": 0
+       },
+       {
+        "prefix_s": 1.0,
+        "ms": 713.5,
+        "chars": 5
+       }
+      ],
+      "id": "fleurs-hi-0000"
+     },
+     {
+      "available": true,
+      "ttft_ms": 2849.4,
+      "prefix_s": 0.5,
+      "text": "So, let's go!",
+      "probes": [
+       {
+        "prefix_s": 0.5,
+        "ms": 2849.4,
+        "chars": 13
+       }
+      ],
+      "id": "fleurs-hi-0001"
+     }
+    ],
+    "p50_ms": 1781.45,
+    "p95_ms": 2742.605,
+    "probed": 2,
+    "found": 2
+   },
+   "tts_clips": [
+    {
+     "id": "fleurs-hi-0000",
+     "text": "मेजरकेन खाना भूमध्य सागर में समान क्षेत्रों की तरह रोटी सब्जियों और मांस विशेष रूप से सूअर का मांस पर आधारित है और जैतून के तेल का उपयोग करता है।",
+     "audio_s": 11.968,
+     "synth_ms": 7348.8,
+     "rtfa": 0.614,
+     "wav": "/tmp/shruti-run-ff1240ng/tts-fleurs-hi-000.wav",
+     "roundtrip_hyp": "Mejalkin khanab Bhumudhyat sagar mein saman kshetro ki tarahti subjiu and mass Vishayesh Rubshiswar ka māns par adari thay and jatun ke teel ka upi yo kar thay",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "fleurs-hi-0001",
+     "text": "वैज्ञानिकों का मानना है कि ओसेलोट्स गंध के द्वारा जानवरों का पीछा करते और खाते शिकार हैं यह सूँघते हुए कि वे ज़मीन पर कहाँ रहे होंगे।",
+     "audio_s": 9.744,
+     "synth_ms": 2643.1,
+     "rtfa": 0.2713,
+     "wav": "/tmp/shruti-run-ff1240ng/tts-fleurs-hi-001.wav",
+     "roundtrip_hyp": "Vaggiani ko ka man na hai, ki oselot s ghande kdoara janvarung ka pichakar te and khate shikar hai 이것 somute hue gave zamintar kaha rahe hue hue hue hue hue hue hue.",
+     "roundtrip_wer": 1.2222222222222223
+    },
+    {
+     "id": "fleurs-hi-0002",
+     "text": "आर्मंड वर्सास ने कहा मैंने अपनी बहन और उसकी दोस्त को खो दिया और रास्ते में व्हीलचेयर में दो दिव्यांग लोग थे और लोग उनपर उछल रहे थे और उन्हें धक्का दे रहे थे",
+     "audio_s": 14.976,
+     "synth_ms": 6453.2,
+     "rtfa": 0.4309,
+     "wav": "/tmp/shruti-run-ff1240ng/tts-fleurs-hi-002.wav",
+     "roundtrip_hyp": "Arma Rvasas ne ka ha. Me ne apani vahen and u s ki dos kokho dya. And raste me vheel chair me 2 deviyam lookhe. And look u n par ucha rehehe. And u he thakka de rehehehehe.",
+     "roundtrip_wer": 1.1176470588235294
+    },
+    {
+     "id": "fleurs-hi-0003",
+     "text": "कुतूहल गांव में आधे घंटे टहलना समय की हानि नहीं है",
+     "audio_s": 5.712,
+     "synth_ms": 1327.5,
+     "rtfa": 0.2324,
+     "wav": "/tmp/shruti-run-ff1240ng/tts-fleurs-hi-003.wav",
+     "roundtrip_hyp": "Kutual gaub me adhe ghante tarnasama ki hani nahi hai.",
+     "roundtrip_wer": 1.0
+    },
+    {
+     "id": "fleurs-hi-0004",
+     "text": "जब घायलों को लड़ाई बंद होने के बाद अस्पताल ले जाया गया तो लगभग 40 अन्य बचे हुए कैदी यार्ड में रुके और अपनी कोठरियों में लौटने से इनकार कर दिया",
+     "audio_s": 11.952,
+     "synth_ms": 3300.4,
+     "rtfa": 0.2761,
+     "wav": "/tmp/shruti-run-ff1240ng/tts-fleurs-hi-004.wav",
+     "roundtrip_hyp": "jag hello ko rai bhand hone ke baad aspataa le jagiya tulab bag chad ane ba chi hoi ke di yard meruke and app ni koth hio me lout nesein kar kardiya",
+     "roundtrip_wer": 1.032258064516129
+    },
+    {
+     "id": "fleurs-hi-0005",
+     "text": "पूर्व हाउस स्पीकर न्यूट गिंग्रिच टेक्सास के गर्वनर रिक पैरी और कांग्रेसवुमन मिशेल बैचमैन ने क्रमश चौथा पांचवां और छठा स्थान हासिल किया",
+     "audio_s": 10.736,
+     "synth_ms": 3007.1,
+     "rtfa": 0.2801,
+     "wav": "/tmp/shruti-run-ff1240ng/tts-fleurs-hi-005.wav",
+     "roundtrip_hyp": "Kuruvo, House Speaker, Newt Ginn bridge TechSaws的 Garvanar, Rick Perry and Khandresum and Michelle Batchmani Kamashchavthapa Chuvak and Chata Asthan, Hassell Kiyah.",
+     "roundtrip_wer": 1.0
+    }
+   ],
+   "aggregate": {
+    "n": 12,
+    "errors": 0,
+    "audio_s": 136.8,
+    "wer_mean": 1.0265056398903647,
+    "wer_median": 1.0,
+    "wer_ci": [
+     0.9930555555555557,
+     1.0783649588867805
+    ],
+    "wer_excl_numerals": 1.0377287581699346,
+    "cer_mean": 1.115070106419054,
+    "script_purity": 0.0,
+    "code_mix_fidelity": null,
+    "indic_recall": 0.0,
+    "latin_recall": null,
+    "stt_ms_p50": 3870.8,
+    "stt_ms_p95": 7754.1799999999985,
+    "rtf_mean": 0.39089166666666664,
+    "ttft_p50_ms": 1781.45,
+    "ttft_p95_ms": 2742.605,
+    "tts": {
+     "n": 6,
+     "synth_ms_p50": 3153.75,
+     "rtfa_p50": 0.2781,
+     "audio_s": 65.09,
+     "roundtrip_wer": 1.0620212242603135,
+     "roundtrip_ci": [
+      1.0053763440860215,
+      1.132897603485839
+     ]
+    }
+   },
+   "score": {
+    "vts": 0.0,
+    "quality": 0.0,
+    "quality_stt": 0.0,
+    "quality_tts": 0.0,
+    "turn_ms": 7024.55,
+    "latency_credit": 0.10224230147420618,
+    "budget_ms": 800.0,
+    "quality_mode": "geometric"
+   }
+  }
+ ]
+}
