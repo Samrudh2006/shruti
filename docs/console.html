@@ -598,7 +598,12 @@ function getASR(modelId, onProgress) {
 }
 /* start the download while the visitor is still reading, so the wait is not
    paid at the moment they press the button */
+/* Only the small models are prefetched. A 289 MB model must not start downloading
+   because someone moved a dropdown: the page tells the visitor the weights are
+   fetched when they press the button, and that has to stay true. */
+const PREFETCH_OK = new Set(["onnx-community/whisper-tiny", "onnx-community/whisper-base"]);
 function prefetchModel(modelId) {
+  if (!PREFETCH_OK.has(modelId)) return;
   getASR(modelId, (p) => {
     if (p && p.status === "progress" && p.total) {
       const pct = Math.round((p.loaded / p.total) * 100);
