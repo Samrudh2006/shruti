@@ -121,6 +121,7 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
 
     <div id="out" class="hidden">
       <h2 style="margin-top:24px">your result</h2>
+      <p id="run-meta" style="font:11.5px/1.6 var(--mono);color:var(--muted);margin:0 0 8px"></p>
       <div class="transcript empty" id="hyp">-</div>
       <div class="figs">
         <div class="fig"><b id="f-audio">-</b><span>audio</span></div>
@@ -314,6 +315,7 @@ function drawWave(audio) {
   ctx.stroke();
 }
 async function loadAudio(arrayBuffer, label) {
+  if (state.busy) { say("a run is in progress - let it finish before loading another clip", true); return; }
   say("decoding the audio in this tab");
   try {
     const { audio, sampleRate, durationS } = await decodeToMono16k(arrayBuffer);
@@ -329,8 +331,7 @@ async function loadAudio(arrayBuffer, label) {
     $("out").classList.add("hidden");
     if (durationS > 90) say(`ready - ${durationS.toFixed(0)} s of audio; it decodes in 30 s chunks, so this will take a while`);
     else say("ready - press Transcribe and measure");
-    prefetchModel($("model").value);
-  } catch (err) {
+    prefetchModel($("model").value);  } catch (err) {
     say("could not decode that file: " + (err && err.message ? err.message : err), true);
   }
 }
@@ -339,6 +340,13 @@ $("file").addEventListener("change", async (e) => {
   if (!f) return;
   say("reading " + f.name);
   loadAudio(await f.arrayBuffer(), f.name);
+});
+
+/* changing the model starts its download now, not at the button press */
+$("model").addEventListener("change", () => {
+  const id = $("model").value;
+  say("fetching " + id.split("/").pop() + " in the background - you can still press the button when it is ready");
+  prefetchModel(id);
 });
 
 /* recording */
@@ -425,6 +433,8 @@ $("run").addEventListener("click", async () => {
   const modelId = $("model").value;
   const langSel = $("lang").value;
   $("run").disabled = true; $("speak").disabled = true;
+  $("file").disabled = true; $("rec").disabled = true;
+  state.busy = true;
   $("out").classList.add("hidden");
   $("rows").innerHTML = "";
   say("loading " + modelId + " (first use downloads the weights)");
@@ -504,6 +514,7 @@ $("run").addEventListener("click", async () => {
     row("real-time factor", (decodeMs / 1000 / state.durationS).toFixed(3), "decode wall time ÷ audio duration");
     row("first text", fmtMs(firstTokenMs), "first streamed token, measured in this tab");
     row("model load", fmtMs(loadMs), "weights already cached in this browser");
+    $("run-meta").textContent = `${modelId.split("/").pop()} · q8 · WebAssembly · ${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · measured in this tab`;
     $("out").classList.remove("hidden");
     $("speak").disabled = !hyp;
     say("done - " + (w === null ? "add your reference text to score it" : "WER " + w.toFixed(4)));
@@ -511,6 +522,8 @@ $("run").addEventListener("click", async () => {
     say("run failed: " + (err && err.message ? err.message : err), true);
   } finally {
     $("run").disabled = false;
+    $("file").disabled = false; $("rec").disabled = false;
+    state.busy = false;
   }
 });
 
