@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>indic model probe</title>
+<style>body{font:15px/1.6 system-ui;max-width:820px;margin:40px auto;padding:0 20px}
+pre{background:#f4f1ea;padding:12px;overflow:auto;font:12px/1.6 ui-monospace}
+button{font:600 14px/1 system-ui;padding:10px 16px}
+#status{font:12px/1.4 ui-monospace;margin-left:10px}</style>
+</head>
+<body>
+<h1>Indic model probe</h1>
+<p>Throwaway page: loads one ONNX ASR model from the Hub, transcribes one uploaded clip in this tab, prints load and decode
+time and the transcript. Not linked from the site.</p>
+<p><input type="file" id="file" accept="audio/*"> <button id="run" disabled>Run</button> <span id="status">pick a clip</span></p>
+<p><label>model <select id="model">
+<option value="John-Elliot/whisper-telugu-small-onnx">John-Elliot/whisper-telugu-small-onnx (Telugu, Apache-2.0, 289 MB)</option>
+<option value="onnx-community/indicwav2vec-hindi-ONNX">onnx-community/indicwav2vec-hindi-ONNX (Hindi, licence unstated, 317 MB)</option>
+</select></label>
+<label> language <select id="lang"><option value="te">te</option><option value="hi">hi</option><option value="en">en</option></select></label></p>
+<pre id="out">-</pre>
+<script type="module">
+const ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/";
+const $ = (id) => document.getElementById(id);
+let audio = null, durationS = 0;
+const say = (m) => { $("status").textContent = m; };
+
+async function decode(file) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC({ sampleRate: 16000 });
+  const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+  const n = buf.length, chs = buf.numberOfChannels, mono = new Float32Array(n);
+  for (let c = 0; c < chs; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / chs; }
+  durationS = buf.duration; await ctx.close();
+  return mono;
+}
+$("file").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  say("decoding " + f.name);
+  audio = await decode(f);
+  $("run").disabled = false;
+  say("ready: " + durationS.toFixed(2) + " s");
+});
+$("run").addEventListener("click", async () => {
+  $("run").disabled = true;
+  const modelId = $("model").value, lang = $("lang").value;
+  say("importing the engine");
+  const mod = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2");
+  mod.env.allowLocalModels = false;
+  mod.env.useBrowserCache = true;
+  mod.env.backends.onnx.wasm.wasmPaths = { mjs: ORT_BASE + "ort-wasm-simd-threaded.mjs", wasm: ORT_BASE + "ort-wasm-simd-threaded.wasm" };
+  const t0 = performance.now();
+  let asr;
+  try {
+    say("loading " + modelId.split("/").pop() + " (first use downloads the weights)");
+    asr = await mod.pipeline("automatic-speech-recognition", modelId, { dtype: "q8", device: "wasm" });
+  } catch (err) {
+    $("out").textContent = "pipeline failed: " + (err && err.message ? err.message : err);
+    say("failed"); $("run").disabled = false; return;
+  }
+  const loadMs = performance.now() - t0;
+  const t1 = performance.now();
+  let out;
+  try {
+    const opts = { chunk_length_s: 30, stride_length_s: 5 };
+    if (!modelId.includes("wav2vec")) { opts.language = lang; opts.task = "transcribe"; }
+    out = await asr(audio, opts);
+  } catch (err) {
+    $("out").textContent = "transcribe failed: " + (err && err.message ? err.message : err);
+    say("failed"); $("run").disabled = false; return;
+  }
+  const decodeMs = performance.now() - t1;
+  const res = {
+    model: modelId, wasm_build: "plain", load_ms: Math.round(loadMs), decode_ms: Math.round(decodeMs),
+    audio_s: +durationS.toFixed(2), rtf: +(decodeMs / 1000 / durationS).toFixed(3),
+    user_agent: navigator.userAgent, text: out.text,
+  };
+  $("out").textContent = JSON.stringify(res, null, 2);
+  say("done");
+  $("run").disabled = false;
+});
+</script>
+</body>
+</html>
