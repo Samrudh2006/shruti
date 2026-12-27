@@ -73,6 +73,20 @@ def _floor() -> int:
         return 1
 
 
+def _guard_floor() -> int:
+    """How many guards must run for a green run to mean anything.
+
+    Enumerating by glob stops a guard being dropped from a list; this stops one
+    being dropped from the repository. A deleted or renamed guard makes the count
+    fall and the run red, instead of printing a shorter green list nobody counts.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return int(json.load(fh).get("guard_floor", 1))
+    except (OSError, ValueError):
+        return 1
+
+
 def _tree_state() -> str:
     try:
         return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -83,6 +97,7 @@ def _tree_state() -> str:
 
 def run_all(verbose: bool = True) -> int:
     failures = 0
+    ran = 0
     before = _tree_state()
     for path, extra in guards():
         result = _run(path, *extra)
@@ -92,6 +107,7 @@ def run_all(verbose: bool = True) -> int:
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
             continue
+        ran += 1
         if result.returncode != 0:
             failures += 1
             print("FAIL %s" % name, file=sys.stderr)
@@ -102,6 +118,7 @@ def run_all(verbose: bool = True) -> int:
             print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
     tests = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT,
                            capture_output=True, text=True)
+    ran += 1
     if tests.returncode != 0:
         failures += 1
         print("FAIL the test suite (pytest)", file=sys.stderr)
@@ -122,6 +139,12 @@ def run_all(verbose: bool = True) -> int:
                          {line[3:] for line in before.splitlines()})
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
+    floor = _guard_floor()
+    print("\nguards: %d ran, floor %d" % (ran, floor))
+    if ran < floor:
+        failures += 1
+        print("FAIL only %d guards ran and the floor is %d: a guard was removed "
+              "from the repository, not just from a list" % (ran, floor), file=sys.stderr)
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
         return 1

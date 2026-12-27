@@ -1,4 +1,5 @@
 {
  "self_test_floor": 1,
- "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build"
+ "note": "self_test_floor: the number of broken figures the self-test proves today. guard_floor: how many guards must run for a green run to mean anything. Raising either is welcome, lowering either is a red build.",
+ "guard_floor": 10
 }
