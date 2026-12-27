@@ -16,13 +16,42 @@ not the same as a matching page.
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
 
 LIVE = "https://samrudh2006.github.io/shruti/"
 PAGE = "docs/index.html"
+RUNS = "https://api.github.com/repos/Samrudh2006/shruti/actions/runs?per_page=10"
+
+
+def deployed_sha() -> str:
+    """The commit the last successful Pages deployment was built from.
+
+    Without it this check cannot tell a stale deploy from a stale page: on every
+    push that changes the page, CI runs while Pages is still deploying the previous
+    commit, and a plain comparison would call that a failure. The deployment's own
+    commit says which of the two it is.
+    """
+    try:
+        with urllib.request.urlopen(RUNS, timeout=20) as resp:
+            data = json.load(resp)
+    except (urllib.error.URLError, OSError, TimeoutError, ValueError):
+        return ""
+    for run in data.get("workflow_runs", []):
+        if "pages build and deployment" in (run.get("name") or "") and run.get("conclusion") == "success":
+            return (run.get("head_sha") or "")[:7]
+    return ""
+
+
+def head_sha() -> str:
+    out = subprocess.run(["git", "-C", os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True)
+    return out.stdout.strip()
 
 
 def rows(html: str) -> list:
@@ -60,6 +89,12 @@ def main() -> int:
         return 0
 
     served = rows(served_html)
+    deployed = deployed_sha()
+    head = head_sha()
+    if deployed and head and deployed != head:
+        print("unverified: GitHub Pages last deployed %s and this checkout is %s, so a "
+              "difference here would be the deploy, not the page" % (deployed, head))
+        return 0
     if not served:
         print("FAIL %s served no result rows; the page is missing or not deployed" % args.url)
         return 1
