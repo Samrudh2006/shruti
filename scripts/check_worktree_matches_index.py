@@ -67,13 +67,20 @@ def main() -> int:
         with open(full, "rb") as fh:
             raw = fh.read()
         got = blob_id(raw)
-        if got != blob and blob_id(raw.replace(b"\r\n", b"\n")) == blob:
-            # A Windows checkout with core.autocrlf=true turns LF into CRLF for a blob
-            # that holds LF. git is right to call that file clean, so this guard has to
-            # as well. The cost, stated: a change that only touches line endings is not
-            # caught by this guard. A change to the content still is.
-            continue
         if got != blob:
+            # Content against content, not content against the id: a blob that itself
+            # holds CRLF has an id of its stored bytes, so comparing hashes would call a
+            # correct checkout wrong. The id is used only to fetch the blob.
+            stored = subprocess.run(["git", "-C", ROOT, "cat-file", "blob", blob],
+                                    capture_output=True).stdout
+            if raw == stored:
+                continue
+            if raw.replace(b"\r\n", b"\n") == stored.replace(b"\r\n", b"\n"):
+                # A Windows checkout with core.autocrlf=true turns LF into CRLF for a blob
+                # that holds LF, and git is right to call that file clean, so this guard
+                # has to as well. The cost, stated: a change that only touches line endings
+                # is not caught by this guard. A change to the content still is.
+                continue
             failures.append("%s: the file on disk hashes %s, the index holds %s. "
                             "git would call this file unmodified and a commit would "
                             "leave the change behind" % (path, got[:12], blob[:12]))
