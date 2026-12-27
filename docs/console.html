@@ -490,6 +490,21 @@ $("model").addEventListener("change", () => {
   prefetchModel(id);
 });
 
+/* picking a language picks the model that can write it: whisper tiny and base
+   romanise Telugu and Hindi, so a visitor who says "Telugu" and leaves the default
+   gets 19 of 19 words wrong and reads that as the page failing. The switch is said
+   out loud, with the model named, so it can be undone. */
+const WRITES = { te: "John-Elliot/whisper-telugu-small-onnx", hi: "onnx-community/indicwav2vec-hindi-ONNX" };
+$("lang").addEventListener("change", () => {
+  const lang = $("lang").value, want = WRITES[lang];
+  showHint();
+  if (!want || $("model").value === want) return;
+  $("model").value = want;
+  showHint();
+  say(`switched the model to ${want.split("/").pop()}, the one here that writes ${lang === "te" ? "Telugu" : "Hindi"}; whisper tiny and base romanise it. Set the model back if you want to see that.`);
+  prefetchModel(want);
+});
+
 /* recording */
 let rec = null, chunks = [], recStart = 0, recTimer = null;
 $("rec").addEventListener("click", async () => {
