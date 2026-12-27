@@ -221,11 +221,14 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
       <table>
         <thead><tr><th>model</th><th>what it wrote</th><th>wrong / words</th><th>first load</th><th>decode</th><th>size, licence</th></tr></thead>
         <tbody>
-          <tr><td class="n">whisper-telugu-small<br>(John-Elliot, ONNX)</td><td>Telugu, correct: the only difference from the reference is a comma</td><td class="n">0 / 19</td><td class="n">86.5 s</td><td class="n">15.7 s for 11 s</td><td>289 MB<br>Apache-2.0</td></tr>
+          <tr><td class="n">whisper-telugu-small<br>(John-Elliot, ONNX)</td><td>Telugu, correct: the only difference from the reference is a comma</td><td class="n">0 / 19</td><td class="n">86.5 s first, 1.6 s cached</td><td class="n">15.7-19 s for 11 s</td><td>289 MB<br>Apache-2.0</td></tr>
           <tr><td class="n">indicwav2vec-hindi<br>(AI4Bharat, ONNX)</td><td>Devanagari, usable: "मेजर केन खाना भूमध्य सागर में सामान क्षेत्रों की तरह…"</td><td class="n">6 / 30</td><td class="n">not measured here</td><td class="n">2.0 s for 12.2 s (node)</td><td>317 MB<br>upstream Apache-2.0, export unstated</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="note"><b>What a returning visitor pays:</b> the 86.5 s is the first load, weights and all. Reload the page in the same
+    browser and the same model loads in <b>1.56 s</b>, measured the same way, so the model is not slow for anyone who comes back - it is
+    slow once. Decode stays at 15.7-19 s per 11 s clip either way, because that is the model working, not the download.</p>
     <p class="note"><b>The trade, in one line:</b> the models that fit in a tab by default do not write these languages at all, and the
     ones that do are five to eight times the size and, for Telugu, about ten times slower to decode. <b>0 wrong of 19 reference
     words</b> is not "WER 0.0000" as a property of the model: it is one clip, on one device, and the denominator is the whole claim.</p>
@@ -558,7 +561,7 @@ const HINTS = {
   "onnx-community/whisper-tiny": "40 MB \u00b7 measured here: about 20 s to load the first time, 1.7 s to decode 6.5 s of English audio \u00b7 does not write Telugu or Hindi",
   "onnx-community/whisper-base": "80 MB \u00b7 measured here: 3.1 s to decode 6.5 s of English audio \u00b7 does not write Telugu or Hindi",
   "onnx-community/whisper-small": "250 MB \u00b7 measured here: 108 s to load the first time, 18.7 s to decode 11 s of Telugu, written in the wrong script \u00b7 not worth the size on Indian languages",
-  "John-Elliot/whisper-telugu-small-onnx": "289 MB \u00b7 measured here: 86 s to load the first time, 15.7 s to decode 11 s of Telugu \u00b7 the only one here that writes Telugu \u00b7 Apache-2.0, exported by John-Elliot",
+  "John-Elliot/whisper-telugu-small-onnx": "289 MB \u00b7 measured here: 86 s the first time and 1.6 s on a reload in the same browser, 15.7-19 s to decode 11 s of Telugu \u00b7 the only one here that writes Telugu \u00b7 Apache-2.0, exported by John-Elliot",
   "onnx-community/indicwav2vec-hindi-ONNX": "317 MB \u00b7 writes Devanagari for Hindi; measured in node at 2.0 s decode for 12.2 s of audio, not yet measured in a browser here \u00b7 upstream AI4Bharat is Apache-2.0, the export repo states no licence",
 };
 function showHint() {

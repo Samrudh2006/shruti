@@ -58,6 +58,27 @@ So a model that does not write the script cannot be rescued by size. That is the
 one claim this table supports, and it is supported by two languages, not by every
 Indian language: three clips is three clips.
 
+## Models that do write the language
+
+The three whisper builds above are what a page can run by default. They are not what a Telugu or Hindi speaker needs. Measured on
+2026-12-27 in the same browser, same clips, same normalisation:
+
+| model | language | what it wrote | wrong / words | first load | cached reload | decode | size, licence |
+|---|---|---|---:|---:|---:|---:|---|
+| `John-Elliot/whisper-telugu-small-onnx` | Telugu | Telugu, correct; only a comma differs | 0 / 19 | 86.5 s | 1.56 s | 15.7-19 s per 11 s | 289 MB, Apache-2.0 |
+| `onnx-community/indicwav2vec-hindi-ONNX` | Hindi | Devanagari, usable | 6 / 30 | not measured in a browser | - | 2.0 s per 12.2 s (node) | 317 MB, upstream Apache-2.0, export states none |
+
+Two things worth keeping:
+
+- The cached reload is the number a returning visitor experiences: 1.56 s for a 289 MB model, because the browser kept the weights.
+  The 86.5 s is a first-visit cost, not a property of the model.
+- `onnx-community/whisper-hindi-small-ONNX`, the obvious-looking Hindi choice, fails in transformers.js because its generation
+  config lacks the multilingual flag. It is named here so the next person does not spend an hour concluding the page is wrong.
+
+The Hindi ONNX export states no licence, so the page links it and does not vendor it.
+
+A throwaway probe page reproduces the raw model measurement without touching the console: `/indic-probe.html` on the site.
+
 ## What the page transfers
 
 Transfer sizes from the browser's own resource timing, so compressed bytes on the
