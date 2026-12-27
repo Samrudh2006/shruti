@@ -186,7 +186,7 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
       </div>
       <pre id="cmp-json" class="hidden"></pre>
       <p class="note" style="margin-top:14px"><b>What this comparison claims, and what it does not.</b> Each row is one real run of
-      one model on the clip above, in this tab, on this device, scored against the reference text you typed. It says nothing
+      one model on the clip above, in this tab, on this device, scored against the reference text you typed, not against the Telugu clip further down this page; with no reference typed, the WER column says "needs a reference" and the rows are a transcript comparison only. It says nothing
       about how these models do on Telugu or Hindi in general - one clip is one clip - and nothing about speed on a different
       machine. What it does show is narrow and checkable: the two smallest whisper builds, which are what a browser can run
       without a GPU, do not write Indic script at all on this clip, so their word error rate sits at 1.0 by construction and
@@ -200,7 +200,7 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
     <h2>can you use these models for your language?</h2>
     <p class="lede" style="font-size:14.5px;margin-bottom:14px">This is the question a visitor actually arrives with, so it is measured here rather
     than argued. One Telugu clip, 10.98 s, 19 reference words, every model the page can run, measured in this tab on 2026-12-27 in one
-    browser with no GPU. Press <b>Compare models on this clip</b> above to reproduce it on your own audio: the comparison adds the model that writes the language you pick, or the script your reference is written in, so the row that can win is in the table rather than missing from it.</p>
+    browser with no GPU. Press <b>Compare models on this clip</b> above to reproduce it on your own audio: the comparison adds the model that writes the language you pick, or the script your reference is written in, so the row that can win is in the table rather than missing from it. The table below is that one Telugu clip, not your audio. The comparison above is your clip, scored against your reference, so its rows are your numbers rather than these.</p>
     <div class="tscroll" style="overflow-x:auto">
       <table>
         <thead><tr><th>model</th><th>what it wrote for Telugu speech</th><th>WER</th><th>wrong / words</th><th>script purity</th><th>decode</th></tr></thead>
