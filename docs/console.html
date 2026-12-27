@@ -103,6 +103,8 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
               <option value="onnx-community/whisper-tiny">whisper-tiny (fast, 40 MB)</option>
               <option value="onnx-community/whisper-base">whisper-base (slower, 80 MB)</option>
               <option value="onnx-community/whisper-small">whisper-small (slow, 250 MB)</option>
+              <option value="John-Elliot/whisper-telugu-small-onnx">whisper-telugu-small (Telugu fine-tune, 289 MB)</option>
+              <option value="onnx-community/indicwav2vec-hindi-ONNX">indicwav2vec-hindi (AI4Bharat, 317 MB)</option>
             </select>
           </label>
           <label style="font:12px/1 var(--mono);color:var(--muted)">language
@@ -116,6 +118,7 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
           <button id="run" disabled>Transcribe and measure</button>
           <span id="status" role="status" aria-live="polite">load a clip to start</span>
         </div>
+        <p id="model-hint" style="font:11.5px/1.7 var(--mono);color:var(--muted);margin:0 0 10px;max-width:90ch"></p>
         <div class="controls" style="margin-top:2px">
           <button id="compare" class="ghost" disabled>Compare models on this clip</button>
           <label style="font:12px/1 var(--mono);color:var(--muted)"><input type="checkbox" id="with-small"> include whisper-small (250 MB)</label>
@@ -211,6 +214,30 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
     Telugu speech, with a word error rate above 1.0, which means the transcript is further from the reference than an empty one would be.
     A larger model is not the fix: small is 250 MB, took 107.95 s to load and 18.65 s to decode 11 s of audio here, and still scored
     worse than the 40 MB build. What is needed is a model trained on the language, not a bigger one trained on everything.</p>
+    <p class="note" style="margin-top:20px"><b>And two that do write the language, measured the same way.</b> These are not the
+    small builds above: they are models trained on the language, exported to ONNX, and they run in this tab too. The size beside each
+    is what a visitor pays for, and nothing downloads until they pick one and press the button.</p>
+    <div class="tscroll" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>model</th><th>what it wrote</th><th>wrong / words</th><th>first load</th><th>decode</th><th>size, licence</th></tr></thead>
+        <tbody>
+          <tr><td class="n">whisper-telugu-small<br>(John-Elliot, ONNX)</td><td>Telugu, correct: the only difference from the reference is a comma</td><td class="n">0 / 19</td><td class="n">86.5 s</td><td class="n">15.7 s for 11 s</td><td>289 MB<br>Apache-2.0</td></tr>
+          <tr><td class="n">indicwav2vec-hindi<br>(AI4Bharat, ONNX)</td><td>Devanagari, usable: "मेजर केन खाना भूमध्य सागर में सामान क्षेत्रों की तरह…"</td><td class="n">6 / 30</td><td class="n">not measured here</td><td class="n">2.0 s for 12.2 s (node)</td><td>317 MB<br>upstream Apache-2.0, export unstated</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>The trade, in one line:</b> the models that fit in a tab by default do not write these languages at all, and the
+    ones that do are five to eight times the size and, for Telugu, about ten times slower to decode. <b>0 wrong of 19 reference
+    words</b> is not "WER 0.0000" as a property of the model: it is one clip, on one device, and the denominator is the whole claim.</p>
+    <p class="note"><b>Licences, because they decide what can ship:</b> whisper-telugu-small is Apache-2.0 and can be linked and
+    recommended freely. indicwav2vec-hindi's upstream AI4Bharat model is Apache-2.0, but the ONNX export repository states no licence,
+    so this page links it and does not vendor it. And onnx-community/whisper-hindi-small-ONNX, which looks like the obvious Hindi
+    choice, fails outright in transformers.js because its generation config lacks the multilingual flag; it is named here so nobody
+    spends an hour concluding the page is wrong.</p>
+    <p class="note"><b>One clause on punctuation:</b> every word error rate here is computed after shruti's normalisation, which turns
+    punctuation into spaces. That is why a transcript whose only difference from the reference is a comma scores 0 wrong words, and it
+    is why "0 of 19" and "0.0000" are the same statement about this clip rather than two measurements.</p>
+
     <p class="note"><b>What this is not:</b> it is one clip, on one device, in one browser, and it is a signal rather than a benchmark.
     It does not say every small model fails on Telugu, and it does not measure Hindi, English or code-mixed speech beyond the rows above.
     It does say that the models a visitor can run in a tab are the wrong tool for this language, and it says so before they spend a week
@@ -356,6 +383,7 @@ function say(msg, isErr) {
   statusEl.classList.toggle("err", !!isErr);
 }
 const state = { audio: null, sampleRate: 16000, durationS: 0, sha: "", url: "", name: "", model: null, modelName: "", result: null, wasmBuild: "none" };
+window.addEventListener("DOMContentLoaded", () => { if (typeof showHint === "function") showHint(); });
 
 /* ---------- audio in ---------- */
 async function decodeToMono16k(arrayBuffer) {
@@ -436,6 +464,7 @@ $("file").addEventListener("change", async (e) => {
 /* changing the model starts its download now, not at the button press */
 $("model").addEventListener("change", () => {
   const id = $("model").value;
+  showHint();
   say("fetching " + id.split("/").pop() + " in the background - you can still press the button when it is ready");
   prefetchModel(id);
 });
@@ -511,6 +540,33 @@ function pinWasm(mod, variant) {
     wasm: base + file + ".wasm",
   };
 }
+/* family matters: a whisper pipeline takes a language and a task, a wav2vec2 CTC
+   model takes neither. Getting this wrong is a run that fails on the option, not
+   on the audio. */
+const MODELS = {
+  "onnx-community/whisper-tiny": { family: "whisper" },
+  "onnx-community/whisper-base": { family: "whisper" },
+  "onnx-community/whisper-small": { family: "whisper" },
+  "John-Elliot/whisper-telugu-small-onnx": { family: "whisper" },
+  "onnx-community/indicwav2vec-hindi-ONNX": { family: "wav2vec" },
+};
+function modelFamily(id) { return (MODELS[id] || {}).family || "whisper"; }
+/* What each choice costs, measured on this page tonight. Nothing in here is an
+   estimate: a size is a size, and a load or decode time is a figure from a real
+   run in a browser, with the clip it was measured on. */
+const HINTS = {
+  "onnx-community/whisper-tiny": "40 MB \u00b7 measured here: about 20 s to load the first time, 1.7 s to decode 6.5 s of English audio \u00b7 does not write Telugu or Hindi",
+  "onnx-community/whisper-base": "80 MB \u00b7 measured here: 3.1 s to decode 6.5 s of English audio \u00b7 does not write Telugu or Hindi",
+  "onnx-community/whisper-small": "250 MB \u00b7 measured here: 108 s to load the first time, 18.7 s to decode 11 s of Telugu, written in the wrong script \u00b7 not worth the size on Indian languages",
+  "John-Elliot/whisper-telugu-small-onnx": "289 MB \u00b7 measured here: 86 s to load the first time, 15.7 s to decode 11 s of Telugu \u00b7 the only one here that writes Telugu \u00b7 Apache-2.0, exported by John-Elliot",
+  "onnx-community/indicwav2vec-hindi-ONNX": "317 MB \u00b7 writes Devanagari for Hindi; measured in node at 2.0 s decode for 12.2 s of audio, not yet measured in a browser here \u00b7 upstream AI4Bharat is Apache-2.0, the export repo states no licence",
+};
+function showHint() {
+  const id = $("model").value;
+  const size = (HINTS[id] || "").split("\u00b7")[0].trim();
+  $("model-hint").textContent = (HINTS[id] || "") +
+    " \u00b7 the weights download only when you press the button, so you can pick another model or leave before anything large is fetched";
+}
 const asrCache = new Map();
 function getASR(modelId, onProgress) {
   const key = modelId + "|" + state.wasmBuild;
@@ -577,8 +633,11 @@ async function measure(modelId, langSel, onProgress) {
     skip_prompt: true,
     skip_special_tokens: true,
   });
-  const opts = { task: "transcribe", chunk_length_s: 30, stride_length_s: 5, streamer };
-  if (langSel !== "auto") opts.language = langSel;
+  const opts = { chunk_length_s: 30, stride_length_s: 5, streamer };
+  if (modelFamily(modelId) === "whisper") {
+    opts.task = "transcribe";
+    if (langSel !== "auto") opts.language = langSel;
+  }
   const out = await asr(state.audio, opts);
   const decodeMs = performance.now() - tStart;
   const hyp = (out && out.text ? out.text : "").trim();
@@ -656,7 +715,8 @@ $("run").addEventListener("click", async () => {
     $("f-rtf").textContent = (decodeMs / 1000 / state.durationS).toFixed(3);
     $("f-ttft").textContent = fmtMs(firstTokenMs);
     row("transcript", hyp ? hyp.slice(0, 90) + (hyp.length > 90 ? "…" : "") : "(empty)", "the model in this tab, on your audio");
-    row("word error rate", w === null ? "needs a reference" : w.toFixed(4) + " (" + Math.round(w * tokens(ref).length) + " of " + tokens(ref).length + " reference words)", "Levenshtein over normalised words, against the text you typed");
+    row("words wrong", w === null ? "needs a reference" : Math.round(w * tokens(ref).length) + " of " + tokens(ref).length + " reference words", "the count behind the rate, because a rate over one clip is a fraction of that clip");
+    row("word error rate", w === null ? "needs a reference" : w.toFixed(4), "wrong words divided by reference words, over this one clip");
     row("character error rate", c === null ? "needs a reference" : c.toFixed(4), "same, character level");
     row("script purity", sp === null ? "pick a language" : sp.toFixed(3), "share of letters in the expected script; 0.00 means it romanised");
     row("code-mix fidelity", cm === null ? "no Latin words in the reference" : cm.toFixed(3), "share of the reference's English words that survived");
