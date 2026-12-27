@@ -116,6 +116,10 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
           <button id="run" disabled>Transcribe and measure</button>
           <span id="status" role="status" aria-live="polite">load a clip to start</span>
         </div>
+        <div class="controls" style="margin-top:2px">
+          <button id="compare" class="ghost" disabled>Compare models on this clip</button>
+          <label style="font:12px/1 var(--mono);color:var(--muted)"><input type="checkbox" id="with-small"> include whisper-small (250 MB)</label>
+        </div>
       </div>
     </div>
 
@@ -140,6 +144,22 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
         <span id="copy-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
       </div>
       <pre id="json" class="hidden"></pre>
+    </div>
+
+    <div id="cmp" class="hidden">
+      <h2 style="margin-top:26px">the same clip, every model</h2>
+      <p id="cmp-meta" style="font:11.5px/1.6 var(--mono);color:var(--muted);margin:0 0 10px"></p>
+      <div class="tscroll" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>model</th><th>transcript</th><th>WER</th><th>script purity</th><th>decode</th><th>RTF</th><th>first text</th></tr></thead>
+          <tbody id="cmp-rows"></tbody>
+        </table>
+      </div>
+      <div class="controls" style="margin-top:12px">
+        <button id="cmp-copy" class="ghost">Copy the comparison as JSON</button>
+        <span id="cmp-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
+      </div>
+      <pre id="cmp-json" class="hidden"></pre>
     </div>
   </div>
 
@@ -328,6 +348,7 @@ async function loadAudio(arrayBuffer, label) {
     const p = $("playback"); p.src = state.url; p.hidden = false;
     $("audio-info").textContent = `${durationS.toFixed(2)} s · ${sampleRate} Hz source · sha256 ${state.sha.slice(0, 12)}`;
     $("run").disabled = false;
+    $("compare").disabled = false;
     $("out").classList.add("hidden");
     if (durationS > 90) say(`ready - ${durationS.toFixed(0)} s of audio; it decodes in 30 s chunks, so this will take a while`);
     else say("ready - press Transcribe and measure");
@@ -428,50 +449,63 @@ function row(label, value, how, key) {
   $("rows").appendChild(tr);
 }
 
+async function measure(modelId, langSel, onProgress) {
+  const t0 = performance.now();
+  const asr = await getASR(modelId, onProgress);
+  const loadMs = performance.now() - t0;
+  const { WhisperTextStreamer } = await transformers();
+  let firstTokenMs = null;
+  const tStart = performance.now();
+  const streamer = new WhisperTextStreamer(asr.tokenizer, {
+    callback_function: () => { if (firstTokenMs === null) firstTokenMs = performance.now() - tStart; },
+    skip_prompt: true,
+    skip_special_tokens: true,
+  });
+  const opts = { task: "transcribe", chunk_length_s: 30, stride_length_s: 5, streamer };
+  if (langSel !== "auto") opts.language = langSel;
+  const out = await asr(state.audio, opts);
+  const decodeMs = performance.now() - tStart;
+  const hyp = (out && out.text ? out.text : "").trim();
+  const ref = $("ref").value.trim();
+  const lang = langSel === "auto" ? null : langSel;
+  return {
+    modelId, hyp, ref, lang, loadMs, decodeMs, firstTokenMs,
+    wer: ref ? wer(ref, hyp) : null,
+    cer: ref ? cer(ref, hyp) : null,
+    rec: ref ? scriptRecall(ref, hyp) : null,
+    cm: ref ? codeMixFidelity(ref, hyp) : null,
+    sp: lang ? scriptPurity(hyp, lang) : null,
+  };
+}
+function progressFor(modelId) {
+  let last = -1;
+  return (p) => {
+    if (!p || p.status !== "progress" || !p.total) return;
+    const pct = Math.round((p.loaded / p.total) * 100);
+    if (pct !== last) { last = pct; say(`loading ${modelId.split("/").pop()}: ${p.file || "weights"} ${pct}%`); }
+  };
+}
+function lock(on) {
+  state.busy = on;
+  $("run").disabled = on;
+  $("compare").disabled = on;
+  $("file").disabled = on;
+  $("rec").disabled = on;
+}
+
 $("run").addEventListener("click", async () => {
   if (!state.audio) return;
   const modelId = $("model").value;
   const langSel = $("lang").value;
-  $("run").disabled = true; $("speak").disabled = true;
-  $("file").disabled = true; $("rec").disabled = true;
-  state.busy = true;
+  lock(true);
+  $("speak").disabled = true;
   $("out").classList.add("hidden");
   $("rows").innerHTML = "";
-  say("loading " + modelId + " (first use downloads the weights)");
-  let lastPct = -1;
-  const onProgress = (p) => {
-    if (!p || p.status !== "progress" || !p.total) return;
-    const pct = Math.round((p.loaded / p.total) * 100);
-    if (pct !== lastPct) { lastPct = pct; say(`loading ${modelId}: ${p.file || "weights"} ${pct}%`); }
-  };
+  say("loading " + modelId.split("/").pop() + " (first use downloads the weights)");
   try {
-    const t0 = performance.now();
-    const asr = await getASR(modelId, onProgress);
-    const loadMs = performance.now() - t0;
-    const { WhisperTextStreamer } = await transformers();
-    let firstTokenMs = null, partial = "";
-    const tStart = performance.now();
-    const streamer = new WhisperTextStreamer(asr.tokenizer, {
-      callback_function: (text) => { if (firstTokenMs === null) firstTokenMs = performance.now() - tStart; partial += text; },
-      skip_prompt: true,
-      skip_special_tokens: true,
-    });
-    say("transcribing " + state.durationS.toFixed(1) + " s of audio on this device");
-    const opts = { task: "transcribe", chunk_length_s: 30, stride_length_s: 5, streamer };
-    if (langSel !== "auto") opts.language = langSel;
-    const out = await asr(state.audio, opts);
-    const decodeMs = performance.now() - tStart;
-    const hyp = (out && out.text ? out.text : "").trim();
-    const ref = $("ref").value.trim();
-    const lang = langSel === "auto" ? null : langSel;
-
-    const w = ref ? wer(ref, hyp) : null;
-    const c = ref ? cer(ref, hyp) : null;
-    const rec = ref ? scriptRecall(ref, hyp) : null;
-    const cm = ref ? codeMixFidelity(ref, hyp) : null;
-    const sp = lang ? scriptPurity(hyp, lang) : null;
-    const detected = out && out.chunks && out.chunks.length ? null : null;
-
+    const m = await measure(modelId, langSel, progressFor(modelId));
+    const { hyp, ref, decodeMs, firstTokenMs, loadMs } = m;
+    const w = m.wer, c = m.cer, rec = m.rec, cm = m.cm, sp = m.sp;
     state.result = {
       source: "visitor-browser",
       synthetic: false,
@@ -521,10 +555,85 @@ $("run").addEventListener("click", async () => {
   } catch (err) {
     say("run failed: " + (err && err.message ? err.message : err), true);
   } finally {
-    $("run").disabled = false;
-    $("file").disabled = false; $("rec").disabled = false;
-    state.busy = false;
+    lock(false);
+    $("speak").disabled = !(state.result && state.result.hypothesis);
   }
+});
+
+/* the same clip through every model, one after another: the comparison a model
+   card does not give you, measured on the visitor's own audio */
+function cmpRow(r, note) {
+  const tr = document.createElement("tr");
+  const cell = (t, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = t; tr.appendChild(td); };
+  cell(r ? r.modelId.split("/").pop() : note, "n");
+  cell(r ? (r.hyp || "(empty)") : "did not finish");
+  cell(r && r.wer !== null ? r.wer.toFixed(4) : "needs a reference", "n");
+  cell(r && r.sp !== null ? r.sp.toFixed(3) : "pick a language", "n");
+  cell(r ? (r.decodeMs / 1000).toFixed(2) + " s" : "-", "n");
+  cell(r ? (r.decodeMs / 1000 / state.durationS).toFixed(3) : "-", "n");
+  cell(r ? fmtMs(r.firstTokenMs) : "-", "n");
+  $("cmp-rows").appendChild(tr);
+}
+
+$("compare").addEventListener("click", async () => {
+  if (!state.audio) return;
+  const langSel = $("lang").value;
+  const models = ["onnx-community/whisper-tiny", "onnx-community/whisper-base"];
+  if ($("with-small").checked) models.push("onnx-community/whisper-small");
+  lock(true);
+  $("speak").disabled = true;
+  $("cmp").classList.remove("hidden");
+  $("cmp-rows").innerHTML = "";
+  $("cmp-status").textContent = "";
+  $("cmp-json").classList.add("hidden");
+  const runs = [];
+  const failures = [];
+  for (let i = 0; i < models.length; i++) {
+    const id = models[i];
+    say(`comparing ${i + 1} of ${models.length}: ${id.split("/").pop()}`);
+    try {
+      const r = await measure(id, langSel, progressFor(id));
+      runs.push(r);
+      cmpRow(r);
+    } catch (err) {
+      failures.push({ model: id, error: err && err.message ? err.message : String(err) });
+      cmpRow(null, id.split("/").pop() + " (failed)");
+    }
+  }
+  state.compare = {
+    source: "visitor-browser",
+    synthetic: false,
+    measured_where: "this browser tab, WebAssembly, one model at a time",
+    audio: { name: state.name, duration_s: Number(state.durationS.toFixed(3)), sha256: state.sha },
+    reference: $("ref").value.trim() || null,
+    language_requested: langSel,
+    engine: { pipeline: "transformers.js", dtype: "q8", device: "wasm", runtime: navigator.userAgent },
+    models: runs.map((r) => ({
+      model: r.modelId,
+      hypothesis: r.hyp,
+      wer: r.wer === null ? null : Number(r.wer.toFixed(6)),
+      cer: r.cer === null ? null : Number(r.cer.toFixed(6)),
+      script_purity: r.sp === null ? null : Number(r.sp.toFixed(4)),
+      decode_ms: Number(r.decodeMs.toFixed(1)),
+      rtf: Number((r.decodeMs / 1000 / state.durationS).toFixed(4)),
+      first_text_ms: r.firstTokenMs === null ? null : Number(r.firstTokenMs.toFixed(1)),
+      model_load_ms: Number(r.loadMs.toFixed(1)),
+    })),
+    failures,
+  };
+  $("cmp-meta").textContent = `${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · one model at a time in this tab · ${runs.length} measured, ${failures.length} failed`;
+  $("cmp-status").textContent = failures.length ? "one or more models did not finish - see the rows" : "compared " + runs.length + " models on this clip";
+  lock(false);
+  $("speak").disabled = !(state.result && state.result.hypothesis);
+});
+
+$("cmp-copy").addEventListener("click", async () => {
+  if (!state.compare) { $("cmp-status").textContent = "nothing compared yet"; return; }
+  const text = JSON.stringify(state.compare, null, 2);
+  $("cmp-json").textContent = text;
+  $("cmp-json").classList.remove("hidden");
+  try { await navigator.clipboard.writeText(text); $("cmp-status").textContent = "comparison JSON copied"; }
+  catch { $("cmp-status").textContent = "copy blocked - select the JSON below"; }
 });
 
 /* TTS leg: the browser's own synthesiser, timed to first audio */
