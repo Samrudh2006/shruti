@@ -65,13 +65,15 @@ The three whisper builds above are what a page can run by default. They are not 
 
 | model | language | what it wrote | wrong / words | first load | cached reload | decode | size, licence |
 |---|---|---|---:|---:|---:|---:|---|
-| `John-Elliot/whisper-telugu-small-onnx` | Telugu | Telugu, correct; only a comma differs | 0 / 19 | 86.5 s | 1.56 s | 15.7-19 s per 11 s | 289 MB, Apache-2.0 |
+| `John-Elliot/whisper-telugu-small-onnx` | Telugu | Telugu, correct; only a comma differs | 0 / 19 | 86.5 s on one link, about 7 min on another | 1.56 s | 15.7-19 s per 11 s | 289 MB, Apache-2.0 |
 | `onnx-community/indicwav2vec-hindi-ONNX` | Hindi | Devanagari, usable | 6 / 30 | not measured in a browser | - | 2.0 s per 12.2 s (node) | 317 MB, upstream Apache-2.0, export states none |
 
 Two things worth keeping:
 
 - The cached reload is the number a returning visitor experiences: 1.56 s for a 289 MB model, because the browser kept the weights.
-  The 86.5 s is a first-visit cost, not a property of the model.
+  The 86.5 s is a first-visit cost, not a property of the model: the first load is a 289 MB download, so its time is the
+  connection's. The same download took 86.5 s on the connection measured at 01:00 and about seven minutes in a fresh browser
+  profile at 02:26 on 2026-12-28, which is why the page now says so instead of quoting one number as if it were the model's.
 - `onnx-community/whisper-hindi-small-ONNX`, the obvious-looking Hindi choice, fails in transformers.js because its generation
   config lacks the multilingual flag. It is named here so the next person does not spend an hour concluding the page is wrong.
 
