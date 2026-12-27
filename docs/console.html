@@ -454,17 +454,14 @@ function transformers(attempt) {
   return tfCache.get(url);
 }
 function pinWasm(mod, variant) {
-  if (variant === "default") {
-    // let the library choose its own runtime build
-    if (mod.env.backends && mod.env.backends.onnx && mod.env.backends.onnx.wasm) {
-      delete mod.env.backends.onnx.wasm.wasmPaths;
-    }
-    return;
-  }
+  // Every attempt pins absolute URLs. Leaving wasmPaths unset makes the library
+  // resolve the runtime relative to its own module URL, which breaks on the
+  // cache-busted import the retry uses.
   const base = variant === "broken" ? ORT_BASE + "missing/" : ORT_BASE;
+  const file = variant === "default" ? "ort-wasm-simd-threaded.asyncify" : "ort-wasm-simd-threaded";
   mod.env.backends.onnx.wasm.wasmPaths = {
-    mjs: base + "ort-wasm-simd-threaded.mjs",
-    wasm: base + "ort-wasm-simd-threaded.wasm",
+    mjs: base + file + ".mjs",
+    wasm: base + file + ".wasm",
   };
 }
 const asrCache = new Map();
