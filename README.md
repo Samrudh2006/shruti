@@ -211,7 +211,7 @@ guard, then the count:
     ok   scripts/check_page.py  page numbers match the committed runs (64 checks)
     ok   the test suite  29 tests (pytest)
 
-    guards: 12 ran, floor 12
+    guards: 13 ran, floor 13
     all guards pass
 
 Two things stop that being a script that prints OK. The run fails when fewer guards run
@@ -230,6 +230,10 @@ the file in a `finally` block:
 | `docs/MEASUREMENTS.md` | one rendered WER | `check_measurements.py` |
 | `docs/results.csv` | one rendered WER | `check_measurements.py` |
 | `docs/index.html` | one table cell | `check_live.py` (compares it with the served page) |
+
+`check_console_claims.py` catches the other kind of drift: the console states the same
+measurement in its model hint and in its panel tables, so a model whose hint carries a
+browser measurement must not be called unmeasured anywhere on the page.
 
 One guard does not break an artefact but hashes every tracked file against the blob
 the index holds (`check_worktree_matches_index.py`), because git decides whether a
