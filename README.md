@@ -52,6 +52,9 @@ pipeline on it, render a table from the raw records.
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-hero-1440.png" alt="shruti landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-board-1440.png" alt="Eight pipelines on four corpora, one machine" width="640"> |
 | What a visitor sees: the claim, and the board underneath it - eight pipelines, four corpora, one machine, every number from a committed run. | The board itself, with the composite beside the word error rate, because one WER hides which half of a sentence was lost. Captured from <https://samrudh2006.github.io/shruti/>, not from a local build. |
+| The console, measuring the visitor's own audio | Two clips of one session, side by side |
+| <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-console-1440.png" alt="shruti console: a Telugu clip transcribed in the tab" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-console-1440.png" alt="the session table: two clips, two different results" width="640"> |
+| A visitor's own clip, transcribed in the tab by a quantised whisper build, with the word error rate against the reference text they typed. The line above the result names the model, the runtime build and the clip's sha256. | The same session's runs in one table: the English clip at WER 0.0667 and the Telugu clip at 1.0000, both measured, neither pre-computed. Captured from <https://samrudh2006.github.io/shruti/console.html>. |
 
 ### Architecture
 
