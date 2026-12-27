@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.png" alt="shruti - one number for a voice pipeline" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/shruti-header.svg" alt="shruti: 0.104 word error rate on fleurs-en, VTS 21.93 with 2.16 s turn latency, 3 of 4 language pairs usable with code-mixed Bengali not yet" width="940"></p>
 
 <p align="center">
   <a href="https://samrudh2006.github.io/shruti/">site</a> &nbsp;·&nbsp;
@@ -9,6 +9,13 @@
 </p>
 
 # shruti
+
+**[Live page: samrudh2006.github.io/shruti](https://samrudh2006.github.io/shruti/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
+
+**One number for a voice pipeline: what the transcription actually got right, measured end to end.**
+
+Measured: | pipeline | corpus | n | WER | 95% CI | script purity | turn latency | VTS |
+
 
 **One number for a voice pipeline.** Speech in, text, speech out, measured on the
 same audio the same way every time: how accurate the recognition is, how long a
@@ -34,6 +41,37 @@ shruti report --results runs/te.json --md docs/MEASUREMENTS.md --html docs/index
 
 That is the whole loop: fetch real audio with published transcripts, measure a
 pipeline on it, render a table from the raw records.
+
+### Try it now
+
+**<https://samrudh2006.github.io/shruti/>** - the leaderboard, the composite score with its weights written out, and the per-clip records behind every row. No install, no account, no key.
+
+### Screenshots
+
+| The page, with the board | The six things it does, and the number each one produces |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-hero-1440.png" alt="shruti landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-board-1440.png" alt="Eight pipelines on four corpora, one machine" width="640"> |
+| What a visitor sees: the claim, and the board underneath it - eight pipelines, four corpora, one machine, every number from a committed run. | The board itself, with the composite beside the word error rate, because one WER hides which half of a sentence was lost. Captured from <https://samrudh2006.github.io/shruti/>, not from a local build. |
+
+### Architecture
+
+```mermaid
+flowchart LR
+  A[audio + transcripts] --> B[runner.py<br/>one pipeline, one corpus]
+  B --> C[metrics.py<br/>WER, script, turn latency]
+  C --> D[score.py<br/>the composite, weights written out]
+  D --> E[report.py<br/>the board and the records]
+  B --> F[runs/*.json<br/>one committed record per run]
+```
+
+| Module | What it does | Where |
+| --- | --- | --- |
+| `runner.py` | runs one pipeline over one corpus, one clip at a time | `shruti/runner.py` |
+| `metrics.py` | WER with its confidence interval, script accuracy, turn latency | `shruti/metrics.py` |
+| `score.py` | the composite score, with every weight in one place | `shruti/score.py` |
+| `report.py` | the board, and the per-clip records behind it | `shruti/report.py` |
+| `backends/` | faster-whisper and the MMS pair, behind one interface | `shruti/backends/` |
+| `runs/` | one committed JSON per run, which is what the page reads | `runs/` |
 
 ## The result, before the method
 
