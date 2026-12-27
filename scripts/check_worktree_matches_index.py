@@ -15,11 +15,20 @@ content:
 
 from __future__ import annotations
 
+import hashlib
 import os
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def blob_id(data: bytes) -> str:
+    """The object id git would give these bytes."""
+    h = hashlib.sha1()
+    h.update(b"blob %d\0" % len(data))
+    h.update(data)
+    return h.hexdigest()
 
 
 def run(*args: str) -> str:
@@ -54,9 +63,16 @@ def main() -> int:
             failures.append("%s is in the index and not in the working tree" % path)
             continue
         checked += 1
-        # git hash-object reads and hashes the file; the stat cache is not consulted.
-        got = subprocess.run(["git", "-C", ROOT, "hash-object", "--", path],
-                             capture_output=True, text=True).stdout.strip()
+        # The bytes, read here, not the stat cache git would consult.
+        with open(full, "rb") as fh:
+            raw = fh.read()
+        got = blob_id(raw)
+        if got != blob and blob_id(raw.replace(b"\r\n", b"\n")) == blob:
+            # A Windows checkout with core.autocrlf=true turns LF into CRLF for a blob
+            # that holds LF. git is right to call that file clean, so this guard has to
+            # as well. The cost, stated: a change that only touches line endings is not
+            # caught by this guard. A change to the content still is.
+            continue
         if got != blob:
             failures.append("%s: the file on disk hashes %s, the index holds %s. "
                             "git would call this file unmodified and a commit would "
