@@ -175,7 +175,7 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
       <p id="cmp-meta" style="font:11.5px/1.6 var(--mono);color:var(--muted);margin:0 0 10px"></p>
       <div class="tscroll" style="overflow-x:auto">
         <table>
-          <thead><tr><th>model</th><th>transcript</th><th>WER</th><th>script purity</th><th>decode</th><th>RTF</th><th>first text</th></tr></thead>
+          <thead><tr><th>model</th><th>transcript</th><th>WER</th><th>wrong / words</th><th>script purity</th><th>decode</th><th>RTF</th><th>first text</th></tr></thead>
           <tbody id="cmp-rows"></tbody>
         </table>
       </div>
@@ -821,6 +821,12 @@ $("compare").addEventListener("click", async () => {
   const langSel = $("lang").value;
   const models = ["onnx-community/whisper-tiny", "onnx-community/whisper-base"];
   if ($("with-small").checked) models.push("onnx-community/whisper-small");
+  /* The comparison is worth the most when it contains the model that can write the
+     language: comparing the three whisper builds on Telugu speech answers "all of
+     them romanise it" and stops there. The language picked, or the script the
+     reference is written in, adds the one model that writes it. */
+  const wanted = WRITES[langSel] || WRITES[referenceScriptLang($("ref").value.trim())];
+  if (wanted && !models.includes(wanted)) models.push(wanted);
   lock(true);
   $("speak").disabled = true;
   $("cmp").classList.remove("hidden");
@@ -831,7 +837,7 @@ $("compare").addEventListener("click", async () => {
   const failures = [];
   for (let i = 0; i < models.length; i++) {
     const id = models[i];
-    say(`comparing ${i + 1} of ${models.length}: ${id.split("/").pop()}`);
+    say(`comparing ${i + 1} of ${models.length}: ${id.split("/").pop()}${id === wanted ? " (the model that writes " + (langSel === "hi" ? "Hindi" : "Telugu") + ")" : ""}`);
     try {
       const r = await measure(id, langSel, progressFor(id));
       if (r.sp === null) {
