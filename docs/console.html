@@ -179,6 +179,7 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
           <tbody id="cmp-rows"></tbody>
         </table>
       </div>
+      <p class="note" style="margin-top:10px">Transcripts are shown exactly as each model produced them. Whisper often emits a hallucinated lead-in on a short clip - "Thanks for watching!" from the tiny model above is one, and a stray syllable before the first real word is another - and that lead-in is the model's, not this page's.</p>
       <div class="controls" style="margin-top:12px">
         <button id="cmp-copy" class="ghost">Copy the comparison as JSON</button>
         <span id="cmp-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
@@ -873,7 +874,7 @@ $("compare").addEventListener("click", async () => {
     })),
     failures,
   };
-  $("cmp-meta").textContent = `${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · one model at a time in this tab · ${runs.length} measured, ${failures.length} failed`;
+  $("cmp-meta").textContent = `${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · one model at a time in this tab · ${runs.length} measured, ${failures.length} failed · ${new Date().toISOString().slice(0, 10)}`;
   $("cmp-status").textContent = failures.length ? "one or more models did not finish - see the rows" : "compared " + runs.length + " models on this clip";
   lock(false);
   $("speak").disabled = !(state.result && state.result.hypothesis);
