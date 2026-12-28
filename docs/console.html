@@ -717,7 +717,11 @@ function row(label, value, how, key) {
   $("rows").appendChild(tr);
 }
 
-async function measure(modelId, langSel, onProgress) {
+/* refText is the reference as it was when the run started. measure() used to read the
+   textarea after the decode, so a visitor who edited their reference while a comparison
+   ran scored the later models against different words than the earlier ones, with nothing
+   on the page saying the denominators differed. */
+async function measure(modelId, langSel, onProgress, refText) {
   const t0 = performance.now();
   const asr = await getASR(modelId, onProgress);
   const loadMs = performance.now() - t0;
@@ -741,7 +745,7 @@ async function measure(modelId, langSel, onProgress) {
   const out = await asr(state.audio, opts);
   const decodeMs = performance.now() - tStart;
   const hyp = (out && out.text ? out.text : "").trim();
-  const ref = $("ref").value.trim();
+  const ref = (refText === undefined ? $("ref").value : refText).trim();
   const lang = langSel === "auto" ? null : langSel;
   const refWords = ref ? tokens(ref).length : 0;
   const w = ref ? wer(ref, hyp) : null;
@@ -777,12 +781,13 @@ $("run").addEventListener("click", async () => {
   const langSel = $("lang").value;
   lock(true);
   state.running = true;
+  const refAtStart = $("ref").value.trim();
   $("speak").disabled = true;
   $("out").classList.add("hidden");
   $("rows").innerHTML = "";
   say("loading " + modelId.split("/").pop() + " (first use downloads the weights)");
   try {
-    const m = await measure(modelId, langSel, progressFor(modelId));
+    const m = await measure(modelId, langSel, progressFor(modelId), refAtStart);
     const { hyp, ref, decodeMs, firstTokenMs, loadMs } = m;
     const w = m.wer, c = m.cer, rec = m.rec, cm = m.cm;
     /* No language picked means purity had nothing to compare against, so the row
@@ -912,13 +917,14 @@ function cmpRow(r, note) {
 $("compare").addEventListener("click", async () => {
   if (!state.audio) return;
   const langSel = $("lang").value;
+  const refAtStart = $("ref").value.trim();
   const models = ["onnx-community/whisper-tiny", "onnx-community/whisper-base"];
   if ($("with-small").checked) models.push("onnx-community/whisper-small");
   /* The comparison is worth the most when it contains the model that can write the
      language: comparing the three whisper builds on Telugu speech answers "all of
      them romanise it" and stops there. The language picked, or the script the
      reference is written in, adds the one model that writes it. */
-  const wanted = WRITES[langSel] || WRITES[referenceScriptLang($("ref").value.trim())];
+  const wanted = WRITES[langSel] || WRITES[referenceScriptLang(refAtStart)];
   if (wanted && !models.includes(wanted)) models.push(wanted);
   lock(true);
   /* The same flag the single run sets. The comparison's own per-model progress comes
@@ -938,9 +944,9 @@ $("compare").addEventListener("click", async () => {
     const id = models[i];
     say(`comparing ${i + 1} of ${models.length}: ${id.split("/").pop()}${id === wanted ? " (the model that writes " + (langSel === "hi" ? "Hindi" : "Telugu") + ")" : ""}`);
     try {
-      const r = await measure(id, langSel, progressFor(id));
+      const r = await measure(id, langSel, progressFor(id), refAtStart);
       if (r.sp === null) {
-        const inferred = referenceScriptLang($("ref").value.trim());
+        const inferred = referenceScriptLang(refAtStart);
         if (inferred) { r.sp = scriptPurity(r.hyp, inferred); r.spScript = inferred; }
       }
       runs.push(r);
@@ -956,7 +962,7 @@ $("compare").addEventListener("click", async () => {
     synthetic: false,
     measured_where: "this browser tab, WebAssembly, one model at a time",
     audio: { name: state.name, duration_s: Number(state.durationS.toFixed(3)), sha256: state.sha },
-    reference: $("ref").value.trim() || null,
+    reference: refAtStart || null,
     language_requested: langSel,
     engine: { pipeline: "transformers.js", dtype: "q8", device: "wasm", runtime: navigator.userAgent },
     models: runs.map((r) => ({
@@ -972,7 +978,9 @@ $("compare").addEventListener("click", async () => {
     })),
     failures,
   };
-  $("cmp-meta").textContent = `${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · one model at a time in this tab · ${runs.length} measured, ${failures.length} failed · ${new Date().toISOString().slice(0, 10)}`;
+  const refWordsAtStart = tokens(refAtStart).length;
+  const refChanged = $("ref").value.trim() !== refAtStart;
+  $("cmp-meta").textContent = `${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · one model at a time in this tab · ${runs.length} measured, ${failures.length} failed · scored against the ${refWordsAtStart} reference words in the box when it started${refChanged ? " (you edited the reference while it ran; every row used the earlier text)" : ""} · ${new Date().toISOString().slice(0, 10)}`;
   $("cmp-status").textContent = failures.length ? "one or more models did not finish - see the rows" : "compared " + runs.length + " models on this clip";
   /* Until this line existed the comparison ended with progressFor's "loading
      whisper-base: weights 100%" as the last thing on the status line, while the table
