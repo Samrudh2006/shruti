@@ -114,6 +114,19 @@ def _bump_score_block(rel: str) -> None:
         text[:match.start(2)] + new + text[match.end(2):])
 
 
+def _bump_stat_tile(rel: str) -> None:
+    """Change the script-purity figure in the stat strip under the hero."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    pattern = re.compile(r'(<div class="stat"><b>)(\d+\.\d+)(</b><span>at most: script purity)')
+    match = pattern.search(text)
+    if not match:
+        raise SystemExit("no script-purity tile found in %s to break" % rel)
+    new = "%.2f" % (float(match.group(2)) + 0.01)
+    open(full, "w", encoding="utf-8").write(
+        text[:match.start(2)] + new + text[match.end(2):])
+
+
 # artefact, how to break it, the guard that owns it
 CASES = [
     ("runs/en-base.json", lambda: _bump_json_number("runs/en-base.json", ("runs", 0, "aggregate", "wer_mean")), "scripts/check_page.py"),
@@ -122,6 +135,8 @@ CASES = [
     # The same page, broken in a different place: the score panel beside the hero is
     # hand-written markup of another shape, and a separate guard owns it.
     ("docs/index.html", lambda: _bump_score_block("docs/index.html"), "scripts/check_score_block.py"),
+    # The stat strip is a third hand-written shape on the same page, with its own guard.
+    ("docs/index.html", lambda: _bump_stat_tile("docs/index.html"), "scripts/check_stats_strip.py"),
     ("scripts/engine.json", lambda: _bump_engine_digest("scripts/engine.json"), "scripts/check_engine.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),

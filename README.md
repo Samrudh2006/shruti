@@ -50,8 +50,8 @@ pipeline on it, render a table from the raw records.
 
 | The page, with the board | The six things it does, and the number each one produces |
 | --- | --- |
-| <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-hero-1440.png" alt="shruti landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-board-1440.png" alt="Eight pipelines on four corpora, one machine" width="640"> |
-| What a visitor sees: the claim, and the board underneath it - eight pipelines, four corpora, one machine, every number from a committed run. | The board itself, with the composite beside the word error rate, because one WER hides which half of a sentence was lost. Captured from <https://samrudh2006.github.io/shruti/>, not from a local build. |
+| <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-hero-1440.png" alt="shruti landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-board-1440.png" alt="Eight measured runs on four corpora, one machine" width="640"> |
+| What a visitor sees: the claim, and the board underneath it - eight measured runs, four corpora, one machine, every number from a committed run. | The board itself, with the composite beside the word error rate, because one WER hides which half of a sentence was lost. Captured from <https://samrudh2006.github.io/shruti/>, not from a local build. |
 | The console, measuring the visitor's own audio | Two clips of one session, side by side |
 | <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-console-1440.png" alt="shruti console: a Telugu clip transcribed in the tab by the Telugu model" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/sh-session-1440.png" alt="the session table: two clips, two different results" width="640"> |
 | A visitor's own Telugu clip, transcribed in the tab by the model the page switches to when Telugu is picked, with the word error rate against the reference they typed: 0 of 19 reference words wrong. The line above the result names the model, the runtime build and the clip's sha256. | The same session's runs in one table: the English clip at 0.0667 through whisper-tiny and the Telugu clip at 0.0000 through whisper-telugu-small, both measured in the tab, neither pre-computed. Captured from <https://samrudh2006.github.io/shruti/console.html> on 2026-12-28. |
@@ -211,7 +211,7 @@ guard, then the count:
     ok   scripts/check_page.py  page numbers match the committed runs (64 checks)
     ok   the test suite  29 tests (pytest)
 
-    guards: 15 ran, floor 15
+    guards: 16 ran, floor 16
     all guards pass
 
 Two things stop that being a script that prints OK. The run fails when fewer guards run
@@ -231,6 +231,7 @@ the file in a `finally` block:
 | `docs/results.csv` | one rendered WER | `check_measurements.py` |
 | `docs/index.html` | one table cell | `check_live.py` (compares it with the served page) |
 | `docs/index.html` | the VTS figure in the score panel | `check_score_block.py` |
+| `docs/index.html` | the script-purity figure in the stat strip | `check_stats_strip.py` |
 
 `check_console_claims.py` catches the other kind of drift: the console states the same
 measurement in its model hint and in its panel tables, so a model whose hint carries a

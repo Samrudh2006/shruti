@@ -232,9 +232,9 @@ html[data-theme="dark"] .limits{background:var(--card)}
   </div>
 
   <div class="stats">
-    <div class="stat"><b>8</b><span>pipelines measured across four corpora of real speech</span></div>
+    <div class="stat"><b>8</b><span>committed runs across four corpora of real speech: seven pipelines on 12 clips each, plus the base model on Telugu run again for 5 repeats and shown as its own row</span></div>
     <div class="stat"><b>12</b><span>clips per corpus, with a bootstrap interval on every WER</span></div>
-    <div class="stat"><b>0.00</b><span>script purity for whisper tiny and base on Telugu and Hindi</span></div>
+    <div class="stat"><b>0.08</b><span>at most: script purity for whisper tiny and base on Telugu and Hindi. base writes Devanagari for 8 of 100 Hindi letters and nothing for Telugu; tiny writes none for either</span></div>
     <div class="stat"><b>1</b><span>CPU core, 2 GB, no GPU: the machine is printed with the result</span></div>
   </div>
 
@@ -272,7 +272,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
     <div class="shead">
       <p class="kicker">03 &mdash; Measured</p>
       <div>
-        <h2>Eight pipelines, four corpora, one machine.</h2>
+        <h2>Eight measured runs, four corpora, one machine.</h2>
         <p>Real audio with published transcripts, downloaded through the Hugging Face datasets server. The manifest is committed with the results, so any row traces back to the clips that produced it. Machine: AMD EPYC 9655, one core, 1992 MB RAM, no GPU, fingerprint <span class="mono">sha256:aa41bddc04dec5c1</span>.</p>
       </div>
     </div>
