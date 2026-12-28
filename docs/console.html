@@ -1133,6 +1133,16 @@ function renderSession() {
   }
   const at = $("session-agg");
   at.innerHTML = "";
+  /* With no row carrying a reference the aggregate table drew its header over nothing,
+     under a sentence calling it the number worth quoting. Say why it is empty. */
+  if (!agg.size) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6;
+    td.textContent = "no run in this session has a reference yet, so there is nothing to sum";
+    tr.appendChild(td);
+    at.appendChild(tr);
+  }
   for (const a of agg.values()) {
     const tr = document.createElement("tr");
     const cell = (t, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = t; tr.appendChild(td); };
