@@ -153,6 +153,18 @@ def _bump_wave_title(rel: str) -> None:
         text[:match.start()] + new + text[match.end():])
 
 
+def _bump_facts_percent(rel: str) -> None:
+    """Change one percentage in the derived facts file."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    match = re.search(r"(\| median word error rate \| )(\d+\.\d)%( \|)", text)
+    if not match:
+        raise SystemExit("no median word error rate row in %s to break" % rel)
+    new = "%.1f" % (float(match.group(2)) + 0.1)
+    open(full, "w", encoding="utf-8").write(
+        text[:match.start(2)] + new + text[match.end(2):])
+
+
 def _stale_script_token(rel: str) -> None:
     """Give a script tag a token that is not the digest of the file it loads."""
     full = os.path.join(ROOT, rel)
@@ -234,6 +246,9 @@ CASES = [
     # A script tag whose token is not the digest of the file it loads: the page
     # then serves the previous script for ten minutes after every deploy.
     ("docs/index.html", lambda: _stale_script_token("docs/index.html"), "scripts/render_asset_versions.py"),
+    # The citable facts file, derived from the runs: a percentage edited by hand is
+    # exactly what a citing project would then be citing.
+    ("docs/FACTS.md", lambda: _bump_facts_percent("docs/FACTS.md"), "scripts/render_facts.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
     ("docs/CONSOLE.md", lambda: _bump_console_bytes("docs/CONSOLE.md"), "scripts/check_console_claims.py"),

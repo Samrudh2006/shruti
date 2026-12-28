@@ -16,6 +16,8 @@
 
 Measured: **0.104** word error rate on fleurs-en (95% CI 0.02-0.24), **VTS 21.93** at **2.16 s** turn latency, over 12 clips from `runs/en-base.json` - and three of the four language pairs usable.
 
+Every figure this repository publishes, with the run it came from, the machine, and the command that reproduces it: [`docs/FACTS.md`](docs/FACTS.md). A rate is given there as a fraction and as a percentage on the same row, and the two latency figures are named for what they measure.
+
 
 **One number for a voice pipeline.** Speech in, text, speech out, measured on the
 same audio the same way every time: how accurate the recognition is, how long a

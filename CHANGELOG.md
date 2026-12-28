@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `docs/FACTS.md` states every published figure with the run it came from, the
+  command that reproduces that run, and what the figure measures. It is derived
+  from `runs/*.json` by `scripts/render_facts.py --write`, and `--check` fails
+  when the file and the runs disagree. A rate is given as a fraction and as a
+  percentage on the same row; turn latency and the latency budget are named
+  separately, because one is measured and the other is a weight in the formula.
+  Another project can cite this file instead of restating the number.
 - The script tags carry a token derived from the file they load, and
   `scripts/render_asset_versions.py --check` fails on a stale one. GitHub Pages
   serves `.js` with `max-age=600`, so a returning visitor ran the previous
