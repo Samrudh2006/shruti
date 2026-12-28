@@ -602,7 +602,9 @@ function showHint() {
   const id = $("model").value;
   const size = (HINTS[id] || "").split("\u00b7")[0].trim();
   $("model-hint").textContent = (HINTS[id] || "") +
-    " \u00b7 the weights download only when you press the button, so you can pick another model or leave before anything large is fetched" +
+    (PREFETCH_OK.has(id)
+      ? " \u00b7 this model starts downloading as soon as you pick a clip, so the button is usually quick once you have one"
+      : " \u00b7 this model starts downloading when you select it, so you can pick another model or leave before anything large is fetched") +
     " \u00b7 the first load is a download, so its time is your connection's, not the model's: the same download took 86 s on one link and about seven minutes on another, and the progress line above is the only honest estimate until it finishes";
 }
 const asrCache = new Map();
