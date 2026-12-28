@@ -211,7 +211,7 @@ guard, then the count:
     ok   scripts/check_page.py  page numbers match the committed runs (64 checks)
     ok   the test suite  29 tests (pytest)
 
-    guards: 13 ran, floor 13
+    guards: 14 ran, floor 14
     all guards pass
 
 Two things stop that being a script that prints OK. The run fails when fewer guards run
@@ -230,6 +230,7 @@ the file in a `finally` block:
 | `docs/MEASUREMENTS.md` | one rendered WER | `check_measurements.py` |
 | `docs/results.csv` | one rendered WER | `check_measurements.py` |
 | `docs/index.html` | one table cell | `check_live.py` (compares it with the served page) |
+| `docs/index.html` | the VTS figure in the score panel | `check_score_block.py` |
 
 `check_console_claims.py` catches the other kind of drift: the console states the same
 measurement in its model hint and in its panel tables, so a model whose hint carries a
@@ -241,7 +242,10 @@ file changed from its stat cache: a same-size edit inside the same timestamp tic
 called unmodified, `git add -A` skips it, and the commit goes out without the change
 while the working tree still shows it.
 
-It reports `every generator check rejects a broken artefact: 7 of 7 checked`. The last two
+It reports `every generator check rejects a broken artefact: 8 of 8 checked`. The score
+panel beside the hero is the last row for the same reason: it is hand-written divs of a
+different shape from the results table, so `check_page.py`'s cell-by-cell read never
+reached it, and the first figure a visitor reads was the one figure no guard re-derived. The last two
 rows are there because the first run of this script found them: the rendered tables were
 generated from `runs/*.json` and no guard read either one back, so a hand-edited WER in the
 table a reader actually reads passed every check in the repository.

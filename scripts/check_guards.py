@@ -101,11 +101,27 @@ def _bump_csv_wer(rel: str) -> None:
         _csv.writer(fh).writerows(rows)
 
 
+def _bump_score_block(rel: str) -> None:
+    """Change the VTS figure in the score panel beside the hero, nothing else."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    pattern = re.compile(r'(<div class="big(?: zero)?">)(\d+\.\d)')
+    match = pattern.search(text)
+    if not match:
+        raise SystemExit("no score-panel figure found in %s to break" % rel)
+    new = "%.1f" % (float(match.group(2)) + 1.0)
+    open(full, "w", encoding="utf-8").write(
+        text[:match.start(2)] + new + text[match.end(2):])
+
+
 # artefact, how to break it, the guard that owns it
 CASES = [
     ("runs/en-base.json", lambda: _bump_json_number("runs/en-base.json", ("runs", 0, "aggregate", "wer_mean")), "scripts/check_page.py"),
     ("docs/runs/en-base.json", lambda: _bump_json_number("docs/runs/en-base.json", ("runs", 0, "aggregate", "wer_mean")), "scripts/check_runs_copy.py"),
     ("docs/index.html", lambda: _bump_page_cell("docs/index.html"), "scripts/check_page.py"),
+    # The same page, broken in a different place: the score panel beside the hero is
+    # hand-written markup of another shape, and a separate guard owns it.
+    ("docs/index.html", lambda: _bump_score_block("docs/index.html"), "scripts/check_score_block.py"),
     ("scripts/engine.json", lambda: _bump_engine_digest("scripts/engine.json"), "scripts/check_engine.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
