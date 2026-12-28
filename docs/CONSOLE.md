@@ -87,7 +87,7 @@ wire, not file sizes. Measured on the live page after a real run.
 
 | what | bytes |
 |---|---:|
-| document (`console.html`), as GitHub Pages serves it, gzip | 22,283 (measured when the file was 71,381 bytes) |
+| document (`console.html`), as GitHub Pages serves it, gzip | 22,407 |
 | the same document, uncompressed | 71,772 |
 | same-origin assets: fonts, css, favicon | 135,896 |
 | engine, default build: library + loader + `ort-wasm-simd-threaded.asyncify.wasm` | 4,863,452 |
@@ -101,8 +101,10 @@ The document row was 14,755 bytes before the session table, the export buttons a
 per-model hints; that figure is superseded and no longer reproducible here. Measured on
 2026-12-28 from the browser's own navigation timing on a cold load: 22,583 bytes
 transferred, 22,283 encoded body, 71,381 decoded - and `curl` against the same URL with
-`Accept-Encoding: gzip` returns a 22,283-byte body, so the encoded figure is the gzip
-size and not a cache artefact. The uncompressed row is the file itself and
+`Accept-Encoding: gzip` returns the same body, so the encoded figure is the gzip size and
+not a cache artefact. The page has grown twice since that reading; the row above is the
+same `curl` run on 2026-12-28 after the session export learned to carry its reference, and
+it is the number to quote for the page as it stands. The uncompressed row is the file itself and
 `check_console_claims.py` holds it to the committed bytes.
 
 The smaller runtime is the default and saves 2,017,713 bytes (41.5% of the engine).
