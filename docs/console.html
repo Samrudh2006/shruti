@@ -713,6 +713,10 @@ async function measure(modelId, langSel, onProgress) {
   const t0 = performance.now();
   const asr = await getASR(modelId, onProgress);
   const loadMs = performance.now() - t0;
+  /* progressFor's last line is "loading X: weights 100%", and it used to sit on the
+     status line for the whole decode - 8.82 s of Hindi speech spent reading a load
+     that had already finished. The line now names the phase the tab is actually in. */
+  say(`transcribing with ${modelId.split("/").pop()} (model ready in ${fmtMs(loadMs)})`);
   const { WhisperTextStreamer } = await transformers();
   let firstTokenMs = null;
   const tStart = performance.now();
@@ -904,8 +908,7 @@ $("compare").addEventListener("click", async () => {
   lock(true);
   /* The same flag the single run sets. The comparison's own per-model progress comes
      from progressFor and is what a visitor should see; the background warm-up's
-     callback must not replace it. (The "loading whisper-base: 100%" seen on the page
-     during a comparison is progressFor's, not the warm-up's.) */
+     callback must not replace it. */
   state.running = true;
   $("speak").disabled = true;
   $("cmp").classList.remove("hidden");
@@ -954,6 +957,12 @@ $("compare").addEventListener("click", async () => {
   };
   $("cmp-meta").textContent = `${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · one model at a time in this tab · ${runs.length} measured, ${failures.length} failed · ${new Date().toISOString().slice(0, 10)}`;
   $("cmp-status").textContent = failures.length ? "one or more models did not finish - see the rows" : "compared " + runs.length + " models on this clip";
+  /* Until this line existed the comparison ended with progressFor's "loading
+     whisper-base: weights 100%" as the last thing on the status line, while the table
+     said "compared 2 models". Read top-down that looks like a load still running. */
+  say(failures.length
+    ? `comparison finished: ${runs.length} of ${models.length} models measured, ${failures.length} did not finish`
+    : `comparison finished: ${runs.length} models measured on this clip`);
   state.running = false;
   lock(false);
   $("speak").disabled = !(state.result && state.result.hypothesis);
