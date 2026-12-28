@@ -193,6 +193,9 @@ select{max-width:100%}
         <button id="cmp-download" class="ghost">Download the comparison</button>
         <span id="cmp-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
       </div>
+      <!-- A model that could not load used to leave the table saying only "did not finish",
+           with no reason anywhere on the page. -->
+      <p id="cmp-errors" class="hidden" style="margin:10px 0 0;font:12px/1.6 var(--mono);color:var(--err,#8a1f11);overflow-wrap:anywhere"></p>
       <pre id="cmp-json" class="hidden"></pre>
       <p class="note" style="margin-top:14px"><b>What this comparison claims, and what it does not.</b> Each row is one real run of
       one model on the clip above, in this tab, on this device, scored against the reference text you typed, not against the Telugu clip further down this page; with no reference typed, the WER column says "needs a reference" and the rows are a transcript comparison only. It says nothing
@@ -885,9 +888,12 @@ function cmpRow(r, note) {
   const cell = (t, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = t; tr.appendChild(td); };
   cell(r ? r.modelId.split("/").pop() : note, "n");
   cell(r ? (r.hyp || "(empty)") : "did not finish");
-  cell(r && r.wer !== null ? r.wer.toFixed(4) : "needs a reference", "n");
+  /* A row with no result is not a row that needed a reference: it never ran. Saying
+     "needs a reference" and "pick a language" about a model whose download failed is a
+     claim about the visitor's input, and a false one. */
+  cell(r && r.wer !== null ? r.wer.toFixed(4) : (r ? "needs a reference" : "did not finish"), "n");
   cell(r && r.wer !== null ? `${r.edits} / ${r.refWords}` : "-", "n");
-  cell(r && r.sp !== null ? r.sp.toFixed(3) : "pick a language", "n");
+  cell(r && r.sp !== null ? r.sp.toFixed(3) : (r ? "pick a language" : "did not finish"), "n");
   cell(r ? (r.decodeMs / 1000).toFixed(2) + " s" : "-", "n");
   cell(r ? (r.decodeMs / 1000 / state.durationS).toFixed(3) : "-", "n");
   cell(r ? fmtMs(r.firstTokenMs) : "-", "n");
@@ -914,6 +920,8 @@ $("compare").addEventListener("click", async () => {
   $("cmp").classList.remove("hidden");
   $("cmp-rows").innerHTML = "";
   $("cmp-status").textContent = "";
+  $("cmp-errors").textContent = "";
+  $("cmp-errors").classList.add("hidden");
   $("cmp-json").classList.add("hidden");
   const runs = [];
   const failures = [];
@@ -963,6 +971,11 @@ $("compare").addEventListener("click", async () => {
   say(failures.length
     ? `comparison finished: ${runs.length} of ${models.length} models measured, ${failures.length} did not finish`
     : `comparison finished: ${runs.length} models measured on this clip`);
+  if (failures.length) {
+    $("cmp-errors").textContent = "why: " + failures
+      .map((f) => `${f.model.split("/").pop()}: ${f.error}`).join(" · ");
+    $("cmp-errors").classList.remove("hidden");
+  }
   state.running = false;
   lock(false);
   $("speak").disabled = !(state.result && state.result.hypothesis);
