@@ -16,8 +16,15 @@ which is what the page says about them.
 
 | file | clip | models covered |
 | --- | --- | --- |
-| `te-fleurs-0000-2026-12-28.json` | FLEURS Telugu 0000, 10.98 s, sha256 be9e440f03aa | whisper-tiny, whisper-base (whisper-telugu-small failed to download: "network error") |
+| `te-fleurs-0000-2026-12-28.json` | FLEURS Telugu 0000, 10.98 s, sha256 be9e440f03aa | whisper-tiny, whisper-base. whisper-telugu-small failed to download in this session: "network error" |
+| `te-fleurs-0000-telugu-2026-12-28.json` | the same clip | whisper-telugu-small, WER 0.0000, 0 of 19 reference words wrong, script purity 1.000, 73.4 s first load, 25.4 s decode. A second session, because the first one's download failed |
 
-Rows on the page with no export behind them yet: whisper-small on the Telugu clip,
-whisper-telugu-small on the Telugu clip, and indicwav2vec-hindi on the Hindi clip. Naming
-them here is the point - a hole that is written down is a hole someone can close.
+Rows on the page with no export behind them yet: whisper-small on the Telugu clip, and
+indicwav2vec-hindi on the Hindi clip. Naming them here is the point - a hole that is written
+down is a hole someone can close.
+
+The Telugu row is worth reading twice: the first attempt at that model died with a network
+error at about 80% of its 289 MB download, and the second session loaded it in 73.4 s and
+transcribed the clip with one comma of difference from the reference. The page's row says
+"0 / 19" and "Telugu, correct: the only difference from the reference is a comma", and both
+now rest on a committed file.

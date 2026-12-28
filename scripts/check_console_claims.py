@@ -106,7 +106,17 @@ def main() -> int:
     rows = table_rows(html)
     backed = set()
     for name, data in browser_exports():
-        for row in data.get("models", []):
+        ref_words = len((data.get("reference") or "").split())
+        # An export is either a comparison (a models array) or a single run (an engine and
+        # one set of figures); both name a model and a word error rate.
+        rows_in_export = data.get("models")
+        if rows_in_export is None and data.get("engine") and "wer" in data:
+            rows_in_export = [{
+                "model": data["engine"].get("model", ""),
+                "wer": data.get("wer"),
+                "script_purity": data.get("script_purity"),
+            }]
+        for row in rows_in_export or []:
             model = row.get("model", "").split("/")[-1].replace("-onnx", "")
             model = re.sub(r"-ONNX$", "", model, flags=re.I)
             cells = rows.get(model)
@@ -115,15 +125,21 @@ def main() -> int:
                 failures.append(f"{name}: exports {model}, and the page has no row for it")
                 continue
             backed.add(model)
+            # Two tables, two layouts. The whisper table reads model, transcript, WER,
+            # wrong/words, purity, decode. The language table reads model, what it wrote,
+            # wrong/words, first load, decode, size - no WER column and no purity column,
+            # so the rate is checked through the word counts it implies.
             expected = []
+            rate_column = bool(re.match(r"^\d+\.\d{4}$", cells[2]))
+            words_at = 3 if rate_column else 2
             if row.get("wer") is not None:
-                expected.append(("WER", cells[2], "%.4f" % row["wer"]))
-            ref_words = len((data.get("reference") or "").split())
-            if row.get("wer") is not None and ref_words:
-                expected.append(("wrong / words", cells[3],
-                                 "%d / %d" % (round(row["wer"] * ref_words), ref_words)))
-            if row.get("script_purity") is not None:
-                expected.append(("script purity", cells[4], "%.3f" % row["script_purity"]))
+                if rate_column:
+                    expected.append(("WER", cells[2], "%.4f" % row["wer"]))
+                if ref_words:
+                    expected.append(("wrong / words", cells[words_at],
+                                     "%d / %d" % (round(row["wer"] * ref_words), ref_words)))
+                if rate_column and row.get("script_purity") is not None:
+                    expected.append(("script purity", cells[4], "%.3f" % row["script_purity"]))
             for what, got, want in expected:
                 checked += 1
                 if got != want:
