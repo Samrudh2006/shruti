@@ -404,7 +404,7 @@ function say(msg, isErr) {
   statusEl.textContent = msg;
   statusEl.classList.toggle("err", !!isErr);
 }
-const state = { audio: null, sampleRate: 16000, durationS: 0, sha: "", url: "", name: "", model: null, modelName: "", result: null, wasmBuild: "none" };
+const state = { running: false, audio: null, sampleRate: 16000, durationS: 0, sha: "", url: "", name: "", model: null, modelName: "", result: null, wasmBuild: "none" };
 window.addEventListener("DOMContentLoaded", () => {
   if (typeof showHint === "function") showHint();
   /* The runtime and the default model's weights are the first thing a run waits for:
@@ -675,6 +675,10 @@ const PREFETCH_OK = new Set(["onnx-community/whisper-tiny", "onnx-community/whis
 function prefetchModel(modelId) {
   if (!PREFETCH_OK.has(modelId)) return;
   getASR(modelId, (p) => {
+    /* A run waiting on this same load has its own status to show; the preload
+       percentage used to overwrite it, so a visitor who pressed the button saw
+       "preloading whisper-tiny: 80%" and no sign that their run had started. */
+    if (state.running) return;
     if (p && p.status === "progress" && p.total) {
       const pct = Math.round((p.loaded / p.total) * 100);
       if (pct % 10 === 0) say(`preloading ${modelId.split("/").pop()}: ${pct}%`);
@@ -751,6 +755,7 @@ $("run").addEventListener("click", async () => {
   const modelId = $("model").value;
   const langSel = $("lang").value;
   lock(true);
+  state.running = true;
   $("speak").disabled = true;
   $("out").classList.add("hidden");
   $("rows").innerHTML = "";
@@ -844,6 +849,7 @@ $("run").addEventListener("click", async () => {
   } catch (err) {
     say("run failed: " + (err && err.message ? err.message : err), true);
   } finally {
+    state.running = false;
     lock(false);
     $("speak").disabled = !(state.result && state.result.hypothesis);
   }
