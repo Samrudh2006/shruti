@@ -1,0 +1,9 @@
+{
+  "audio": "audio/en0_16k.wav",
+  "sha256": "e4216341b54a2302d799defbf72c33be3b89c4301f69841548cea741468d4735",
+  "duration_s": 6.54,
+  "source": "FLEURS English, clip 0, 16 kHz mono",
+  "reference": "when you call someone who is thousands of miles away you are using a satellite",
+  "model": "onnx-community/whisper-tiny",
+  "note": "The clip and the words it was read from are committed here so the run on the landing page is reproducible: same bytes, same reference, every time. The numbers the page shows are measured in the visitor's own tab at the moment they press the button, not read from this file."
+}

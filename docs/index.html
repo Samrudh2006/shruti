@@ -53,6 +53,21 @@ nav .src{border:1px solid var(--line2);padding:6px 13px;color:var(--ink)}
 .row .big{font:600 20px/1 var(--serif);letter-spacing:-.02em}
 .row .sub{color:var(--muted);font:11.5px/1.5 var(--mono)}
 .zero{color:var(--brick)}
+/* The run control: one click, a real model, a committed clip. It sits under the stats so a
+   reader meets the argument and the way to check it in the same screen. */
+.runbox{margin:26px 0 0;border:1px solid var(--line2);background:var(--card);padding:18px 20px 16px}
+.runbox h2{font:600 21px/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 6px}
+.runbox .lede{margin:0 0 14px;color:var(--soft);font-size:14.5px;max-width:78ch}
+.runbox .controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.runbox button{background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:10px 16px;font:500 13.5px/1 var(--sans);cursor:pointer}
+.runbox button:disabled{opacity:.55;cursor:progress}
+.runbox #sample-status{font:12.5px/1.4 var(--mono);color:var(--muted)}
+.runbox #sample-status.err{color:var(--brick)}
+.runbox .result{margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px}
+.runbox .hyp{font:15px/1.55 var(--serif);margin:0 0 12px}
+.runbox .figs{display:flex;gap:28px;flex-wrap:wrap;font:12px/1.5 var(--mono);color:var(--muted)}
+.runbox .figs b{display:block;font:600 20px/1.2 var(--sans);color:var(--ink);margin-bottom:2px}
+.runbox .meta{margin:10px 0 0;font:11.5px/1.5 var(--mono);color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line2);background:var(--card);margin-bottom:8px}
 .stat{padding:20px 22px;border-right:1px solid var(--line)}
 .stat:last-child{border-right:none}
@@ -236,6 +251,25 @@ html[data-theme="dark"] .limits{background:var(--card)}
     <div class="stat"><b>12</b><span>clips per corpus, with a bootstrap interval on every WER</span></div>
     <div class="stat"><b>0.08</b><span>at most: script purity for whisper tiny and base on Telugu and Hindi. base writes Devanagari for 8 of 100 Hindi letters and nothing for Telugu; tiny writes none for either</span></div>
     <div class="stat"><b>1</b><span>CPU core, 2 GB, no GPU: the machine is printed with the result</span></div>
+  </div>
+
+  <div class="runbox" id="sample">
+    <h2>Run it here, on a committed clip.</h2>
+    <p class="lede">One click loads whisper-tiny into this tab, runs it on the English clip committed beside this page, and scores the transcript against the words that clip was read from. Nothing is pre-computed: the figures below appear only after the model has run, on your machine.</p>
+    <div class="controls">
+      <button id="sample-run" type="button">Run whisper-tiny on the committed clip</button>
+      <span id="sample-status">6.54 s of English speech · about 40 MB to download the first time</span>
+    </div>
+    <div class="result hidden" id="sample-result">
+      <p class="hyp" id="sample-hyp"></p>
+      <div class="figs">
+        <div><b id="sample-wer">-</b>word error rate</div>
+        <div><b id="sample-words">-</b>wrong / words in the reference</div>
+        <div><b id="sample-decode">-</b>decode, this tab</div>
+        <div><b id="sample-audio">-</b>clip length</div>
+      </div>
+      <p class="meta" id="sample-meta"></p>
+    </div>
   </div>
 
   <section id="problem">
@@ -464,5 +498,6 @@ shruti report --results runs/te.json \
 <script>/* An in-page jump has to clear the sticky header. Measure it rather than assume a
    number: several of these pages wrap the header to two rows on a narrow screen. */
 (function(){function f(){var b=0;document.querySelectorAll("body *").forEach(function(el){var c=getComputedStyle(el);if((c.position==="sticky"||c.position==="fixed")&&el.getBoundingClientRect().top<=2){var r=el.getBoundingClientRect();if(r.height>10&&r.bottom>b)b=r.bottom;}});document.documentElement.style.scrollPaddingTop=Math.round(b+12)+"px";}f();addEventListener("load",f);addEventListener("resize",f);})();</script>
+<script type="module" src="./sample-run.js"></script>
 </body>
 </html>
