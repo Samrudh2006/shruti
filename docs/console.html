@@ -175,6 +175,11 @@ select{max-width:100%}
           <tbody id="session-agg"></tbody>
         </table>
       </div>
+      <div class="controls" style="margin-top:12px">
+        <button id="session-download" class="ghost">Download this session</button>
+        <span id="session-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
+      </div>
+      <pre id="session-json" class="hidden"></pre>
       <p class="note" style="margin-top:12px">A word error rate over one clip is a fraction with that clip's word count as its denominator, not a property of the model. "0.0000" over one 15-word sentence means it matched that sentence exactly; it does not mean the model has no word error rate. Load more clips and the aggregate row above is the number with a denominator worth quoting.</p>
     </div>
 
@@ -1104,6 +1109,43 @@ function renderSession() {
   }
   $("session").classList.remove("hidden");
 }
+/* The single run and the comparison can both be downloaded; the session could not, and
+   the session is the one view that says a rate over one clip is not a model property.
+   The file carries the rows, the aggregate, and that sentence, so it stands alone. */
+$("session-download").addEventListener("click", () => {
+  if (!sessionRows.length) { $("session-status").textContent = "nothing measured yet"; return; }
+  const agg = new Map();
+  for (const r of sessionRows) {
+    if (r.wer === null || !r.refWords) continue;
+    const key = r.engine.model + "|" + r.engine.wasm_build;
+    const a = agg.get(key) || { model: r.engine.model, build: r.engine.wasm_build, clips: 0, reference_words: 0, words_wrong: 0 };
+    a.clips += 1; a.reference_words += r.refWords; a.words_wrong += r.edits;
+    agg.set(key, a);
+  }
+  const doc = {
+    source: "visitor-browser",
+    synthetic: false,
+    measured_where: "this browser tab, WebAssembly, single tab, no GPU",
+    runtime: navigator.userAgent,
+    generated_at: new Date().toISOString(),
+    rows: sessionRows,
+    aggregate: [...agg.values()].map((a) => ({
+      ...a, wer_over_set: Number((a.words_wrong / a.reference_words).toFixed(6)),
+    })),
+    note: "Each row is one run in this tab. A word error rate over one clip is that clip's fraction, not a property of the model; the aggregate is sum of wrong words over sum of reference words for the rows that had a reference.",
+  };
+  const text = JSON.stringify(doc, null, 2);
+  $("session-json").textContent = text;
+  $("session-json").classList.remove("hidden");
+  const name = `shruti-session-${sessionRows.length}clips-${new Date().toISOString().slice(0, 10)}.json`;
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  $("session-status").textContent = "saved " + name;
+});
+
 function addSessionRowFromMeasure(m) {
   addSessionRow({
     audio: { name: state.name, sha256: state.sha, duration_s: Number(state.durationS.toFixed(3)) },
