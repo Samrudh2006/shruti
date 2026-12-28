@@ -17,8 +17,19 @@ function say(msg, isErr) {
   s.textContent = msg;
   s.classList.toggle("err", !!isErr);
 }
+/* The same normalisation the console uses, character for character. Two surfaces of one
+   project must not score the same transcript differently: a first version of this file kept
+   apostrophes, so "you're" against a reference saying "you are" cost two edits here and none
+   on the console, and the landing page reported 0.1333 for a run the console calls 0.0667. */
+function normalize(text) {
+  if (!text) return "";
+  let s = text.normalize("NFKC").replace(/[\u200b\u200c\u200d\u200e\u200f\ufeff]/g, "").toLowerCase();
+  s = s.replace(/[\p{P}\p{S}\p{Cc}\p{Cf}]/gu, " ");
+  return s.replace(/\s+/g, " ").trim();
+}
 function tokens(text) {
-  return (text || "").toLowerCase().replace(/[^\p{L}\p{N}\s']/gu, " ").trim().split(/\s+/).filter(Boolean);
+  const n = normalize(text);
+  return n ? n.split(" ") : [];
 }
 function editDistance(r, h) {
   let prev = Array.from({ length: h.length + 1 }, (_, j) => j);
