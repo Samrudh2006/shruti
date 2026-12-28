@@ -211,7 +211,7 @@ guard, then the count:
     ok   scripts/check_page.py  page numbers match the committed runs (64 checks)
     ok   the test suite  29 tests (pytest)
 
-    guards: 14 ran, floor 14
+    guards: 15 ran, floor 15
     all guards pass
 
 Two things stop that being a script that prints OK. The run fails when fewer guards run
@@ -242,7 +242,10 @@ file changed from its stat cache: a same-size edit inside the same timestamp tic
 called unmodified, `git add -A` skips it, and the commit goes out without the change
 while the working tree still shows it.
 
-It reports `every generator check rejects a broken artefact: 8 of 8 checked`. The score
+It reports `every generator check rejects a broken artefact: 8 of 8 checked`. A
+separate guard, `check_guards_tracked.py`, exists because of a mistake made here: a new
+guard was written, run green and left out of the commit, so the commit raised the floor
+and pointed at a file nobody else would have. The score
 panel beside the hero is the last row for the same reason: it is hand-written divs of a
 different shape from the results table, so `check_page.py`'s cell-by-cell read never
 reached it, and the first figure a visitor reads was the one figure no guard re-derived. The last two
