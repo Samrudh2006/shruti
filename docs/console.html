@@ -228,7 +228,7 @@ select{max-width:100%}
         </tbody>
       </table>
     </div>
-    <p class="note" style="margin-top:14px"><b>What that says, plainly:</b> none of the three builds this page can run is usable for Telugu.
+    <p class="note" style="margin-top:14px"><b>What that says, plainly:</b> none of the three builds this page can run is usable for Telugu. One qualifier the table cannot carry: whisper-small's row is with the language set to Telugu. Left on detect, the same model on the same clip writes English instead of Devanagari and scores 1.1579, 22 of 19 reference words wrong (measured 2026-12-28); the language box changes what this model does, so the setting belongs beside the number.
     Tiny and base write no Telugu at all - one answers "Ciao!", the other "dhb" - and small writes Devanagari, the wrong script, for
     Telugu speech, with a word error rate above 1.0, which means the transcript is further from the reference than an empty one would be.
     A larger model is not the fix: small is 250 MB, took 107.95 s to load and 18.65 s to decode 11 s of audio here, and still scored

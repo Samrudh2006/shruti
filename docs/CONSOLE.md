@@ -88,7 +88,7 @@ wire, not file sizes. Measured on the live page after a real run.
 | what | bytes |
 |---|---:|
 | document (`console.html`), as GitHub Pages serves it, gzip | 22,407 |
-| the same document, uncompressed | 74,048 |
+| the same document, uncompressed | 74,389 |
 | same-origin assets: fonts, css, favicon | 135,896 |
 | engine, default build: library + loader + `ort-wasm-simd-threaded.asyncify.wasm` | 4,863,452 |
 | engine, smaller build: library + loader + `ort-wasm-simd-threaded.wasm` | 2,845,739 |

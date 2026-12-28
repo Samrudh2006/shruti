@@ -21,7 +21,14 @@ which is what the page says about them.
 
 | `hi-fleurs-0000-indicwav2vec-2026-12-28.json` | FLEURS Hindi 0000, 12.24 s, sha256 6182aea3b3ac | indicwav2vec-hindi, WER 0.2000, 6 of 30 reference words wrong, script purity 1.000, 40.8 s first load, 6.4 s decode |
 
-Rows on the page with no export behind them yet: whisper-small on the Telugu clip. Naming them here is the point - a hole that is written
+| `te-fleurs-0000-whisper-small-2026-12-28.json` | the same Telugu clip, language set to Telugu | whisper-small, WER 1.0526, 20 of 19 reference words wrong, script purity 0.000, 1.1 s load, 12.7 s decode |
+
+Every row in both tables is now backed by one of these files.
+
+whisper-small is the one row whose figure depends on a setting: with the language box left on
+detect, the same model on the same clip writes English ("In many countries, due to the gap
+year course...") and scores 1.1579, 22 of 19 reference words wrong, measured the same evening.
+The page now says so beside the table. Naming them here is the point - a hole that is written
 down is a hole someone can close.
 
 The Telugu row is worth reading twice: the first attempt at that model died with a network
