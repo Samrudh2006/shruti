@@ -211,7 +211,7 @@ guard, then the count:
     ok   scripts/check_page.py  page numbers match the committed runs (64 checks)
     ok   the test suite  29 tests (pytest)
 
-    guards: 17 ran, floor 17
+    guards: 18 ran, floor 18
     all guards pass
 
 Two things stop that being a script that prints OK. The run fails when fewer guards run
@@ -234,6 +234,7 @@ the file in a `finally` block:
 | `docs/index.html` | the VTS figure in the score panel | `check_score_block.py` |
 | `docs/index.html` | the script-purity figure in the stat strip | `check_stats_strip.py` |
 | `docs/index.html` | one bar's run name in the chart | `check_wave_chart.py` |
+| `docs/index.html` | a sentence crediting an agent | `check_page_attribution.py` |
 
 `check_console_claims.py` catches the other kind of drift: the console states the same
 measurement in its model hint and in its panel tables, so a model whose hint carries a
