@@ -770,6 +770,13 @@ $("run").addEventListener("click", async () => {
        so its script is the expectation, and the note says where it came from. */
     const inferredLang = m.sp === null ? referenceScriptLang(ref) : null;
     const sp = m.sp === null && inferredLang ? scriptPurity(hyp, inferredLang) : m.sp;
+    /* A visitor who types a Telugu reference and leaves the language on detect gets a
+       romanised transcript and a word error rate near 1, with nothing saying why. The
+       reference tells us the script, and WRITES knows which model can write it, so the
+       result can name the fix instead of leaving the number to be blamed on the page. */
+    const refLang = referenceScriptLang(ref);
+    const betterModel = refLang && WRITES[refLang] && WRITES[refLang] !== modelId ? WRITES[refLang] : null;
+    const betterName = betterModel ? betterModel.split("/").pop() : null;
     const spNote = m.sp !== null
       ? "share of letters in the expected script; 0.00 means it romanised"
       : (sp === null ? "pick a language, or type a reference in that script"
@@ -842,6 +849,9 @@ $("run").addEventListener("click", async () => {
       refWords: m.refWords,
       stt: state.result.stt,
     });
+    if (betterName) {
+      row("this model for your language", "no", `${modelId.split("/").pop()} romanises ${refLang === "te" ? "Telugu" : "Hindi"}; ${betterName} writes it, and the language box switches to it`, "lang-hint");
+    }
     say("done - " + (w === null ? "add your reference text to score it"
       : refShort
         ? `WER ${w.toFixed(4)}, but the transcript is ${hypWords} words against ${tokens(ref).length} in your reference, so the reference covers only part of the clip and this rate is not a measure of accuracy`
