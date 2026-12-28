@@ -206,7 +206,7 @@ async function run() {
     say("decoding the audio in this tab");
     const { audio, durationS } = await decode16k(bytes);
     if (!pipelinePromise) pipelinePromise = loadPipeline();
-    say("loading whisper-tiny (first use downloads about 40 MB)");
+    say("loading whisper-tiny (first use downloads about 46 MB: 40.8 MB of int8 weights, 2.5 MB of tokenizer, 2.7 MB of runtime)");
     const asr = await pipelinePromise;
     say("transcribing with whisper-tiny");
     const t0 = performance.now();

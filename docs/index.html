@@ -274,7 +274,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
     <p class="lede">The figures below are on screen before anything loads: they are the published result, read from the run committed in this repository. Press the button and whisper-tiny recomputes them in this tab, on the clip committed beside this page, and the page says which of the two you are looking at.</p>
     <div class="controls">
       <button id="sample-run" type="button">Run whisper-tiny on the committed clip</button>
-      <span id="sample-status" role="status" aria-live="polite"><span id="sample-phase">6.54 s of English speech &middot; about 40 MB to download the first time</span><span id="sample-clock" aria-hidden="true"></span></span>
+      <span id="sample-status" role="status" aria-live="polite"><span id="sample-phase">6.54 s of English speech &middot; about 46 MB the first time: 40.8 MB of int8 weights, 2.5 MB of tokenizer, 2.7 MB of WebAssembly runtime</span><span id="sample-clock" aria-hidden="true"></span></span>
     </div>
     <div class="result" id="sample-result">
       <p class="prov"><span class="badge" id="sample-badge">the published result</span><span class="said" id="sample-prov">from <b class="mono">runs/en-tiny.json</b>, clip <b class="mono">fleurs-en-0000</b>, one CPU core &middot; press the button to recompute it here</span></p>
@@ -517,6 +517,6 @@ shruti report --results runs/te.json \
 <script>/* An in-page jump has to clear the sticky header. Measure it rather than assume a
    number: several of these pages wrap the header to two rows on a narrow screen. */
 (function(){function f(){var b=0;document.querySelectorAll("body *").forEach(function(el){var c=getComputedStyle(el);if((c.position==="sticky"||c.position==="fixed")&&el.getBoundingClientRect().top<=2){var r=el.getBoundingClientRect();if(r.height>10&&r.bottom>b)b=r.bottom;}});document.documentElement.style.scrollPaddingTop=Math.round(b+12)+"px";}f();addEventListener("load",f);addEventListener("resize",f);})();</script>
-<script type="module" src="./sample-run.js?v=d3d2324e315c"></script>
+<script type="module" src="./sample-run.js?v=2fde14998b1a"></script>
 </body>
 </html>
