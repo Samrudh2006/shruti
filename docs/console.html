@@ -416,6 +416,22 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ---------- audio in ---------- */
+function wavSampleRate(buf) {
+  /* The sample rate a WAV says it has, or null for anything else. Reads the fmt chunk
+     rather than trusting the decoder, which was handed a 16 kHz context. */
+  try {
+    const v = new DataView(buf);
+    const tag = (o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+    if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
+    let off = 12;
+    while (off + 8 <= v.byteLength) {
+      const id = tag(off), size = v.getUint32(off + 4, true);
+      if (id === "fmt ") return v.getUint32(off + 12, true);
+      off += 8 + size + (size % 2);
+    }
+  } catch (e) { /* not a WAV we can read; say so by returning null */ }
+  return null;
+}
 async function decodeToMono16k(arrayBuffer) {
   const AC = window.AudioContext || window.webkitAudioContext;
   const ctx = new AC({ sampleRate: 16000 });
@@ -474,7 +490,13 @@ async function loadAudio(arrayBuffer, label) {
     if (state.url) URL.revokeObjectURL(state.url);
     state.url = URL.createObjectURL(new Blob([arrayBuffer]));
     const p = $("playback"); p.src = state.url; p.hidden = false;
-    $("audio-info").textContent = `${durationS.toFixed(2)} s · ${sampleRate} Hz source · sha256 ${state.sha.slice(0, 12)}`;
+    /* The decode context is created at 16 kHz, so the browser resamples every file
+       into it and buf.sampleRate is 16000 whatever the file was. The label read that
+       back as "16000 Hz source", which told a visitor with a 44.1 kHz stereo recording
+       that their source was 16 kHz. The rate is now read from the file's own header
+       when it is a WAV, and the label says what happened when it is not. */
+    const srcRate = wavSampleRate(arrayBuffer);
+    $("audio-info").textContent = `${durationS.toFixed(2)} s · ${srcRate ? srcRate + " Hz source" : "decoded to 16 kHz"} · sha256 ${state.sha.slice(0, 12)}`;
     $("run").disabled = false;
     $("compare").disabled = false;
     $("out").classList.add("hidden");
