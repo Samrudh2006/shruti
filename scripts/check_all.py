@@ -53,9 +53,14 @@ def _supports(path: str, flag: str) -> bool:
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
     found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
-    for path in _python_files("render_*.py"):
-        if _supports(path, "--check"):
-            found.append((path, ["--check"]))
+    # Every builder and renderer that answers --check, whichever prefix it carries.
+    # Naming one pattern meant a new kind of builder was invisible to the runner and
+    # still run by CI; scripts/check_ci_parity.py is the guard against that, and this
+    # is the half that keeps it true from the runner's side.
+    for pattern in ("render_*.py", "build_*.py"):
+        for path in _python_files(pattern):
+            if _supports(path, "--check"):
+                found.append((path, ["--check"]))
     return found
 
 

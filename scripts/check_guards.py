@@ -153,6 +153,16 @@ def _bump_wave_title(rel: str) -> None:
         text[:match.start()] + new + text[match.end():])
 
 
+def _plant_ci_only_check(rel: str) -> None:
+    """Add a CI step that runs a check the local runner does not run."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    if "python scripts/" not in text:
+        raise SystemExit("no script step in %s to add one after" % rel)
+    planted = text.rstrip("\n") + "\n          python scripts/check_planted_by_the_self_test.py --check\n"
+    open(full, "w", encoding="utf-8").write(planted)
+
+
 def _bump_facts_percent(rel: str) -> None:
     """Change one percentage in the derived facts file."""
     full = os.path.join(ROOT, rel)
@@ -249,6 +259,9 @@ CASES = [
     # The citable facts file, derived from the runs: a percentage edited by hand is
     # exactly what a citing project would then be citing.
     ("docs/FACTS.md", lambda: _bump_facts_percent("docs/FACTS.md"), "scripts/render_facts.py"),
+    # A check CI runs and the runner does not: the failure this guard exists for, and
+    # the only way to prove it rejects one is to plant one in the workflow.
+    (".github/workflows/ci.yml", lambda: _plant_ci_only_check(".github/workflows/ci.yml"), "scripts/check_ci_parity.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
     ("docs/CONSOLE.md", lambda: _bump_console_bytes("docs/CONSOLE.md"), "scripts/check_console_claims.py"),

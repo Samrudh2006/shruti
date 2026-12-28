@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `scripts/check_ci_parity.py` fails when CI runs a check that nothing local
+  runs. It reads the workflows, compares them with what `scripts/check_all.py`
+  enumerates, and counts a check as covered when a guard or a test runs it with
+  `--check`. The runner now also enumerates `build_*.py` that answer `--check`, so
+  a builder added tomorrow is run locally the day it is added rather than the day
+  someone notices. `scripts/check_all.json` carries an empty
+  `ci_parity_exceptions` block: no declarations today, because every check CI runs
+  is already run by the runner. An entry there means a check CI runs that the
+  runner cannot, and it has to carry the reason.
 - `docs/FACTS.md` states every published figure with the run it came from, the
   command that reproduces that run, and what the figure measures. It is derived
   from `runs/*.json` by `scripts/render_facts.py --write`, and `--check` fails
