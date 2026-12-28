@@ -190,6 +190,7 @@ select{max-width:100%}
       <p class="note" style="margin-top:10px">Transcripts are shown exactly as each model produced them. Whisper often emits a hallucinated lead-in on a short clip - "Thanks for watching!" from the tiny model above is one, and a stray syllable before the first real word is another - and that lead-in is the model's, not this page's.</p>
       <div class="controls" style="margin-top:12px">
         <button id="cmp-copy" class="ghost">Copy the comparison as JSON</button>
+        <button id="cmp-download" class="ghost">Download the comparison</button>
         <span id="cmp-status" style="font:12.5px/1.4 var(--mono);color:var(--muted)"></span>
       </div>
       <pre id="cmp-json" class="hidden"></pre>
@@ -959,6 +960,20 @@ $("cmp-copy").addEventListener("click", async () => {
   $("cmp-json").classList.remove("hidden");
   try { await navigator.clipboard.writeText(text); $("cmp-status").textContent = "comparison JSON copied"; }
   catch { $("cmp-status").textContent = "copy blocked - select the JSON below"; }
+});
+
+/* The single run has had a download since d5e624b; a comparison is the result a
+   visitor is more likely to want to keep, and clipboard access can be refused. */
+$("cmp-download").addEventListener("click", () => {
+  if (!state.compare) { $("cmp-status").textContent = "nothing compared yet"; return; }
+  const text = JSON.stringify(state.compare, null, 2);
+  const name = `shruti-comparison-${state.compare.audio.sha256.slice(0, 8)}.json`;
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  $("cmp-status").textContent = "saved " + name;
 });
 
 /* TTS leg: the browser's own synthesiser, timed to first audio */
