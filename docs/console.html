@@ -61,6 +61,12 @@ td.n{font-family:var(--mono);white-space:nowrap}
 .transcript.empty{color:var(--muted);border-left-color:var(--line2)}
 pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:auto;font:11.5px/1.7 var(--mono);color:var(--soft);max-height:320px}
 .steps{display:grid;gap:20px}
+/* A grid item's min-width is auto, so the audio row's controls pushed the column
+   wider than the panel: at 395px the "no audio yet" label sat outside the card's
+   white edge. min-width:0 lets the column shrink and the flex row wrap instead. */
+.steps > div{min-width:0}
+.controls{min-width:0;max-width:100%}
+#audio-info{overflow-wrap:anywhere}
 @media(max-width:720px){.figs{grid-template-columns:1fr 1fr}.fig:nth-child(2){border-right:0}}
 </style>
 </head>
