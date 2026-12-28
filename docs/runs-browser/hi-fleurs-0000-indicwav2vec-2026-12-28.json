@@ -1,0 +1,46 @@
+{
+  "source": "visitor-browser",
+  "synthetic": false,
+  "measured_where": "this browser tab, WebAssembly, single tab, no GPU",
+  "engine": {
+    "pipeline": "transformers.js",
+    "model": "onnx-community/indicwav2vec-hindi-ONNX",
+    "dtype": "q8",
+    "device": "wasm",
+    "wasm_build": "plain",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "audio": {
+    "name": "hi0_16k.wav",
+    "duration_s": 12.24,
+    "sha256": "6182aea3b3ac050bd312b8907cdb55d303b3a14871ac36a92fea20a3d7d88842"
+  },
+  "stt": {
+    "wall_ms": 6365.7,
+    "first_text_ms": null,
+    "rtf": 0.5201,
+    "model_load_ms": 40786.7,
+    "language_requested": "auto"
+  },
+  "hypothesis": "मेजर केन खाना भूमध्य सागर में सामान क्षेत्रों की तरह रोटी सब्जियों और मांस विशेष रूप से सुअर कामास पर आधारित है और जैतून के तेल का उपयोग करता है",
+  "reference": "मेजरकेन खाना भूमध्य सागर में समान क्षेत्रों की तरह रोटी सब्जियों और मांस विशेष रूप से सूअर का मांस पर आधारित है और जैतून के तेल का उपयोग करता है।",
+  "wer": 0.2,
+  "cer": 0.026087,
+  "script_purity": 1,
+  "script_purity_script": "hi",
+  "code_mix_fidelity": null,
+  "script_recall": {
+    "indic": {
+      "n": 30,
+      "kept": 25,
+      "recall": 0.8333333333333334
+    },
+    "latin": {
+      "n": 0,
+      "kept": 0,
+      "recall": null
+    }
+  },
+  "tts": null,
+  "vts": null
+}
