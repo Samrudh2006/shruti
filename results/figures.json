@@ -10,6 +10,7 @@
     "runs.0.aggregate.wer_median"
    ],
    "note": "published as 1.8% over 12 clips; the field holds the fraction, so the percentage is that number times 100",
+   "hub_name": "Median word error rate",
    "value": "0.0179",
    "computed": 0.017857142857142856,
    "derivable": true
@@ -21,6 +22,7 @@
     "runs.0.aggregate.wer_mean"
    ],
    "note": "published as 10.4%; 95% CI 0.0193-0.2433, percentile bootstrap over the clips",
+   "hub_name": "Mean word error rate",
    "value": "0.1042",
    "computed": 0.10418589086352244,
    "derivable": true
@@ -43,6 +45,7 @@
     "runs.0.score.turn_ms"
    ],
    "note": "what a person waits: median STT finalise plus median TTS synthesis to first audio, in milliseconds; not first text and not full decode",
+   "hub_name": "Median turn latency",
    "value": "2,161.4",
    "computed": 2161.3999999999996,
    "derivable": true
@@ -54,6 +57,7 @@
     "runs.0.score.budget_ms"
    ],
    "note": "the constant in VTS = 100 x quality x 800/(800 + turn_ms); a weight in a formula, not a measurement",
+   "hub_name": "Latency budget",
    "value": "800",
    "computed": 800.0,
    "derivable": true

@@ -36,6 +36,7 @@ VERSION = "0.1.0"
 SOURCES = [
     {
         "name": "Median word error rate, whisper-base on FLEURS English",
+        "hub_name": "Median word error rate",
         "file": "runs/en-base.json",
         "keys": ["runs.0.aggregate.wer_median"],
         "note": "published as 1.8% over 12 clips; the field holds the fraction, so the "
@@ -43,6 +44,7 @@ SOURCES = [
     },
     {
         "name": "Mean word error rate, whisper-base on FLEURS English",
+        "hub_name": "Mean word error rate",
         "file": "runs/en-base.json",
         "keys": ["runs.0.aggregate.wer_mean"],
         "note": "published as 10.4%; 95% CI 0.0193-0.2433, percentile bootstrap over the clips",
@@ -55,6 +57,7 @@ SOURCES = [
     },
     {
         "name": "Turn latency, whisper-base on FLEURS English",
+        "hub_name": "Median turn latency",
         "file": "runs/en-base.json",
         "keys": ["runs.0.score.turn_ms"],
         "note": "what a person waits: median STT finalise plus median TTS synthesis to "
@@ -62,6 +65,7 @@ SOURCES = [
     },
     {
         "name": "Latency budget in the VTS formula",
+        "hub_name": "Latency budget",
         "file": "runs/en-base.json",
         "keys": ["runs.0.score.budget_ms"],
         "note": "the constant in VTS = 100 x quality x 800/(800 + turn_ms); a weight in a "
@@ -153,6 +157,11 @@ def _load(rel: str):
 def entry(src: dict) -> dict:
     derivable = src.get("derivable", True)
     out = {"name": src["name"], "file": src["file"], "keys": src["keys"], "note": src["note"]}
+    if src.get("hub_name"):
+        # The label a citing project uses for this figure, where it uses one. Kept
+        # beside the name rather than instead of it: the reader joins on this, and a
+        # wrong mapping is worse than a missing one.
+        out["hub_name"] = src["hub_name"]
     if derivable:
         doc = _load(src["file"])
         resolved = [resolve(doc, key) for key in src["keys"]]
