@@ -53,9 +53,10 @@ function paintClock() {
   c.textContent = startedAt ? " · " + fmtDur(performance.now() - startedAt) : "";
 }
 function stopClock() {
-  paintClock();
   if (ticker) clearInterval(ticker);
   ticker = null;
+  const c = el("sample-clock");
+  if (c) c.textContent = "";
 }
 /* The same normalisation the console uses, character for character. Two surfaces of one
    project must not score the same transcript differently: a first version of this file kept
@@ -223,6 +224,13 @@ async function run() {
     el("sample-audio").textContent = durationS.toFixed(2) + " s";
     el("sample-meta").innerHTML = `${MODEL.split("/").pop()} &middot; q8 &middot; WebAssembly &middot; clip sha256 ` +
       `<b class="mono">${sha.slice(0, 12)}</b> &middot; measured in this tab ${fmtDur(elapsed)} after the click`;
+    if (published) {
+      el("sample-prov").innerHTML = "this tab, on your device &middot; the published row from " +
+        "<b class=\"mono\">runs/en-tiny.json</b> sha256 <b class=\"mono\">" + published.digest.slice(0, 12) +
+        "</b> is kept underneath for comparison";
+    } else {
+      el("sample-prov").textContent = "this tab, on your device, just now";
+    }
 
     const sameHyp = published ? normalize(published.hyp) === normalize(hyp) : null;
     const sameWer = published && wer !== null ? published.wer.toFixed(4) === wer.toFixed(4) : null;
