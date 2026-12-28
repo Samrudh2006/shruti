@@ -164,7 +164,7 @@ select{max-width:100%}
       <p style="font:11.5px/1.6 var(--mono);color:var(--muted);margin:0 0 10px">Each row is a run you made in this tab. Two different clips give two different rows, because nothing here is pre-computed.</p>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>clip</th><th>model</th><th>runtime</th><th>WER</th><th>words wrong / in reference</th><th>decode</th><th>RTF</th></tr></thead>
+          <thead><tr><th>clip</th><th>model</th><th>runtime</th><th>WER</th><th>words wrong / in reference</th><th>decode</th><th>RTF</th><th>remove</th></tr></thead>
           <tbody id="session-rows"></tbody>
         </table>
       </div>
@@ -1096,6 +1096,31 @@ function renderSession() {
     cell(r.wer === null ? "-" : r.edits + " / " + r.refWords, "n");
     cell((r.stt.wall_ms / 1000).toFixed(2) + " s", "n");
     cell(r.stt.rtf.toFixed(3), "n");
+    /* A visitor who measured the wrong clip, or measured it twice, could not take the row
+       back: the aggregate is presented as the number worth quoting, and a bad row stayed in
+       it until the tab was reloaded, which also lost the good rows. */
+    const drop = document.createElement("td");
+    drop.className = "n";
+    const btn = document.createElement("button");
+    btn.className = "ghost";
+    btn.type = "button";
+    btn.textContent = "\u00d7";
+    btn.setAttribute("aria-label", "remove this run from the session");
+    btn.addEventListener("click", () => {
+      const at = sessionRows.indexOf(r);
+      if (at !== -1) sessionRows.splice(at, 1);
+      $("session-status").textContent = "removed one run; " + sessionRows.length + " left";
+      $("session-json").classList.add("hidden");
+      if (!sessionRows.length) {
+        $("session").classList.add("hidden");
+        $("session-rows").innerHTML = "";
+        $("session-agg").innerHTML = "";
+        return;
+      }
+      renderSession();
+    });
+    drop.appendChild(btn);
+    tr.appendChild(drop);
     tbody.appendChild(tr);
   }
   const agg = new Map();
