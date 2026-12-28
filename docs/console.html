@@ -780,7 +780,10 @@ $("run").addEventListener("click", async () => {
     }
     row("real-time factor", (decodeMs / 1000 / state.durationS).toFixed(3), "decode wall time ÷ audio duration");
     row("first text", fmtMs(firstTokenMs), "first streamed token, measured in this tab");
-    row("model load", fmtMs(loadMs), "weights already cached in this browser");
+    /* The label used to say the weights were already cached, which is not something
+       this number knows: 44.15 s was measured on a tab where they were, because the
+       runtime still had to start. It now says what it measures. */
+    row("model load", fmtMs(loadMs), "from pressing the button to the model ready in this tab: runtime start plus any weight download");
     $("run-meta").textContent = `${modelId.split("/").pop()} · q8 · WebAssembly (${state.wasmBuild} build) · ${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · measured in this tab`;
     $("out").classList.remove("hidden");
     $("speak").disabled = !hyp;
