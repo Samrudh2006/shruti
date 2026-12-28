@@ -10,6 +10,10 @@ published a browser decode time for that model.
 This checks the contradiction that class produces: a model whose hint carries a
 browser measurement must not be described anywhere on the page as unmeasured.
 
+It also holds the one figure in docs/CONSOLE.md that can be checked exactly: the
+document's uncompressed size. That number moved every time the page gained a section,
+and nothing read it back, so the table said 14,755 bytes while the file was 71,381.
+
     python3 scripts/check_console_claims.py
 """
 
@@ -21,6 +25,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "console.html")
+DOC = os.path.join(ROOT, "docs", "CONSOLE.md")
+UNCOMPRESSED = re.compile(r"the same document, uncompressed \| ([\d,]+) \|")
 
 UNMEASURED = ("not measured here", "not yet measured in a browser",
               "not measured in a browser")
@@ -67,13 +73,27 @@ def main() -> int:
                         "%s: the hint publishes a browser measurement, and the row at "
                         "line %d still says %r" % (last, html.count("\n", 0, line_start) + 1, phrase))
 
+    # The document's own size, held to the committed file.
+    doc = open(DOC, encoding="utf-8").read()
+    match = UNCOMPRESSED.search(doc)
+    checked += 1
+    if not match:
+        failures.append("CONSOLE.md no longer carries the uncompressed document size row")
+    else:
+        want = os.path.getsize(PAGE)
+        got = int(match.group(1).replace(",", ""))
+        if got != want:
+            failures.append("CONSOLE.md says the document is %s bytes uncompressed, "
+                            "the file is %d" % (match.group(1), want))
+
     for f in failures:
         print("FAIL " + f)
     if failures:
         print("%d contradiction(s) between a hint and a table" % len(failures))
         return 1
     print("every model with a browser measurement in its hint agrees with every table "
-          "row that mentions it (%d models checked)" % checked)
+          "row that mentions it, and the document's stated size is the file's "
+          "(%d checks)" % checked)
     return 0
 
 

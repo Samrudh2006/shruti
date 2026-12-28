@@ -229,6 +229,7 @@ the file in a `finally` block:
 | `scripts/engine.json` | the recorded sha256 | `check_engine.py` |
 | `docs/MEASUREMENTS.md` | one rendered WER | `check_measurements.py` |
 | `docs/results.csv` | one rendered WER | `check_measurements.py` |
+| `docs/CONSOLE.md` | the document's uncompressed size | `check_console_claims.py` |
 | `docs/index.html` | one table cell | `check_live.py` (compares it with the served page) |
 | `docs/index.html` | the VTS figure in the score panel | `check_score_block.py` |
 | `docs/index.html` | the script-purity figure in the stat strip | `check_stats_strip.py` |
@@ -243,7 +244,9 @@ file changed from its stat cache: a same-size edit inside the same timestamp tic
 called unmodified, `git add -A` skips it, and the commit goes out without the change
 while the working tree still shows it.
 
-It reports `every generator check rejects a broken artefact: 8 of 8 checked`. A
+It reports one line per artefact and ends with `every generator check rejects a broken
+artefact: N of M checked`, where M grows as artefacts get their own guard, and the
+served-page row joins in only when GitHub Pages has already deployed this checkout. A
 separate guard, `check_guards_tracked.py`, exists because of a mistake made here: a new
 guard was written, run green and left out of the commit, so the commit raised the floor
 and pointed at a file nobody else would have. The score

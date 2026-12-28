@@ -127,6 +127,19 @@ def _bump_stat_tile(rel: str) -> None:
         text[:match.start(2)] + new + text[match.end(2):])
 
 
+def _bump_console_bytes(rel: str) -> None:
+    """Change the uncompressed document size CONSOLE.md states."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    pattern = re.compile(r"(the same document, uncompressed \| )([\d,]+)( \|)")
+    match = pattern.search(text)
+    if not match:
+        raise SystemExit("no uncompressed document size found in %s to break" % rel)
+    new = "{:,}".format(int(match.group(2).replace(",", "")) + 1000)
+    open(full, "w", encoding="utf-8").write(
+        text[:match.start(2)] + new + text[match.end(2):])
+
+
 # artefact, how to break it, the guard that owns it
 CASES = [
     ("runs/en-base.json", lambda: _bump_json_number("runs/en-base.json", ("runs", 0, "aggregate", "wer_mean")), "scripts/check_page.py"),
@@ -140,6 +153,7 @@ CASES = [
     ("scripts/engine.json", lambda: _bump_engine_digest("scripts/engine.json"), "scripts/check_engine.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
+    ("docs/CONSOLE.md", lambda: _bump_console_bytes("docs/CONSOLE.md"), "scripts/check_console_claims.py"),
     # The served page is the same file seen from outside: breaking it locally must
     # also be caught by the guard that compares it with what GitHub Pages serves.
     ("docs/index.html", lambda: _bump_page_cell("docs/index.html"), "scripts/check_live.py"),
