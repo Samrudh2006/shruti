@@ -164,6 +164,17 @@ def _plant_attribution(rel: str) -> None:
     open(full, "w", encoding="utf-8").write(text.replace(marker, planted + marker, 1))
 
 
+def _bump_console_table_cell(rel: str) -> None:
+    """Change one WER cell in the console's own model table."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    pattern = re.compile(r'<td class="n">1\.0000</td>')
+    if not pattern.search(text):
+        raise SystemExit("no WER cell found in %s to break" % rel)
+    open(full, "w", encoding="utf-8").write(
+        pattern.sub('<td class="n">0.9000</td>', text, count=1))
+
+
 # artefact, how to break it, the guard that owns it
 CASES = [
     ("runs/en-base.json", lambda: _bump_json_number("runs/en-base.json", ("runs", 0, "aggregate", "wer_mean")), "scripts/check_page.py"),
@@ -180,6 +191,8 @@ CASES = [
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
     ("docs/CONSOLE.md", lambda: _bump_console_bytes("docs/CONSOLE.md"), "scripts/check_console_claims.py"),
+    # The console's own table cells, against the browser exports that measured them.
+    ("docs/console.html", lambda: _bump_console_table_cell("docs/console.html"), "scripts/check_console_claims.py"),
     # The served page is the same file seen from outside: breaking it locally must
     # also be caught by the guard that compares it with what GitHub Pages serves.
     ("docs/index.html", lambda: _bump_page_cell("docs/index.html"), "scripts/check_live.py"),

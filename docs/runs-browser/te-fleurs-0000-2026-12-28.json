@@ -1,0 +1,48 @@
+{
+  "source": "visitor-browser",
+  "synthetic": false,
+  "measured_where": "this browser tab, WebAssembly, one model at a time",
+  "audio": {
+    "name": "te0_16k.wav",
+    "duration_s": 10.98,
+    "sha256": "be9e440f03aa8ce0dacd32c145b69667a564a16a7775c9da4ae8340db9d92bb8"
+  },
+  "reference": "చాలా సందర్భాల్లో విదేశాల్లో ఒక గ్యాప్ ఇయర్ కోర్సులో చేరడం వల్ల మీ స్వంత దేశంలో తిరిగి ఉన్నత విద్యకు వెళ్లే మీ అవకాశాలను మెరుగుపరుచుకోవచ్చు",
+  "language_requested": "te",
+  "engine": {
+    "pipeline": "transformers.js",
+    "dtype": "q8",
+    "device": "wasm",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "models": [
+    {
+      "model": "onnx-community/whisper-tiny",
+      "hypothesis": "Ciao!",
+      "wer": 1,
+      "cer": 1,
+      "script_purity": 0,
+      "decode_ms": 1439.5,
+      "rtf": 0.1311,
+      "first_text_ms": 1398.1,
+      "model_load_ms": 0.2
+    },
+    {
+      "model": "onnx-community/whisper-base",
+      "hypothesis": "dhb",
+      "wer": 1,
+      "cer": 1,
+      "script_purity": 0,
+      "decode_ms": 2834.5,
+      "rtf": 0.2582,
+      "first_text_ms": 2761.1,
+      "model_load_ms": 65844.8
+    }
+  ],
+  "failures": [
+    {
+      "model": "John-Elliot/whisper-telugu-small-onnx",
+      "error": "network error"
+    }
+  ]
+}

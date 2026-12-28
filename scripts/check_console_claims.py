@@ -10,7 +10,8 @@ published a browser decode time for that model.
 This checks the contradiction that class produces: a model whose hint carries a
 browser measurement must not be described anywhere on the page as unmeasured.
 
-It also holds the one figure in docs/CONSOLE.md that can be checked exactly: the
+It also holds the page's per-model tables to the browser exports committed under
+docs/runs-browser/, and the one figure in docs/CONSOLE.md that can be checked exactly: the
 document's uncompressed size. That number moved every time the page gained a section,
 and nothing read it back, so the table said 14,755 bytes while the file was 71,381.
 
@@ -19,6 +20,8 @@ and nothing read it back, so the table said 14,755 bytes while the file was 71,3
 
 from __future__ import annotations
 
+import glob
+import json
 import os
 import re
 import sys
@@ -26,6 +29,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "console.html")
 DOC = os.path.join(ROOT, "docs", "CONSOLE.md")
+BROWSER_RUNS = os.path.join(ROOT, "docs", "runs-browser")
 UNCOMPRESSED = re.compile(r"the same document, uncompressed \| ([\d,]+) \|")
 
 UNMEASURED = ("not measured here", "not yet measured in a browser",
@@ -41,6 +45,31 @@ def hints(html: str) -> dict:
     for key, value in re.findall(r'"(.*?)":\s*"((?:[^"\\]|\\.)*)"', block.group(1)):
         found[key] = value.encode().decode("unicode_escape")
     return found
+
+
+def table_rows(html: str) -> dict:
+    """model name as the page writes it -> the cells of its row, from every table."""
+    found = {}
+    for body in re.findall(r"<tbody[^>]*>(.*?)</tbody>", html, re.S):
+        for row in re.findall(r"<tr>(.*?)</tr>", body, re.S):
+            cells = [re.sub(r"<[^>]+>", "", c).strip()
+                     for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+            if not cells:
+                continue
+            name = re.split(r"[\s(]", cells[0])[0]
+            if name:
+                found.setdefault(name, cells)
+    return found
+
+
+def browser_exports() -> list:
+    exports = []
+    for path in sorted(glob.glob(os.path.join(BROWSER_RUNS, "*.json"))):
+        try:
+            exports.append((os.path.basename(path), json.load(open(path, encoding="utf-8"))))
+        except (OSError, ValueError):
+            continue
+    return exports
 
 
 def main() -> int:
@@ -73,6 +102,35 @@ def main() -> int:
                         "%s: the hint publishes a browser measurement, and the row at "
                         "line %d still says %r" % (last, html.count("\n", 0, line_start) + 1, phrase))
 
+    # The page's tables, held to the browser exports that measured them.
+    rows = table_rows(html)
+    backed = set()
+    for name, data in browser_exports():
+        for row in data.get("models", []):
+            model = row.get("model", "").split("/")[-1].replace("-onnx", "")
+            model = re.sub(r"-ONNX$", "", model, flags=re.I)
+            cells = rows.get(model)
+            checked += 1
+            if not cells:
+                failures.append(f"{name}: exports {model}, and the page has no row for it")
+                continue
+            backed.add(model)
+            expected = []
+            if row.get("wer") is not None:
+                expected.append(("WER", cells[2], "%.4f" % row["wer"]))
+            ref_words = len((data.get("reference") or "").split())
+            if row.get("wer") is not None and ref_words:
+                expected.append(("wrong / words", cells[3],
+                                 "%d / %d" % (round(row["wer"] * ref_words), ref_words)))
+            if row.get("script_purity") is not None:
+                expected.append(("script purity", cells[4], "%.3f" % row["script_purity"]))
+            for what, got, want in expected:
+                checked += 1
+                if got != want:
+                    failures.append(f"{name}: page row {model} says {what} {got!r}, the "
+                                    f"export says {want!r}")
+    unbacked = sorted(set(rows) - backed)
+
     # The document's own size, held to the committed file.
     doc = open(DOC, encoding="utf-8").read()
     match = UNCOMPRESSED.search(doc)
@@ -92,8 +150,9 @@ def main() -> int:
         print("%d contradiction(s) between a hint and a table" % len(failures))
         return 1
     print("every model with a browser measurement in its hint agrees with every table "
-          "row that mentions it, and the document's stated size is the file's "
-          "(%d checks)" % checked)
+          "row that mentions it, every row backed by a browser export matches it, and the "
+          "document's stated size is the file's (%d checks; %d row(s) with no export yet: %s)"
+          % (checked, len(unbacked), ", ".join(unbacked) if unbacked else "none"))
     return 0
 
 

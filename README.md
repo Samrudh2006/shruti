@@ -230,6 +230,7 @@ the file in a `finally` block:
 | `docs/MEASUREMENTS.md` | one rendered WER | `check_measurements.py` |
 | `docs/results.csv` | one rendered WER | `check_measurements.py` |
 | `docs/CONSOLE.md` | the document's uncompressed size | `check_console_claims.py` |
+| `docs/console.html` | a WER cell in the model table | `check_console_claims.py` |
 | `docs/index.html` | one table cell | `check_live.py` (compares it with the served page) |
 | `docs/index.html` | the VTS figure in the score panel | `check_score_block.py` |
 | `docs/index.html` | the script-purity figure in the stat strip | `check_stats_strip.py` |
