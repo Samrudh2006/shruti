@@ -791,7 +791,6 @@ $("run").addEventListener("click", async () => {
         refShort
           ? `wrong words divided by reference words - but the transcript is ${hypWords} words and your reference ${tokens(ref).length}, so the reference covers only part of the clip and this rate is not a measure of accuracy`
           : "wrong words divided by reference words, over this one clip");
-    if (refShort) say(`done - the transcript is ${hypWords} words and your reference is ${tokens(ref).length}: type the whole clip's words for a rate that means something`, true);
     row("character error rate", c === null ? "needs a reference" : c.toFixed(4), "same, character level");
     row("script purity", sp === null ? "pick a language, or type a reference in that script" : sp.toFixed(3), spNote);
     row("code-mix fidelity", cm === null ? "no Latin words in the reference" : cm.toFixed(3), "share of the reference's English words that survived");
@@ -816,7 +815,10 @@ $("run").addEventListener("click", async () => {
       refWords: m.refWords,
       stt: state.result.stt,
     });
-    say("done - " + (w === null ? "add your reference text to score it" : "WER " + w.toFixed(4)));
+    say("done - " + (w === null ? "add your reference text to score it"
+      : refShort
+        ? `WER ${w.toFixed(4)}, but the transcript is ${hypWords} words against ${tokens(ref).length} in your reference, so the reference covers only part of the clip and this rate is not a measure of accuracy`
+        : "WER " + w.toFixed(4)));
   } catch (err) {
     say("run failed: " + (err && err.message ? err.message : err), true);
   } finally {
