@@ -140,6 +140,19 @@ def _bump_console_bytes(rel: str) -> None:
         text[:match.start(2)] + new + text[match.end(2):])
 
 
+def _bump_wave_title(rel: str) -> None:
+    """Rename one bar's run in the landing page's chart."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    pattern = re.compile(r"<title>(\w+) on (fleurs-en) · WER ([\d.]+)</title>")
+    match = pattern.search(text)
+    if not match:
+        raise SystemExit("no chart bar found in %s to break" % rel)
+    new = "<title>%s on %s · WER %s</title>" % ("nonsense", match.group(2), match.group(3))
+    open(full, "w", encoding="utf-8").write(
+        text[:match.start()] + new + text[match.end():])
+
+
 # artefact, how to break it, the guard that owns it
 CASES = [
     ("runs/en-base.json", lambda: _bump_json_number("runs/en-base.json", ("runs", 0, "aggregate", "wer_mean")), "scripts/check_page.py"),
@@ -150,6 +163,7 @@ CASES = [
     ("docs/index.html", lambda: _bump_score_block("docs/index.html"), "scripts/check_score_block.py"),
     # The stat strip is a third hand-written shape on the same page, with its own guard.
     ("docs/index.html", lambda: _bump_stat_tile("docs/index.html"), "scripts/check_stats_strip.py"),
+    ("docs/index.html", lambda: _bump_wave_title("docs/index.html"), "scripts/check_wave_chart.py"),
     ("scripts/engine.json", lambda: _bump_engine_digest("scripts/engine.json"), "scripts/check_engine.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
