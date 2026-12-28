@@ -144,6 +144,27 @@ test exists:
   `scripts/check_engine.py` verifies that the cache-busted retry URL serves
   byte-identical engine code to the pinned one.
 
+## What the page tells a visitor who is about to get a wrong number
+
+Three cases, all measured on 2026-12-28, all handled on the page rather than left to
+the reader.
+
+- **The wrong model for the language.** A Telugu clip with the language left on detect
+  runs whisper tiny: WER 1.0000, 19 of 19 reference words wrong, script purity 0.000.
+  The result carries a row saying so - "this model for your language: no, whisper-tiny
+  romanises Telugu; whisper-telugu-small-onnx writes it, and the language box switches
+  to it". Picking the language switches the model before the run, so the row only
+  appears for someone who typed a reference in that script and left the box alone.
+- **A reference that covers part of the clip.** A 112.10 s clip with a 15-word
+  reference scores WER 54.6000, which is arithmetically right and useless as a rate.
+  The status line and the row both give the two word counts and say the reference
+  covers only part of the clip, so the number is not read as accuracy.
+- **A file that was not 16 kHz.** The decode context is created at 16 kHz, so the
+  browser resamples every file into it and the buffer's rate is always 16000. The label
+  used to report that back as the source rate; it now reads the file's own fmt chunk
+  (a 44.1 kHz stereo WAV shows "44100 Hz source") and says "decoded to 16 kHz" for
+  formats it cannot read.
+
 ## What is not claimed
 
 - Not a benchmark. One clip per language, one browser, one machine, no GPU.
