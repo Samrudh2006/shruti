@@ -153,6 +153,18 @@ def _bump_wave_title(rel: str) -> None:
         text[:match.start()] + new + text[match.end():])
 
 
+def _shorten_ort_pin(rel: str) -> None:
+    """Drop a character from the runtime build the landing page pins, as it once was."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    match = re.search(r'(ORT_BASE\s*=\s*"https://cdn\.jsdelivr\.net/npm/onnxruntime-web@[\d.]+-dev\.\d+-)([0-9a-f]+)(/dist/")', text)
+    if not match:
+        raise SystemExit("no ONNX Runtime pin in %s to break" % rel)
+    short = match.group(2)[:-1]
+    open(full, "w", encoding="utf-8").write(
+        text[:match.start(2)] + short + text[match.end(2):])
+
+
 def _bump_sample_wer(rel: str) -> None:
     """Change the published word error rate the run box states before the model loads."""
     full = os.path.join(ROOT, rel)
@@ -204,6 +216,9 @@ CASES = [
     ("docs/index.html", lambda: _bump_sample_wer("docs/index.html"), "scripts/check_sample_block.py"),
     ("docs/index.html", lambda: _plant_attribution("docs/index.html"), "scripts/check_page_attribution.py"),
     ("scripts/engine.json", lambda: _bump_engine_digest("scripts/engine.json"), "scripts/check_engine.py"),
+    # A pin that names a build which does not exist: the landing page shipped one
+    # character short, and the run died on a 404 in the browser.
+    ("docs/sample-run.js", lambda: _shorten_ort_pin("docs/sample-run.js"), "scripts/check_engine.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
     ("docs/CONSOLE.md", lambda: _bump_console_bytes("docs/CONSOLE.md"), "scripts/check_console_claims.py"),

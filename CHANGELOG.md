@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The landing page's run control loaded a runtime build that does not exist: the
+  pinned ONNX Runtime URL was eight characters of a commit hash short, so every
+  click ended in "no available backend found" against a 404. The pin now matches
+  the console's, the build's module digests are recorded in `scripts/engine.json`,
+  and `check_engine.py` fetches both files, fails on a changed build, and fails if
+  the two pages pin different ones.
 - The run box no longer starts empty. The published result - the transcript, the
   word error rate, the wrong-word count, the decode time on the measured machine,
   the clip's sha256 - is written into the page itself, so it is on screen before

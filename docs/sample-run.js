@@ -16,7 +16,7 @@
  * seconds live in the status pill.
  */
 const TF_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
-const ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a/dist/";
+const ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/";
 const MODEL = "onnx-community/whisper-tiny";
 const RUN_FILE = "./runs/en-tiny.json";
 const CLIP_FILE = "./sample-clip.json";

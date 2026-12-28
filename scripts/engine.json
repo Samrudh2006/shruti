@@ -5,5 +5,14 @@
   "sha256": "8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb",
   "bytes": 587917,
   "why": "The console imports this exact URL at run time. scripts/check_engine.py fetches it and fails on any change, so the page cannot silently run a different build.",
-  "recorded": "2026-12-27"
+  "recorded": "2026-12-27",
+  "ort": {
+    "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/",
+    "files": {
+      "ort-wasm-simd-threaded.mjs": "c57ca56328877353a575e51bbca6f18450027d6c9bf2307a2cb2c41363b4de9f",
+      "ort-wasm-simd-threaded.asyncify.mjs": "0966b6105cd936744498aa60df7a22cbd47af3374dbc64a9ab561c08a71e3611"
+    },
+    "why": "Both pages pin this ONNX Runtime build by absolute URL, because leaving wasmPaths unset breaks on the cache-busted import the retry path uses. A pin that does not exist is a one-click run that dies on a 404: the landing page shipped one, eight characters of a commit hash short, and nothing noticed until a browser tried to run it. scripts/check_engine.py now fetches both module files and compares their digests, and fails if the two pages pin different builds.",
+    "recorded": "2026-12-29"
+  }
 }
