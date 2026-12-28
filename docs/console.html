@@ -74,6 +74,34 @@ pre{background:var(--paper);border:1px solid var(--line);padding:14px;overflow:a
 select{max-width:100%}
 #audio-info{overflow-wrap:anywhere}
 @media(max-width:720px){.figs{grid-template-columns:1fr 1fr}.fig:nth-child(2){border-right:0}}
+/* 390px: six columns cannot hold six columns. Each row becomes a stack - the first
+   cell is the row's name, every other cell carries the header it belongs to - and
+   the label is copied from the thead by script, so a generated row and a
+   hand-written one are treated the same and a renamed column renames both. */
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  h1{font-size:30px}
+  .lede{font-size:14.5px}
+  .panel{padding:18px 16px}
+  table{display:block;margin-top:12px}
+  thead{display:none}
+  tbody{display:block}
+  table tr{display:block;border-top:1px solid var(--line2);padding:10px 0 8px}
+  table tr:first-child{border-top:0}
+  table td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+    border:0;padding:3px 0;text-align:right;white-space:normal;overflow-wrap:anywhere;
+    font-family:var(--mono);font-size:12px;line-height:1.55}
+  table td::before{content:attr(data-label);flex:0 0 38%;font:500 9.5px/1.6 var(--mono);
+    letter-spacing:.12em;text-transform:uppercase;color:var(--ochre);text-align:left}
+  table td:first-child{display:block;text-align:left;font-family:var(--sans);
+    font-size:15px;line-height:1.4;padding:0 0 6px}
+  table td:first-child::before{content:"";display:none}
+  table td.n{white-space:normal}
+  .transcript{font-size:14px;padding:10px 12px}
+  pre{font-size:10.5px}
+  .controls{gap:9px}
+  #status{font-size:11.5px}
+}
 </style>
 </head>
 <body>
@@ -1276,6 +1304,30 @@ rcBtn.addEventListener("click", async () => {
     rcBtn.disabled = false;
   }
 });
+</script>
+<script>
+/* One label per cell, taken from the header the cell sits under. Below 560px the CSS
+   stacks each row and prints that label beside the value; above it, the labels are
+   inert. Copied rather than typed so every table - the hand-written ones and the ones
+   the page builds as it measures - carries the same labels. */
+(function () {
+  function labelTable(table) {
+    var heads = [].map.call(table.querySelectorAll("thead th"), function (th) {
+      return th.textContent.trim();
+    });
+    if (!heads.length) return;
+    [].forEach.call(table.querySelectorAll("tbody tr"), function (tr) {
+      [].forEach.call(tr.children, function (td, i) {
+        if (heads[i] && td.getAttribute("data-label") !== heads[i]) td.setAttribute("data-label", heads[i]);
+      });
+    });
+  }
+  function labelTables() { [].forEach.call(document.querySelectorAll("table"), labelTable); }
+  labelTables();
+  if ("MutationObserver" in window) {
+    new MutationObserver(labelTables).observe(document.body, { childList: true, subtree: true });
+  }
+})();
 </script>
 </body>
 </html>
