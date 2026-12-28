@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The script tags carry a token derived from the file they load, and
+  `scripts/render_asset_versions.py --check` fails on a stale one. GitHub Pages
+  serves `.js` with `max-age=600`, so a returning visitor ran the previous
+  `sample-run.js` for ten minutes after a deploy and a fix looked like it had not
+  landed. The token is the first twelve hex of the file's SHA-256.
+- The run control loads the plain ONNX Runtime build before the asyncify one: the
+  wasm file is 2.7 MB on the wire instead of 4.7 MB, with the same transcript,
+  which is the build the console already measured.
 - The landing page's run control loaded a runtime build that does not exist: the
   pinned ONNX Runtime URL was eight characters of a commit hash short, so every
   click ended in "no available backend found" against a 404. The pin now matches

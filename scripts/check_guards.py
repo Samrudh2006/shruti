@@ -153,6 +153,18 @@ def _bump_wave_title(rel: str) -> None:
         text[:match.start()] + new + text[match.end():])
 
 
+def _stale_script_token(rel: str) -> None:
+    """Give a script tag a token that is not the digest of the file it loads."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    pattern = re.compile(r'(sample-run\.js\?v=)([0-9a-f]+)')
+    match = pattern.search(text)
+    if not match:
+        raise SystemExit("no versioned script tag in %s to break" % rel)
+    open(full, "w", encoding="utf-8").write(
+        text[:match.start(2)] + "deadbeef1234" + text[match.end(2):])
+
+
 def _shorten_ort_pin(rel: str) -> None:
     """Drop a character from the runtime build the landing page pins, as it once was."""
     full = os.path.join(ROOT, rel)
@@ -219,6 +231,9 @@ CASES = [
     # A pin that names a build which does not exist: the landing page shipped one
     # character short, and the run died on a 404 in the browser.
     ("docs/sample-run.js", lambda: _shorten_ort_pin("docs/sample-run.js"), "scripts/check_engine.py"),
+    # A script tag whose token is not the digest of the file it loads: the page
+    # then serves the previous script for ten minutes after every deploy.
+    ("docs/index.html", lambda: _stale_script_token("docs/index.html"), "scripts/render_asset_versions.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
     ("docs/CONSOLE.md", lambda: _bump_console_bytes("docs/CONSOLE.md"), "scripts/check_console_claims.py"),
