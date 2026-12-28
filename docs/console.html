@@ -405,7 +405,15 @@ function say(msg, isErr) {
   statusEl.classList.toggle("err", !!isErr);
 }
 const state = { audio: null, sampleRate: 16000, durationS: 0, sha: "", url: "", name: "", model: null, modelName: "", result: null, wasmBuild: "none" };
-window.addEventListener("DOMContentLoaded", () => { if (typeof showHint === "function") showHint(); });
+window.addEventListener("DOMContentLoaded", () => {
+  if (typeof showHint === "function") showHint();
+  /* The runtime and the default model's weights are the first thing a run waits for:
+     44.15 s was measured on a tab where the weights were already cached, because the
+     runtime still had to start. Warming them while the visitor reads the page moves
+     that wait off the button press. Three seconds of quiet first, so a visitor who
+     leaves immediately does not pay for 40 MB. */
+  setTimeout(() => { if (typeof prefetchModel === "function") prefetchModel($("model").value); }, 3000);
+});
 
 /* ---------- audio in ---------- */
 async function decodeToMono16k(arrayBuffer) {
@@ -603,7 +611,7 @@ function showHint() {
   const size = (HINTS[id] || "").split("\u00b7")[0].trim();
   $("model-hint").textContent = (HINTS[id] || "") +
     (PREFETCH_OK.has(id)
-      ? " \u00b7 this model starts downloading as soon as you pick a clip, so the button is usually quick once you have one"
+      ? " \u00b7 this model starts downloading a few seconds after the page opens, so the button is usually quick"
       : " \u00b7 this model starts downloading when you select it, so you can pick another model or leave before anything large is fetched") +
     " \u00b7 the first load is a download, so its time is your connection's, not the model's: the same download took 86 s on one link and about seven minutes on another, and the progress line above is the only honest estimate until it finishes";
 }
