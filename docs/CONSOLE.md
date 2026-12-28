@@ -79,7 +79,6 @@ Two things worth keeping:
 
 The Hindi ONNX export states no licence, so the page links it and does not vendor it.
 
-A throwaway probe page reproduces the raw model measurement without touching the console: `/indic-probe.html` on the site.
 
 ## What the page transfers
 
