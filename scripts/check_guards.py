@@ -153,6 +153,16 @@ def _bump_wave_title(rel: str) -> None:
         text[:match.start()] + new + text[match.end():])
 
 
+def _bump_figure_value(rel: str) -> None:
+    """Publish a figure that its own source file does not support."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    broken, count = re.subn(r'("value": ")0\.1042(")', r'\g<1>0.2042\g<2>', text, count=1)
+    if not count:
+        raise SystemExit("no mean word error rate figure in %s to break" % rel)
+    open(full, "w", encoding="utf-8").write(broken)
+
+
 def _plant_ci_only_check(rel: str) -> None:
     """Add a CI step that runs a check the local runner does not run."""
     full = os.path.join(ROOT, rel)
@@ -255,13 +265,16 @@ CASES = [
     ("docs/sample-run.js", lambda: _shorten_ort_pin("docs/sample-run.js"), "scripts/check_engine.py"),
     # A script tag whose token is not the digest of the file it loads: the page
     # then serves the previous script for ten minutes after every deploy.
-    ("docs/index.html", lambda: _stale_script_token("docs/index.html"), "scripts/render_asset_versions.py"),
+    ("docs/index.html", lambda: _stale_script_token("docs/index.html"), "scripts/render_asset_versions.py", ["--check"]),
     # The citable facts file, derived from the runs: a percentage edited by hand is
     # exactly what a citing project would then be citing.
-    ("docs/FACTS.md", lambda: _bump_facts_percent("docs/FACTS.md"), "scripts/render_facts.py"),
+    ("docs/FACTS.md", lambda: _bump_facts_percent("docs/FACTS.md"), "scripts/render_facts.py", ["--check"]),
     # A check CI runs and the runner does not: the failure this guard exists for, and
     # the only way to prove it rejects one is to plant one in the workflow.
     (".github/workflows/ci.yml", lambda: _plant_ci_only_check(".github/workflows/ci.yml"), "scripts/check_ci_parity.py"),
+    # A figure published against a value its source file does not hold: the failure
+    # a citing project would inherit.
+    ("results/figures.json", lambda: _bump_figure_value("results/figures.json"), "scripts/render_figures.py", ["--check"]),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
     ("docs/CONSOLE.md", lambda: _bump_console_bytes("docs/CONSOLE.md"), "scripts/check_console_claims.py"),
@@ -281,13 +294,25 @@ def main() -> int:
     checked = 0
     unverified = 0
     print("%-28s %-26s %s" % ("broken artefact", "owning guard", "result"))
-    for rel, break_it, guard in CASES:
+    for case in CASES:
+        rel, break_it, guard = case[0], case[1], case[2]
+        extra = case[3] if len(case) > 3 else []
         original = _read(rel)
         try:
             break_it()
-            proc = subprocess.run([sys.executable, guard], cwd=ROOT, capture_output=True, text=True)
+            proc = subprocess.run([sys.executable, guard] + list(extra), cwd=ROOT,
+                                  capture_output=True, text=True)
             out = (proc.stdout or "") + (proc.stderr or "")
-            if proc.returncode != 0:
+            if proc.returncode == 2 and "usage:" in out:
+                # argparse rejected the invocation. A guard run the wrong way proves
+                # nothing about the artefact, and counting it as a rejection is how a
+                # self-test reports green while testing the argument parser.
+                checked += 1
+                holes += 1
+                print("%-28s %-26s RAN WITH THE WRONG ARGUMENTS (exit 2): %s"
+                      % (rel, os.path.basename(guard),
+                         next((l for l in out.splitlines() if "usage:" in l), "")[:60]))
+            elif proc.returncode != 0:
                 checked += 1
                 print("%-28s %-26s rejected (exit %d)" % (rel, os.path.basename(guard), proc.returncode))
             elif "unverified" in out.lower():

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `results/figures.json` lists every figure this repository publishes as
+  `{name, value, file, keys, note}`, so a citing project reads one file at HEAD
+  instead of restating a number. It is generated from the files that own each
+  figure by `scripts/render_figures.py --write`; `--check` resolves every key in
+  its file, compares it to the published value, and fails on any disagreement - a
+  hand-edited value, a key that no longer resolves, or a source file that moved. A
+  claim with no field to read carries `derivable: false` and must still appear in
+  the file that explains it. The check also runs in CI.
+- `scripts/check_guards.py` invoked the renderer guards without `--check`, so three
+  of its cases were "rejected" by argparse (exit 2) rather than by the guard
+  reading a broken artefact. Those cases now pass the flag CI passes, and an
+  exit 2 with a usage message is counted as a hole instead of a rejection. 19 of
+  19 owning guards now reject their broken artefact on the guard's own terms.
 - `scripts/check_ci_parity.py` fails when CI runs a check that nothing local
   runs. It reads the workflows, compares them with what `scripts/check_all.py`
   enumerates, and counts a check as covered when a guard or a test runs it with
