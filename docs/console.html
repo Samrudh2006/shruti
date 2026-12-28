@@ -865,6 +865,10 @@ $("run").addEventListener("click", async () => {
     addSessionRow({
       audio: state.result.audio,
       engine: state.result.engine,
+      /* The reference travels with the row: a WER without the words it was scored
+         against cannot be checked by anyone, including the visitor tomorrow. */
+      reference: ref || null,
+      language: langSel,
       wer: m.wer,
       edits: m.edits,
       refWords: m.refWords,
@@ -1132,7 +1136,7 @@ $("session-download").addEventListener("click", () => {
     aggregate: [...agg.values()].map((a) => ({
       ...a, wer_over_set: Number((a.words_wrong / a.reference_words).toFixed(6)),
     })),
-    note: "Each row is one run in this tab. A word error rate over one clip is that clip's fraction, not a property of the model; the aggregate is sum of wrong words over sum of reference words for the rows that had a reference.",
+    note: "Each row is one run in this tab, with the reference text it was scored against and the language asked for, so any rate here can be re-derived. A word error rate over one clip is that clip's fraction, not a property of the model; the aggregate is sum of wrong words over sum of reference words for the rows that had a reference.",
   };
   const text = JSON.stringify(doc, null, 2);
   $("session-json").textContent = text;
@@ -1150,6 +1154,8 @@ function addSessionRowFromMeasure(m) {
   addSessionRow({
     audio: { name: state.name, sha256: state.sha, duration_s: Number(state.durationS.toFixed(3)) },
     engine: { model: m.modelId, wasm_build: state.wasmBuild },
+    reference: m.ref || null,
+    language: m.lang || "auto",
     wer: m.wer,
     edits: m.edits,
     refWords: m.refWords,
