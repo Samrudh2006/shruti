@@ -108,6 +108,24 @@ Model weights are not in that table. The weights CDN sends no
 content-length size, about 40 MB for whisper-tiny, and it is a size, not a
 measured transfer.
 
+## Where the first wait goes
+
+A run used to wait for the runtime start at the button press: 44.15 s measured on
+2026-12-28 in a tab whose whisper-tiny weights were already cached, before the model
+could decode anything. The page now warms the default model three seconds after load,
+so that cost is paid while the visitor is reading rather than while they are watching
+a button.
+
+Measured on the live page the same morning, fresh tab, same 6.54 s English clip:
+model load at the button press **0 ms**, first text 966 ms, real-time factor 0.174,
+1 of 15 reference words wrong. The same clip on the unwarmed page had reported
+44.15 s of model load.
+
+The wait moved; it did not disappear. A first-time visitor still downloads 40 MB plus
+the runtime, only in the background and only after three seconds of quiet. A returning
+visitor pays the runtime start and nothing else, because the weights are cached. What
+changed is which moment it lands on.
+
 ## The fallback, proven rather than assumed
 
 The smaller runtime is not guaranteed to load in every browser, so the page tries
