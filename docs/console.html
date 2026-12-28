@@ -902,6 +902,10 @@ $("compare").addEventListener("click", async () => {
   const wanted = WRITES[langSel] || WRITES[referenceScriptLang($("ref").value.trim())];
   if (wanted && !models.includes(wanted)) models.push(wanted);
   lock(true);
+  /* The same flag the single run sets: without it the warm-up's progress callback
+     keeps overwriting the status line, so a comparison shows "loading whisper-base:
+     100%" instead of "comparing 2 of 2", and the visitor cannot tell it is running. */
+  state.running = true;
   $("speak").disabled = true;
   $("cmp").classList.remove("hidden");
   $("cmp-rows").innerHTML = "";
@@ -949,6 +953,7 @@ $("compare").addEventListener("click", async () => {
   };
   $("cmp-meta").textContent = `${state.durationS.toFixed(2)} s clip · ${state.sha.slice(0, 12)} · one model at a time in this tab · ${runs.length} measured, ${failures.length} failed · ${new Date().toISOString().slice(0, 10)}`;
   $("cmp-status").textContent = failures.length ? "one or more models did not finish - see the rows" : "compared " + runs.length + " models on this clip";
+  state.running = false;
   lock(false);
   $("speak").disabled = !(state.result && state.result.hypothesis);
 });
