@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The run box no longer starts empty. The published result - the transcript, the
+  word error rate, the wrong-word count, the decode time on the measured machine,
+  the clip's sha256 - is written into the page itself, so it is on screen before
+  the model is fetched. The script then hashes the committed run, checks every
+  figure the page states against it, and prints the digest it verified; pressing
+  the button runs whisper-tiny underneath the numbers, with its phase and seconds
+  in the status pill, and relabels the block "computed in this tab, just now",
+  keeping the published row beside it so the two can be compared. A guard holds
+  the published row to the run file and to the clip's sha256, and rejects the page
+  if the block is hidden at load.
 - The page now measures the visitor's own audio. Record or drop a clip, and a
   quantised whisper model runs in the tab through transformers.js: the
   transcript it produced, decode wall time, real-time factor, time to first

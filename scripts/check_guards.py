@@ -153,6 +153,19 @@ def _bump_wave_title(rel: str) -> None:
         text[:match.start()] + new + text[match.end():])
 
 
+def _bump_sample_wer(rel: str) -> None:
+    """Change the published word error rate the run box states before the model loads."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    pattern = re.compile(r'(<b id="sample-wer">)([\d.]+)(</b>)')
+    match = pattern.search(text)
+    if not match:
+        raise SystemExit("no published WER in the run box of %s to break" % rel)
+    new = "%.4f" % (float(match.group(2)) + 0.1)
+    open(full, "w", encoding="utf-8").write(
+        text[:match.start(2)] + new + text[match.end(2):])
+
+
 def _plant_attribution(rel: str) -> None:
     """Put a sentence on the page that credits an agent with the work."""
     full = os.path.join(ROOT, rel)
@@ -186,6 +199,9 @@ CASES = [
     # The stat strip is a third hand-written shape on the same page, with its own guard.
     ("docs/index.html", lambda: _bump_stat_tile("docs/index.html"), "scripts/check_stats_strip.py"),
     ("docs/index.html", lambda: _bump_wave_title("docs/index.html"), "scripts/check_wave_chart.py"),
+    # The run box shows a result before any model loads; that row is hand-written into
+    # the page, so it has a guard of its own against the run file behind it.
+    ("docs/index.html", lambda: _bump_sample_wer("docs/index.html"), "scripts/check_sample_block.py"),
     ("docs/index.html", lambda: _plant_attribution("docs/index.html"), "scripts/check_page_attribution.py"),
     ("scripts/engine.json", lambda: _bump_engine_digest("scripts/engine.json"), "scripts/check_engine.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),

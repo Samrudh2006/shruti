@@ -72,6 +72,18 @@ nav .src{border:1px solid var(--line2);padding:6px 13px;color:var(--ink)}
 .runbox .figs{display:flex;gap:28px;flex-wrap:wrap;font:12px/1.5 var(--mono);color:var(--muted)}
 .runbox .figs b{display:block;font:600 20px/1.2 var(--sans);color:var(--ink);margin-bottom:2px}
 .runbox .meta{margin:10px 0 0;font:11.5px/1.5 var(--mono);color:var(--muted)}
+/* Which of the two results is on screen, said before the model loads and after it
+   has run. The published row is written into this page; the model recomputes it
+   underneath, and nothing covers it while it works. */
+.runbox .prov{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px}
+.runbox .badge{font:500 10.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;background:var(--accent);color:#fff;padding:5px 9px;white-space:nowrap}
+.runbox .badge.here{background:var(--ink)}
+.runbox .badge.drift{background:var(--brick)}
+.runbox .prov .said{font:12px/1.6 var(--mono);color:var(--muted);flex:1 1 240px;min-width:0}
+.runbox .ref{margin:12px 0 0;font:11.5px/1.7 var(--mono);color:var(--muted)}
+.runbox .cmp{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line2);font:11.5px/1.75 var(--mono);color:var(--muted)}
+.runbox .cmp b{color:var(--ink);font-weight:600}
+.hidden{display:none !important}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line2);background:var(--card);margin-bottom:8px}
 .stat{padding:20px 22px;border-right:1px solid var(--line)}
 .stat:last-child{border-right:none}
@@ -257,22 +269,25 @@ html[data-theme="dark"] .limits{background:var(--card)}
     <div class="stat"><b>1</b><span>CPU core, 2 GB, no GPU: the machine is printed with the result</span></div>
   </div>
 
-  <div class="runbox" id="sample">
+  <div class="runbox" id="sample" data-run="runs/en-tiny.json" data-run-id="faster-whisper:tiny__+mms:en__fleurs-en" data-clip="fleurs-en-0000">
     <h2>Run it here, on a committed clip.</h2>
-    <p class="lede">One click loads whisper-tiny into this tab, runs it on the English clip committed beside this page, and scores the transcript against the words that clip was read from. Nothing is pre-computed: the figures below appear only after the model has run, on your machine.</p>
+    <p class="lede">The figures below are on screen before anything loads: they are the published result, read from the run committed in this repository. Press the button and whisper-tiny recomputes them in this tab, on the clip committed beside this page, and the page says which of the two you are looking at.</p>
     <div class="controls">
       <button id="sample-run" type="button">Run whisper-tiny on the committed clip</button>
-      <span id="sample-status">6.54 s of English speech · about 40 MB to download the first time</span>
+      <span id="sample-status" role="status" aria-live="polite"><span id="sample-phase">6.54 s of English speech &middot; about 40 MB to download the first time</span><span id="sample-clock" aria-hidden="true"></span></span>
     </div>
-    <div class="result hidden" id="sample-result">
-      <p class="hyp" id="sample-hyp"></p>
+    <div class="result" id="sample-result">
+      <p class="prov"><span class="badge" id="sample-badge">the published result</span><span class="said" id="sample-prov">from <b class="mono">runs/en-tiny.json</b>, clip <b class="mono">fleurs-en-0000</b>, one CPU core &middot; press the button to recompute it here</span></p>
+      <p class="hyp" id="sample-hyp">When you call someone who is thousands of miles away, you&#39;re using a satellite.</p>
       <div class="figs">
-        <div><b id="sample-wer">-</b>word error rate</div>
-        <div><b id="sample-words">-</b>wrong / words in the reference</div>
-        <div><b id="sample-decode">-</b>decode, this tab</div>
-        <div><b id="sample-audio">-</b>clip length</div>
+        <div><b id="sample-wer">0.0667</b>word error rate</div>
+        <div><b id="sample-words">1 / 15</b>wrong / words in the reference</div>
+        <div><b id="sample-decode">0.44 s</b><span id="sample-decode-label">decode, published run</span></div>
+        <div><b id="sample-audio">6.54 s</b>clip length</div>
       </div>
-      <p class="meta" id="sample-meta"></p>
+      <p class="ref">the words it was read from: <span id="sample-ref">when you call someone who is thousands of miles away you are using a satellite</span></p>
+      <p class="meta" id="sample-meta">clip <b class="mono">docs/audio/en0_16k.wav</b>, sha256 <b class="mono" id="sample-sha">e4216341b54a</b> &middot; the page hashes the audio and the run file before it shows either, so the figures and the bytes behind them are checked, not typed</p>
+      <p class="cmp hidden" id="sample-published"></p>
     </div>
   </div>
 
