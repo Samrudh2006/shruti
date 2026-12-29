@@ -1,7 +1,7 @@
 {
  "self_test_floor": 3,
- "note": "self_test_floor: the number of broken figures the self-test proves today. guard_floor: how many guards must run for a green run to mean anything. Raising either is welcome, lowering either is a red build.",
- "guard_floor": 27,
+ "note": "self_test_floor: the number of broken figures the self-test proves today. guard_floor: how many guards must run for a green run to mean anything. Raising either is welcome, lowering either is a red build. The floor moved from 27 to 28 when scripts/render_build.py joined the sweep with its --check.",
+ "guard_floor": 28,
  "ci_parity_exceptions": {},
  "ci_parity_note": "No declarations today: every check CI runs is already run by the runner, and this block exists so the next check added cannot be invisible. An entry here means a check CI runs that this runner cannot, and it has to carry the reason."
 }

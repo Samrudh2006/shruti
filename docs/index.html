@@ -4,6 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="545c0250480e7527">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shruti - one number for a voice pipeline</title>
 <meta name="description" content="Speech in, text, speech out, measured on the same audio the same way every time: accuracy, the latency a person actually feels, and what happens when the speaker mixes English into an Indian language.">
@@ -63,6 +64,9 @@ nav .src{border:1px solid var(--line2);padding:6px 13px;color:var(--ink)}
 .runbox h2{font:600 20px/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 6px}
 .runbox .lede{margin:0 0 14px;color:var(--soft);font-size:13.5px;max-width:78ch}
 .runbox .kicker.use{margin:0 0 8px;color:var(--accent)}
+.hero-shot{margin:14px 0 0;border:1px solid var(--line2);background:var(--card);border-radius:8px;overflow:hidden}
+.hero-shot img{display:block;width:100%;height:auto}
+.hero-shot figcaption{padding:8px 12px;border-top:1px solid var(--line);font:400 10.5px/1.5 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
 .runbox .controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .runbox button{background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:10px 16px;font:500 13.5px/1 var(--sans);cursor:pointer}
 .runbox button:disabled{opacity:.55;cursor:progress}
@@ -266,6 +270,11 @@ html[data-theme="dark"] .limits{background:var(--card)}
         <div class="row"><div><b>base</b> on fleurs-te<div class="sub">WER 1.369 &middot; turn 8.01 s &middot; script 0.00</div></div><div class="big zero">0.0</div></div>
         <div class="row"><div><b>tiny</b> on cm-bn-en<div class="sub">WER 1.017 &middot; turn 8.39 s &middot; script 0.00</div></div><div class="big zero">0.0</div></div>
       </div>
+      <figure class="hero-shot">
+        <img src="img/console-controls.png" width="1226" height="470" loading="lazy"
+             alt="The console's own controls: a Record button, a Choose a file button, a box for what you actually said, and a model picker set to whisper-tiny with a Transcribe and measure button.">
+        <figcaption>the console, one click away</figcaption>
+      </figure>
     </div>
   </div>
 
