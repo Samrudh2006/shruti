@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="0e4b0844afe9a99e">
+<meta name="build" content="bd1a3f5f15c31399">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shruti - one number for a voice pipeline</title>
 <meta name="description" content="Speech in, text, speech out, measured on the same audio the same way every time: accuracy, the latency a person actually feels, and what happens when the speaker mixes English into an Indian language.">
@@ -189,6 +189,10 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
 html[data-theme="dark"]{--brick:#E08A5C;--ochre:#D9A86F;--accent:#9DB6DE}
 html[data-theme="dark"]{--paper:#141210;--card:#1c1917;--ink:#f4efe2;--soft:#ded7c6;--muted:#a49c8b;--line:#2f2b27;--line2:#4a453f;--accent:#D9A86F}
 html[data-theme="dark"] .limits{background:var(--card)}
+/* The badge prints white on the accent, which is right on paper and wrong in the dark theme:
+   there the accent is a light ochre, so white lands at 2.15:1 and the badge reads as a smudge.
+   The dark theme prints the paper colour on its own light accents instead. */
+html[data-theme="dark"] .runbox .badge{color:var(--paper)}
 .limits{background:var(--card)}
 .chart-text{display:none}
 .ct-line{display:none}
