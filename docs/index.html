@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="9a88b56d1b9cd906">
+<meta name="build" content="f7b7bab792105e6c">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shruti - one number for a voice pipeline</title>
 <meta name="description" content="Speech in, text, speech out, measured on the same audio the same way every time: accuracy, the latency a person actually feels, and what happens when the speaker mixes English into an Indian language.">
@@ -274,7 +274,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
       <figure class="hero-shot">
         <picture>
           <source media="(max-width:640px)" srcset="img/console-controls-390.png">
-          <img src="img/console-controls-460.png" loading="lazy"
+          <img src="img/console-controls-460.png"
                alt="The console's own controls: a Record button, a Choose a file button, a box for what you actually said, and a model picker set to whisper-tiny with a Transcribe and measure button.">
         </picture>
         <figcaption>the console, one click away</figcaption>
@@ -328,7 +328,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
     <figure class="shot">
       <picture>
         <source media="(max-width:640px)" srcset="img/console-results-390.png">
-        <img src="img/console-results.png" loading="lazy"
+        <img src="img/console-results.png"
              alt="A table from the shruti console: whisper-tiny and whisper-base each wrote a single wrong token for Telugu speech, scoring a word error rate of 1.0000 with 19 of 19 reference words wrong, and whisper-small wrote Devanagari at 1.0526 with 20 of 19 wrong; decode times 1.05 s, 1.93 s and 18.65 s.">
       </picture>
       <figcaption>What shruti reports, from the console on this machine: not one number per model but the transcript each one actually produced, its word error rate against the reference, and what it cost in seconds. The row that says 1.0526 is the one a leaderboard would have hidden behind a corpus average.</figcaption>
