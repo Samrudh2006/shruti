@@ -355,11 +355,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
-    # HEAD, not origin/main: this runs in a local sweep right after a commit, and
-    # origin/main lags that commit by one, so the guard would read the previous README
-    # and call it examined. In CI the checkout's HEAD is the pushed commit, so the ref
-    # this reads is the same one origin/main would give.
-    ap.add_argument("--ref", default="HEAD", help="git ref to read (default HEAD)")
+    ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
     args = ap.parse_args(argv)
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))

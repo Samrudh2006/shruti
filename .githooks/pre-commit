@@ -1,7 +1,13 @@
 #!/bin/sh
-# Refuse a commit that would not carry his identity.
+# Two refusals before a commit is written.
 #
-# The identity is read from the environment the commit would use, not from the
-# commit that does not exist yet. Enable once per clone:
+# 1. The identity: a commit that would not carry his name and address is not his to make.
+# 2. The staging: a restored file keeps an older mtime, git's stat cache calls it unchanged,
+#    `git add` skips it silently and `git status` reports a clean tree. Blob hashes see the
+#    edit the status output hides.
+#
+# Enable once per clone (it was /dev/null in one lane, so no hook had ever run there):
 #   git config core.hooksPath .githooks
-exec python3 scripts/check_commit_identity.py --staged-identity
+set -e
+python3 scripts/check_commit_identity.py --staged-identity
+python3 scripts/check_staged.py --intends-all

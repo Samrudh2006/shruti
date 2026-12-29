@@ -1,12 +1,12 @@
 {
- "_comment": "The figures each SVG draws, by the name results/figures.json gives them. A number drawn into a claimed SVG that no claim names is a failure, so a new figure cannot be added to a picture without being registered. label_numbers lists numbers that are part of a label rather than a measured figure, with the reason.",
+ "_comment": "The figures each SVG draws, by the name results/figures.json gives them. A claim names the label the figure is drawn with, so a number that exists but sits under another row's label fails as WRONG LABEL, and a scale turns a stored millisecond value into the seconds a picture prints. A number drawn into a claimed SVG that no claim names is a failure, so a new figure cannot be added to a picture without being registered. label_numbers lists numbers that are part of a label rather than a measured figure, with the reason.",
  "docs/img/shruti-header.svg": [
-  "Mean word error rate, whisper-base on FLEURS English",
-  "Lower bound of the 95% CI on mean word error rate",
-  "Upper bound of the 95% CI on mean word error rate",
-  "VTS, whisper-base on FLEURS English",
-  "Turn latency in seconds, whisper-base on FLEURS English",
-  "Headline claim: language pairs usable"
+  {"figure": "Mean word error rate, whisper-base on FLEURS English", "label": "WORD ERROR RATE"},
+  {"figure": "Lower bound of the 95% CI on mean word error rate", "label": "95% CI"},
+  {"figure": "Upper bound of the 95% CI on mean word error rate", "label": "95% CI"},
+  {"figure": "VTS, whisper-base on FLEURS English", "label": "VTS"},
+  {"figure": "Turn latency, whisper-base on FLEURS English", "label": "TURN LATENCY", "scale": 0.001},
+  {"figure": "Headline claim: language pairs usable", "label": "LANGUAGE PAIRS USABLE"}
  ],
  "label_numbers": {
   "docs/img/shruti-header.svg": {

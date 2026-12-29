@@ -74,40 +74,31 @@ def figures_of(repo: str, ref: str = "HEAD") -> list[dict]:
 
 
 
-def svgs_of(repo: str, ref: str = "HEAD") -> list[str]:
-    out = git(repo, "ls-tree", "-r", "--name-only", ref)
+def svgs_of(repo: str) -> list[str]:
+    out = git(repo, "ls-tree", "-r", "--name-only", "HEAD")
     return sorted(p for p in out.splitlines() if p.lower().endswith(".svg"))
 
 
-def svg_text(repo: str, path: str, ref: str = "HEAD") -> str:
-    raw = git(repo, "show", "%s:%s" % (ref, path))
+def svg_text(repo: str, path: str) -> str:
+    raw = git(repo, "show", "HEAD:%s" % path)
     raw = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S | re.I)
     return re.sub(r"\s+", " ", TAG.sub(" ", raw)).strip()
 
 
-def _drawn_match(headline: str, drawn: set) -> str | None:
-    """The drawn number this figure is, to the places the drawing wrote it.
+def svg_raw(repo: str, path: str) -> str:
+    """The picture's markup, before the tags are stripped.
 
-    The file says 0.1042 and the header has room for 0.104. Comparing the strings calls
-    that stale and it is not: the drawing rounded. The comparison is made at the drawn
-    number's precision, which is the only precision the picture claims.
+    groups_of needs the <g> elements, and svg_text has already removed them: calling it on
+    flattened text returned the whole picture as one group, so every label matched every
+    number and the label binding did nothing. The groups are read from here instead.
     """
-    if norm(headline) in drawn:
-        return headline
-    try:
-        want = float(headline.replace(",", ""))
-    except ValueError:
-        return None
-    for shown in drawn:
-        places = len(shown.split(".")[1]) if "." in shown else 0
-        if not places:
-            continue
-        try:
-            if round(want, places) == float(shown.replace(",", "")):
-                return shown
-        except ValueError:
-            continue
-    return None
+    raw = git(repo, "show", "HEAD:%s" % path)
+    return re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S | re.I)
+
+
+def svg_flat(fragment: str) -> str:
+    """The words a reader sees in one part of a drawing."""
+    return re.sub(r"\s+", " ", TAG.sub(" ", fragment)).strip()
 
 
 def norm(number: str) -> str:
@@ -131,12 +122,12 @@ def drawn_numbers(text: str) -> list[tuple[str, str]]:
     found, seen = [], {}
     for match in NUMBER.finditer(text):
         before = text[max(0, match.start() - 1):match.start()]
-        if before and (before.isalnum() or before in "-_./"):
-            # A hyphen is how a range is written: in "0.019-0.243" the second number is a
-            # figure, and skipping it hid an upper bound the header draws. It is only part
-            # of an identifier when the character before it is not a digit.
-            if not (before == "-" and match.start() >= 2 and text[match.start() - 2].isdigit()):
-                continue
+        # A hyphen between digits is how a range is written: in "0.019-0.243" the second
+        # number is a figure, and skipping it hid an upper bound the header draws. It is only
+        # part of an identifier when the character before it is not a digit.
+        in_range = before == "-" and match.start() >= 2 and text[match.start() - 2].isdigit()
+        if before and (before.isalnum() or (before in "-_./" and not in_range)):
+            continue
         drawn = match.group(0).replace(",", "").rstrip(".")
         seen[drawn] = seen.get(drawn, 0) + 1
         if len(drawn) <= 3 and seen[drawn] > 1:
@@ -144,6 +135,71 @@ def drawn_numbers(text: str) -> list[tuple[str, str]]:
         context = " ".join(text[max(0, match.start() - 40):match.end() + 60].split())
         found.append((match.group(0), context))
     return found
+
+
+GROUP = re.compile(r"<g\b[^>]*>(.*?)</g>", re.S)
+
+
+def groups_of(text: str) -> list[str]:
+    """The picture's groups, each with its own text, so a number can be bound to a label.
+
+    A number that exists in figures.json but is drawn under the wrong label is the failure the
+    README check calls "right number, wrong column", one layer out. Four lanes had already built
+    that binding into their own header checks; it belongs here, where every lane gets it.
+    """
+    out = [svg_flat(inner) for inner in GROUP.findall(text)]
+    return out or [text]
+
+
+def claim_of(entry) -> tuple[str, str | None, float]:
+    """A claim is a figure name, or an object naming the label it is drawn with and a scale."""
+    if isinstance(entry, str):
+        return entry, None, 1.0
+    name = entry.get("figure") or entry.get("name")
+    label = entry.get("label")
+    scale = float(entry.get("scale", 1.0) or 1.0)
+    return name, label, scale
+
+
+def scaled_value(value, scale: float) -> str | None:
+    """The number a picture should draw for a value stored in another unit."""
+    match = NUMBER.search(str(value))
+    if match is None:
+        return None
+    try:
+        number = float(match.group(0).replace(",", ""))
+    except ValueError:
+        return None
+    drawn = number * scale
+    text = ("%.6f" % drawn).rstrip("0").rstrip(".")
+    return text or "0"
+
+
+def drawn_match(expected: str | None, drawn: set) -> str | None:
+    """The drawn number this figure is, to the places the drawing wrote it.
+
+    The file says 0.1042 and the header has room for 0.104. Comparing the strings calls that
+    stale and it is not: the drawing rounded. The comparison is made at the drawn number's
+    precision, which is the only precision the picture claims.
+    """
+    if expected is None:
+        return None
+    if norm(expected) in drawn:
+        return expected
+    try:
+        want = float(str(expected).replace(",", ""))
+    except ValueError:
+        return None
+    for shown in drawn:
+        places = len(shown.split(".")[1]) if "." in shown else 0
+        if not places:
+            continue
+        try:
+            if round(want, places) == float(shown.replace(",", "")):
+                return shown
+        except ValueError:
+            continue
+    return None
 
 
 def pin_of(repo: str, other: str) -> str | None:
@@ -217,10 +273,11 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
                                 "they come from, starting %r"
                                 % (path, len(drawn), drawn[0][0]))
             continue
-        label_numbers = (claims.get("label_numbers") or {}).get(path, {})
         shown = set()
+        groups = groups_of(svg_raw(repo, path))
         examined += len(named) + len(drawn)
-        for name in named:
+        for claim in named:
+            name, label, scale = claim_of(claim)
             entry = resolve_claim(name, by_name, repo)
             if entry is None:
                 problems.append("UNOWNED %s: claims %r, which results/figures.json does not "
@@ -228,35 +285,48 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
                 continue
             want = numbers_in(entry["value"])
             headline = NUMBER.search(str(entry["value"]))
+            expected = scaled_value(entry["value"], scale)
             drawn_set = {norm(n) for n, _ in drawn}
-            # The headline number is the one the picture is claiming. A value that explains
-            # itself ("0.9883 of the 2,477 attacks that carry a payload") is not required to
-            # draw its explanation, but the number itself must be there.
-            # A picture draws a number to the places it has room for: the file says
-            # 0.1042 and the header draws 0.104. Comparing the strings calls that stale
-            # and it is not; only the places the drawing wrote are compared.
-            match = _drawn_match(headline.group(0), drawn_set) if headline else None
-            if headline is None or match is None:
+            rounded = drawn_match(expected, drawn_set)
+            if rounded is not None:
+                expected = rounded
+            if headline is None:
+                problems.append("STALE %s: claims %r = %r, which holds no number"
+                                % (path, name, entry["value"]))
+                continue
+            if expected is None:
+                problems.append("STALE %s: claims %r = %r, which cannot be scaled"
+                                % (path, name, entry["value"]))
+                continue
+            shown.add(norm(expected))
+            if label:
+                # The number must sit in the same group as the label it is claimed under. A
+                # figure found elsewhere in the picture is drawn away from its label, which is
+                # a different defect from a stale one and reads differently.
+                wanted_label = " ".join(str(label).split()).lower()
+                holding = [g for g in groups if wanted_label in " ".join(g.split()).lower()]
+                if not holding:
+                    problems.append("UNLABELLED %s: claims %r under the label %r, which the "
+                                    "picture does not draw" % (path, name, label))
+                    continue
+                if not any(norm(expected) in {norm(n) for n, _ in drawn_numbers(g)}
+                           for g in holding):
+                    elsewhere = norm(expected) in drawn_set
+                    problems.append(
+                        "WRONG LABEL %s: %r is drawn, but not with %r%s"
+                        % (path, entry["value"], label,
+                           " - it sits under a different label" if elsewhere
+                           else " - the picture draws something else there"))
+                    continue
+            elif norm(expected) not in drawn_set:
                 problems.append("STALE %s: claims %r = %r and does not draw %r"
-                                % (path, name, entry["value"],
-                                   headline.group(0) if headline else entry["value"]))
-            else:
-                # The number the picture draws for this claim is accounted for, even when
-                # the file holds more places than the drawing has room for.
-                shown.add(norm(match))
+                                % (path, name, entry["value"], expected))
             shown |= want
+        label_numbers = {norm(k) for k in ((claims.get("label_numbers") or {}).get(path) or {})}
         for number, context in drawn:
-            if norm(number) in shown:
-                continue
-            if norm(number) in {norm(k) for k in label_numbers}:
-                # A number that is part of a label ("95% CI") is not a measured figure.
-                # The claims file has to say so, with a reason, rather than the check
-                # guessing which numbers are labels.
-                print("  . %s draws %r as a label: %s" % (path, number, label_numbers[
-                    next(k for k in label_numbers if norm(k) == norm(number))]))
-                continue
-            problems.append("UNCLAIMED %s: draws %r in %r and no claim accounts for it"
-                            % (path, number, context))
+            if norm(number) not in shown and norm(number) not in label_numbers:
+                problems.append("UNCLAIMED %s: draws %r in %r and no claim accounts for it"
+                                % (path, number, context))
     return problems, len(svgs), bool(claims), examined
 
 
@@ -281,8 +351,13 @@ def main(argv: list[str] | None = None) -> int:
     for repo in repos:
         name = os.path.basename(repo.rstrip("/"))
         if not figures_of(repo):
-            print("skip  %s: no results/figures.json at origin/main, so nothing can own a drawn "
-                  "number" % name)
+            # Cannot decide is not a pass. This branch used to print skip and exit 0, which is
+            # the "0 checks, ok" shape: a repository whose figures could not be read looked
+            # clean. Say it cannot decide and fail, unless there is simply no claims file, which
+            # prints its own advisory below.
+            print("  - CANNOT DECIDE %s: no results/figures.json at origin/main, so nothing can "
+                  "own a drawn number" % name)
+            failures += 1
             continue
         problems, svg_count, has_claims, examined = check(repo, args.strict_unowned)
         stale = [p for p in problems if p.startswith("STALE")]
@@ -290,8 +365,11 @@ def main(argv: list[str] | None = None) -> int:
         unclaimed = [p for p in problems if p.startswith("UNCLAIMED")]
         for problem in problems:
             print("  -", problem)
-        print("%-14s %d svg(s), %d number(s) checked, %d stale, %d unowned, %d unclaimed%s"
+        mislabelled = [p for p in problems if p.startswith(("WRONG LABEL", "UNLABELLED"))]
+        print("%-14s %d svg(s), %d number(s) checked, %d stale, %d unowned, %d unclaimed, "
+              "%d mislabelled%s"
               % (name, svg_count, examined, len(stale), len(unowned), len(unclaimed),
+                 len(mislabelled),
                  "" if has_claims else "  (no docs/svg-claims.json: advisory only)"))
         if examined == 0 and not has_claims:
             # No claims file yet: this run advises a lane that has not written one, and says in
@@ -303,7 +381,10 @@ def main(argv: list[str] | None = None) -> int:
             print("  - EXAMINED NOTHING %s: %d svg(s) and not one claimed number compared; "
                   "a pass here would be green while watching nothing" % (name, svg_count))
             failures += 1
-        elif stale or unclaimed or (args.strict_unowned and unowned):
+        elif problems or (args.strict_unowned and unowned):
+            # WRONG LABEL and UNLABELLED are problems too. Counting only STALE, UNOWNED and
+            # UNCLAIMED here let a picture draw a figure under the wrong label, print the
+            # problem, and still exit 0 - a guard that reports and passes.
             failures += 1
     return 1 if failures else 0
 

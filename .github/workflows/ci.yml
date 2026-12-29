@@ -74,5 +74,5 @@ jobs:
       - name: the shared guards - staging, README numbers, SVG claims
         run: |
           python scripts/check_staged.py
-          python scripts/check_readme_numbers.py
+          python scripts/check_readme_row_numbers.py
           python scripts/check_svg_claims.py
