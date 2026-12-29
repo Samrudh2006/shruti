@@ -137,8 +137,15 @@ def main() -> int:
     # The page must load the script that recomputes the row, and that script must read
     # the same run file the block names.
     checks += 1
-    if 'src="./sample-run.js"' not in page:
+    # The tag carries a digest of the file it loads (?v=...), because Pages serves it with
+    # max-age=600 and a deploy is otherwise invisible for ten minutes. This compared the bare
+    # tag and went red the moment the digest was added.
+    load = re.search(r'src="\./sample-run\.js(\?v=([0-9a-f]+))?"', page)
+    if load is None:
         failures.append("the page does not load ./sample-run.js")
+    elif load.group(1) is None:
+        failures.append("the page loads ./sample-run.js with no version, and Pages serves it "
+                        "with max-age=600: a deploy can be invisible for ten minutes")
     checks += 1
     if '"%s"' % ("./" + run_rel) not in script:
         failures.append("sample-run.js does not fetch ./%s" % run_rel)
