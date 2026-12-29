@@ -67,3 +67,5 @@ jobs:
           python scripts/check_engine.py
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py
+      - name: every published figure resolves to the file it cites
+        run: python scripts/render_figures.py --check
