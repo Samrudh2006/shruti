@@ -71,3 +71,8 @@ jobs:
         run: python scripts/render_figures.py --check
       - name: the figures drawn into the README header match the figures file
         run: python scripts/check_header_svg.py
+      - name: the shared guards - staging, README numbers, SVG claims
+        run: |
+          python scripts/check_staged.py
+          python scripts/check_readme_numbers.py
+          python scripts/check_svg_claims.py

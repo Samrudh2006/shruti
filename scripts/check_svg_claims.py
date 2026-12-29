@@ -85,24 +85,29 @@ def svg_text(repo: str, path: str, ref: str = "HEAD") -> str:
     return re.sub(r"\s+", " ", TAG.sub(" ", raw)).strip()
 
 
-def _drawn_matches(headline: str, drawn: set) -> bool:
-    """Does the drawing carry this figure, to the places the drawing wrote it?"""
+def _drawn_match(headline: str, drawn: set) -> str | None:
+    """The drawn number this figure is, to the places the drawing wrote it.
+
+    The file says 0.1042 and the header has room for 0.104. Comparing the strings calls
+    that stale and it is not: the drawing rounded. The comparison is made at the drawn
+    number's precision, which is the only precision the picture claims.
+    """
     if norm(headline) in drawn:
-        return True
-    places = len(headline.split(".")[1]) if "." in headline else 0
-    if not places:
-        return False
+        return headline
     try:
-        want = round(float(headline.replace(",", "")), places)
+        want = float(headline.replace(",", ""))
     except ValueError:
-        return False
+        return None
     for shown in drawn:
+        places = len(shown.split(".")[1]) if "." in shown else 0
+        if not places:
+            continue
         try:
-            if round(float(shown.replace(",", "")), places) == want:
-                return True
+            if round(want, places) == float(shown.replace(",", "")):
+                return shown
         except ValueError:
             continue
-    return False
+    return None
 
 
 def norm(number: str) -> str:
@@ -127,7 +132,11 @@ def drawn_numbers(text: str) -> list[tuple[str, str]]:
     for match in NUMBER.finditer(text):
         before = text[max(0, match.start() - 1):match.start()]
         if before and (before.isalnum() or before in "-_./"):
-            continue
+            # A hyphen is how a range is written: in "0.019-0.243" the second number is a
+            # figure, and skipping it hid an upper bound the header draws. It is only part
+            # of an identifier when the character before it is not a digit.
+            if not (before == "-" and match.start() >= 2 and text[match.start() - 2].isdigit()):
+                continue
         drawn = match.group(0).replace(",", "").rstrip(".")
         seen[drawn] = seen.get(drawn, 0) + 1
         if len(drawn) <= 3 and seen[drawn] > 1:
@@ -226,10 +235,15 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
             # A picture draws a number to the places it has room for: the file says
             # 0.1042 and the header draws 0.104. Comparing the strings calls that stale
             # and it is not; only the places the drawing wrote are compared.
-            if headline is None or not _drawn_matches(headline.group(0), drawn_set):
+            match = _drawn_match(headline.group(0), drawn_set) if headline else None
+            if headline is None or match is None:
                 problems.append("STALE %s: claims %r = %r and does not draw %r"
                                 % (path, name, entry["value"],
                                    headline.group(0) if headline else entry["value"]))
+            else:
+                # The number the picture draws for this claim is accounted for, even when
+                # the file holds more places than the drawing has room for.
+                shown.add(norm(match))
             shown |= want
         for number, context in drawn:
             if norm(number) in shown:

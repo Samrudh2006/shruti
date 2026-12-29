@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The three shared guards from soc-suite are in the sweep: `check_staged.py`
+  (blob hashes against HEAD, run before every commit with `--intends-all`),
+  `check_readme_numbers.py` (a table row's numbers against the file the row names)
+  and `check_svg_claims.py` (a drawing's numbers against `results/figures.json`).
+  All three run in CI as well. What they found here is in the commit that brought
+  them in: the README had no table naming its sources, and the header had no claims
+  file, so neither check could examine anything.
 - `scripts/check_header_svg.py` reads the figures drawn into
   `docs/img/shruti-header.svg` and holds each to `results/figures.json`, failing on
   any figure-shaped number the check does not know about. The header had carried
