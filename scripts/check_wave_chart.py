@@ -50,6 +50,32 @@ def load_runs() -> list:
     return runs
 
 
+
+
+def check_fallback(page: str, failures: list) -> None:
+    """The text fallback under 700px must list the same runs the chart draws.
+
+    The drawing is hidden on a phone because a 760-unit viewBox renders 308px wide and its
+    labels paint at 4-7px. The fallback is the same data as text; if the two are written
+    separately they drift, so this compares them row for row.
+    """
+    wave = re.search(r'<div class="wavebox">.*?</div>', page, re.S)
+    fallback = re.search(r'<div class="chart-text".*?</div>', page, re.S)
+    if wave is None or fallback is None:
+        failures.append("the wave chart or its text fallback is missing")
+        return
+    bars = [tuple(b.split(" · WER ")) for b in re.findall(r'<title>([^<]+)</title>', wave.group(0))]
+    rows = re.findall(r"<tr><td>([^<]+)</td><td>([^<]+)</td></tr>", fallback.group(0))
+    if len(rows) != len(bars):
+        failures.append("the fallback lists %d rows and the chart draws %d bars"
+                        % (len(rows), len(bars)))
+    for (bar_name, bar_wer), (row_name, row_wer) in zip(bars, rows):
+        if bar_name.strip() != row_name.strip() or bar_wer.strip() != row_wer.strip():
+            failures.append("fallback row %r %s does not match bar %r %s"
+                            % (row_name, row_wer, bar_name, bar_wer))
+            break
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--page", default=PAGE)
@@ -109,6 +135,7 @@ def main() -> int:
 
     for line in failures:
         print(f"FAIL {line}")
+    check_fallback(page, failures)
     if failures:
         print(f"{len(failures)} of {checks} checks failed")
         return 1

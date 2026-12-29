@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="175d0770333bf356">
+<meta name="build" content="7efaf70759f64c44">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shruti - one number for a voice pipeline</title>
 <meta name="description" content="Speech in, text, speech out, measured on the same audio the same way every time: accuracy, the latency a person actually feels, and what happens when the speaker mixes English into an Indian language.">
@@ -190,6 +190,19 @@ html[data-theme="dark"]{--brick:#E08A5C;--ochre:#D9A86F;--accent:#9DB6DE}
 html[data-theme="dark"]{--paper:#141210;--card:#1c1917;--ink:#f4efe2;--soft:#ded7c6;--muted:#a49c8b;--line:#2f2b27;--line2:#4a453f;--accent:#D9A86F}
 html[data-theme="dark"] .limits{background:var(--card)}
 .limits{background:var(--card)}
+.chart-text{display:none}
+.ct-line{display:none}
+@media(max-width:700px){
+  .wavebox svg{display:none}
+  .chart-text{display:block;margin:10px 0 0;border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:12px 14px}
+  .chart-text .ct-head{margin:0 0 8px;font:500 10.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .chart-text table{width:100%;border-collapse:collapse}
+  .chart-text td{padding:3px 0;font:400 13.5px/1.4 var(--mono);color:var(--soft);border-bottom:1px solid var(--line)}
+  .chart-text td:last-child{text-align:right;color:var(--ink)}
+  .ci svg{display:none}
+  .ct-line{display:block;margin:8px 0 0;font:400 13.5px/1.55 var(--mono);color:var(--soft)}
+}
+
 </style>
 <style>/* shared motion */
 @media (prefers-reduced-motion: no-preference){
@@ -270,7 +283,22 @@ html[data-theme="dark"] .limits{background:var(--card)}
       <p class="kicker">Speech in &middot; text &middot; speech out</p>
       <h1>One number<br>for a voice<br><em>pipeline.</em></h1>
       <p class="lede">How accurate the recognition is, how long a person actually waits, and what survives when the speaker mixes English into an Indian language. Measured on real audio, the same way every time.</p>
-<div class="wavebox"><svg class="wave" viewBox="0 0 760 120" role="img" aria-label="Word error rate for each measured run, on a labelled axis from 0 to 1.37, lower is better"><text x="0" y="11" font-size="11" font-family="ui-monospace,monospace" fill="currentColor" fill-opacity=".92" letter-spacing=".06em">WER, lower is better</text><text x="26" y="48" font-size="10" font-family="ui-monospace,monospace" text-anchor="end" fill="currentColor" fill-opacity=".9">1.0</text><line x1="0" y1="44.5" x2="760" y2="44.5" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="2 4"/><line x1="0" y1="119" x2="760" y2="119" stroke="currentColor" stroke-opacity=".25"/><text x="26" y="114" font-size="10" font-family="ui-monospace,monospace" text-anchor="end" fill="currentColor" fill-opacity=".9">0</text><rect x="29.7" y="44.2" width="35.6" height="75.8" fill="currentColor" fill-opacity="0.76"><title>tiny on cm-bn-en · WER 1.017</title></rect><rect x="124.7" y="112.2" width="35.6" height="7.8" fill="currentColor" fill-opacity="0.39"><title>base on fleurs-en · WER 0.104</title></rect><rect x="219.7" y="108.1" width="35.6" height="11.9" fill="currentColor" fill-opacity="0.41"><title>tiny on fleurs-en · WER 0.160</title></rect><rect x="314.7" y="40.4" width="35.6" height="79.6" fill="currentColor" fill-opacity="0.78"><title>base on fleurs-hi · WER 1.068</title></rect><rect x="409.7" y="43.5" width="35.6" height="76.5" fill="currentColor" fill-opacity="0.76"><title>tiny on fleurs-hi · WER 1.027</title></rect><rect x="504.7" y="31.9" width="35.6" height="88.1" fill="currentColor" fill-opacity="0.83"><title>base on fleurs-te (5 repeats) · WER 1.182</title></rect><rect x="599.7" y="18.0" width="35.6" height="102.0" fill="currentColor" fill-opacity="0.90"><title>base on fleurs-te · WER 1.369</title></rect><rect x="694.7" y="25.4" width="35.6" height="94.6" fill="currentColor" fill-opacity="0.86"><title>tiny on fleurs-te · WER 1.270</title></rect></svg></div><p class="wavecap">Each bar is one measured run: its word error rate, lower is better. Drawn to one scale, so the tallest bar (1.37) and the shortest (0.10) are the same axis. Each bar names its run and its WER on hover; the same rows are listed in full in the measured table below.</p>
+<div class="wavebox"><svg class="wave" viewBox="0 0 760 120" role="img" aria-label="Word error rate for each measured run, on a labelled axis from 0 to 1.37, lower is better"><text x="0" y="11" font-size="11" font-family="ui-monospace,monospace" fill="currentColor" fill-opacity=".92" letter-spacing=".06em">WER, lower is better</text><text x="26" y="48" font-size="10" font-family="ui-monospace,monospace" text-anchor="end" fill="currentColor" fill-opacity=".9">1.0</text><line x1="0" y1="44.5" x2="760" y2="44.5" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="2 4"/><line x1="0" y1="119" x2="760" y2="119" stroke="currentColor" stroke-opacity=".25"/><text x="26" y="114" font-size="10" font-family="ui-monospace,monospace" text-anchor="end" fill="currentColor" fill-opacity=".9">0</text><rect x="29.7" y="44.2" width="35.6" height="75.8" fill="currentColor" fill-opacity="0.76"><title>tiny on cm-bn-en · WER 1.017</title></rect><rect x="124.7" y="112.2" width="35.6" height="7.8" fill="currentColor" fill-opacity="0.39"><title>base on fleurs-en · WER 0.104</title></rect><rect x="219.7" y="108.1" width="35.6" height="11.9" fill="currentColor" fill-opacity="0.41"><title>tiny on fleurs-en · WER 0.160</title></rect><rect x="314.7" y="40.4" width="35.6" height="79.6" fill="currentColor" fill-opacity="0.78"><title>base on fleurs-hi · WER 1.068</title></rect><rect x="409.7" y="43.5" width="35.6" height="76.5" fill="currentColor" fill-opacity="0.76"><title>tiny on fleurs-hi · WER 1.027</title></rect><rect x="504.7" y="31.9" width="35.6" height="88.1" fill="currentColor" fill-opacity="0.83"><title>base on fleurs-te (5 repeats) · WER 1.182</title></rect><rect x="599.7" y="18.0" width="35.6" height="102.0" fill="currentColor" fill-opacity="0.90"><title>base on fleurs-te · WER 1.369</title></rect><rect x="694.7" y="25.4" width="35.6" height="94.6" fill="currentColor" fill-opacity="0.86"><title>tiny on fleurs-te · WER 1.270</title></rect></svg></div>
+    <div class="chart-text" role="table" aria-label="Word error rate for each measured run, lower is better">
+      <p class="ct-head">WER, lower is better - the same eight runs the chart draws</p>
+      <table>
+        <tbody>
+        <tr><td>tiny on cm-bn-en</td><td>1.017</td></tr>
+        <tr><td>base on fleurs-en</td><td>0.104</td></tr>
+        <tr><td>tiny on fleurs-en</td><td>0.160</td></tr>
+        <tr><td>base on fleurs-hi</td><td>1.068</td></tr>
+        <tr><td>tiny on fleurs-hi</td><td>1.027</td></tr>
+        <tr><td>base on fleurs-te (5 repeats)</td><td>1.182</td></tr>
+        <tr><td>base on fleurs-te</td><td>1.369</td></tr>
+        <tr><td>tiny on fleurs-te</td><td>1.270</td></tr>
+        </tbody>
+      </table>
+    </div><p class="wavecap">Each bar is one measured run: its word error rate, lower is better. Drawn to one scale, so the tallest bar (1.37) and the shortest (0.10) are the same axis. Each bar names its run and its WER on hover; the same rows are listed in full in the measured table below.</p>
       <div class="btns">
         <a class="btn" href="./console.html">Use it now &mdash; measure your own audio</a>
         <a class="btn alt" href="#measured">See the measurement</a>
@@ -460,6 +488,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
       </svg>
       <figcaption>The band is the bootstrap interval on the mean over the twelve clips; the dot is the mean itself. A run whose band overlaps this one has not shown a difference, however the point estimates are ordered.</figcaption>
     </figure>
+      <p class="ct-line"><b>0.104</b> mean word error rate, bootstrap interval <b>0.019</b> to <b>0.243</b> over the twelve clips. A run whose band overlaps this one has not shown a difference, however the point estimates are ordered.</p>
 
   </section>
 
