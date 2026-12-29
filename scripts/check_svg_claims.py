@@ -85,6 +85,26 @@ def svg_text(repo: str, path: str, ref: str = "HEAD") -> str:
     return re.sub(r"\s+", " ", TAG.sub(" ", raw)).strip()
 
 
+def _drawn_matches(headline: str, drawn: set) -> bool:
+    """Does the drawing carry this figure, to the places the drawing wrote it?"""
+    if norm(headline) in drawn:
+        return True
+    places = len(headline.split(".")[1]) if "." in headline else 0
+    if not places:
+        return False
+    try:
+        want = round(float(headline.replace(",", "")), places)
+    except ValueError:
+        return False
+    for shown in drawn:
+        try:
+            if round(float(shown.replace(",", "")), places) == want:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
 def norm(number: str) -> str:
     """The number as a value, so 0.000 and 0 are the same number.
 
@@ -188,6 +208,7 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
                                 "they come from, starting %r"
                                 % (path, len(drawn), drawn[0][0]))
             continue
+        label_numbers = (claims.get("label_numbers") or {}).get(path, {})
         shown = set()
         examined += len(named) + len(drawn)
         for name in named:
@@ -202,15 +223,26 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
             # The headline number is the one the picture is claiming. A value that explains
             # itself ("0.9883 of the 2,477 attacks that carry a payload") is not required to
             # draw its explanation, but the number itself must be there.
-            if headline is None or norm(headline.group(0)) not in drawn_set:
+            # A picture draws a number to the places it has room for: the file says
+            # 0.1042 and the header draws 0.104. Comparing the strings calls that stale
+            # and it is not; only the places the drawing wrote are compared.
+            if headline is None or not _drawn_matches(headline.group(0), drawn_set):
                 problems.append("STALE %s: claims %r = %r and does not draw %r"
                                 % (path, name, entry["value"],
                                    headline.group(0) if headline else entry["value"]))
             shown |= want
         for number, context in drawn:
-            if norm(number) not in shown:
-                problems.append("UNCLAIMED %s: draws %r in %r and no claim accounts for it"
-                                % (path, number, context))
+            if norm(number) in shown:
+                continue
+            if norm(number) in {norm(k) for k in label_numbers}:
+                # A number that is part of a label ("95% CI") is not a measured figure.
+                # The claims file has to say so, with a reason, rather than the check
+                # guessing which numbers are labels.
+                print("  . %s draws %r as a label: %s" % (path, number, label_numbers[
+                    next(k for k in label_numbers if norm(k) == norm(number))]))
+                continue
+            problems.append("UNCLAIMED %s: draws %r in %r and no claim accounts for it"
+                            % (path, number, context))
     return problems, len(svgs), bool(claims), examined
 
 

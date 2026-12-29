@@ -1,0 +1,16 @@
+{
+ "_comment": "The figures each SVG draws, by the name results/figures.json gives them. A number drawn into a claimed SVG that no claim names is a failure, so a new figure cannot be added to a picture without being registered. label_numbers lists numbers that are part of a label rather than a measured figure, with the reason.",
+ "docs/img/shruti-header.svg": [
+  "Mean word error rate, whisper-base on FLEURS English",
+  "Lower bound of the 95% CI on mean word error rate",
+  "Upper bound of the 95% CI on mean word error rate",
+  "VTS, whisper-base on FLEURS English",
+  "Turn latency in seconds, whisper-base on FLEURS English",
+  "Headline claim: language pairs usable"
+ ],
+ "label_numbers": {
+  "docs/img/shruti-header.svg": {
+   "95": "the confidence level, part of the label '95% CI 0.019-0.243'; it names the interval, it is not a measurement"
+  }
+ }
+}
