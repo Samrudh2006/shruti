@@ -62,6 +62,7 @@ nav .src{border:1px solid var(--line2);padding:6px 13px;color:var(--ink)}
 .runbox{margin:26px 0 0;border:1px solid var(--line2);background:var(--card);padding:18px 20px 16px}
 .runbox h2{font:600 20px/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 6px}
 .runbox .lede{margin:0 0 14px;color:var(--soft);font-size:13.5px;max-width:78ch}
+.runbox .kicker.use{margin:0 0 8px;color:var(--accent)}
 .runbox .controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .runbox button{background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:10px 16px;font:500 13.5px/1 var(--sans);cursor:pointer}
 .runbox button:disabled{opacity:.55;cursor:progress}
@@ -249,7 +250,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
       <p class="lede">How accurate the recognition is, how long a person actually waits, and what survives when the speaker mixes English into an Indian language. Measured on real audio, the same way every time.</p>
 <div class="wavebox"><svg class="wave" viewBox="0 0 760 120" role="img" aria-label="Word error rate for each measured run, on a labelled axis from 0 to 1.37, lower is better"><text x="0" y="11" font-size="11" font-family="ui-monospace,monospace" fill="currentColor" fill-opacity=".92" letter-spacing=".06em">WER, lower is better</text><text x="26" y="48" font-size="10" font-family="ui-monospace,monospace" text-anchor="end" fill="currentColor" fill-opacity=".9">1.0</text><line x1="0" y1="44.5" x2="760" y2="44.5" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="2 4"/><line x1="0" y1="119" x2="760" y2="119" stroke="currentColor" stroke-opacity=".25"/><text x="26" y="114" font-size="10" font-family="ui-monospace,monospace" text-anchor="end" fill="currentColor" fill-opacity=".9">0</text><rect x="29.7" y="44.2" width="35.6" height="75.8" fill="currentColor" fill-opacity="0.76"><title>tiny on cm-bn-en · WER 1.017</title></rect><rect x="124.7" y="112.2" width="35.6" height="7.8" fill="currentColor" fill-opacity="0.39"><title>base on fleurs-en · WER 0.104</title></rect><rect x="219.7" y="108.1" width="35.6" height="11.9" fill="currentColor" fill-opacity="0.41"><title>tiny on fleurs-en · WER 0.160</title></rect><rect x="314.7" y="40.4" width="35.6" height="79.6" fill="currentColor" fill-opacity="0.78"><title>base on fleurs-hi · WER 1.068</title></rect><rect x="409.7" y="43.5" width="35.6" height="76.5" fill="currentColor" fill-opacity="0.76"><title>tiny on fleurs-hi · WER 1.027</title></rect><rect x="504.7" y="31.9" width="35.6" height="88.1" fill="currentColor" fill-opacity="0.83"><title>base on fleurs-te (5 repeats) · WER 1.182</title></rect><rect x="599.7" y="18.0" width="35.6" height="102.0" fill="currentColor" fill-opacity="0.90"><title>base on fleurs-te · WER 1.369</title></rect><rect x="694.7" y="25.4" width="35.6" height="94.6" fill="currentColor" fill-opacity="0.86"><title>tiny on fleurs-te · WER 1.270</title></rect></svg></div><p class="wavecap">Each bar is one measured run: its word error rate, lower is better. Drawn to one scale, so the tallest bar (1.37) and the shortest (0.10) are the same axis. Each bar names its run and its WER on hover; the same rows are listed in full in the measured table below.</p>
       <div class="btns">
-        <a class="btn" href="./console.html">Measure your own audio</a>
+        <a class="btn" href="./console.html">Use it now &mdash; measure your own audio</a>
         <a class="btn alt" href="#measured">See the measurement</a>
         <a class="btn alt" href="https://github.com/Samrudh2006/shruti">Read the harness</a>
       </div>
@@ -270,6 +271,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
 
 
   <div class="runbox" id="sample" data-run="runs/en-tiny.json" data-run-id="faster-whisper:tiny__+mms:en__fleurs-en" data-clip="fleurs-en-0000">
+    <p class="kicker use">Use now &mdash; it runs in this tab</p>
     <h2>Run it here, on a committed clip.</h2>
     <p class="lede">The figures below are on screen before anything loads: they are the published result, read from the run committed in this repository. Press the button and whisper-tiny recomputes them in this tab, on the clip committed beside this page, and the page says which of the two you are looking at.</p>
     <div class="controls">
