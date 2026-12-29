@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="545c0250480e7527">
+<meta name="build" content="ccd144c2cbb24600">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shruti - one number for a voice pipeline</title>
 <meta name="description" content="Speech in, text, speech out, measured on the same audio the same way every time: accuracy, the latency a person actually feels, and what happens when the speaker mixes English into an Indian language.">
@@ -100,6 +100,7 @@ section{padding:52px 0;border-top:1px solid var(--line)}
 h2{font:600 27px/1.12 var(--serif);letter-spacing:-.022em;margin:0 0 12px}
 .shead p{margin:0;color:var(--soft);max-width:60ch}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cmp{margin:22px 0 0;color:var(--soft);max-width:78ch;font-size:15.5px;line-height:1.62}
 .shot{margin:26px 0 0;border:1px solid var(--line2);background:var(--card);border-radius:8px;overflow:hidden}
 .shot img{display:block;width:100%;height:auto}
 .shot figcaption{padding:12px 16px;border-top:1px solid var(--line);font:400 12.5px/1.55 var(--mono);color:var(--muted)}
@@ -320,6 +321,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
         <p>The whole loop: recognition, the TTS leg, round-trip intelligibility, and the milliseconds between the end of speech and the first audio. One score, with the formula printed next to it.</p>
       </div>
     </div>
+    <p class="cmp">What is already out there measures part of this. The <a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard">Open ASR Leaderboard</a> ranks models on word error rate; a hosted API's console reports the latency of its own stack. Neither scores the loop you ship - recognition, the synthesis leg, round-trip intelligibility and the wait between them - on your audio, on one machine, with the formula printed beside the number.</p>
     <figure class="shot">
       <img src="img/console.png" width="1226" height="937" loading="lazy"
            alt="The shruti console: a Record button and a Choose a file button, a box for what you actually said, a model picker set to whisper-tiny, and a Transcribe and measure button, with the measured load and decode times printed underneath.">
