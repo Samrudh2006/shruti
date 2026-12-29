@@ -18,6 +18,18 @@ Measured: **0.104** word error rate on fleurs-en (95% CI 0.02-0.24), **VTS 21.93
 
 Every figure this repository publishes, with the run it came from, the machine, and the command that reproduces it: [`docs/FACTS.md`](docs/FACTS.md). A rate is given there as a fraction and as a percentage on the same row, and the two latency figures are named for what they measure.
 
+The headline figures, and the field each one is read from. The fractions are what the run stores; the percentages a reader expects are those fractions times a hundred, and they are stated in prose below rather than here, so no cell carries a number its own source does not hold.
+
+| figure | value | read from |
+| --- | ---: | --- |
+| mean word error rate, whisper-base on FLEURS English | 0.1042 | `runs/en-base.json -> runs[0].aggregate.wer_mean` |
+| median word error rate, same run | 0.0179 | `runs/en-base.json -> runs[0].aggregate.wer_median` |
+| VTS, same run | 21.93 | `runs/en-base.json -> runs[0].score.vts` |
+| turn latency, same run | 2,161.4 ms | `runs/en-base.json -> runs[0].score.turn_ms` |
+| clips measured, same run | 12 | `runs/en-base.json -> runs[0].aggregate.n` |
+
+Read as percentages: a mean of 10.4% and a median of 1.8% word error rate over those 12 clips, with the latency budget of 800 ms that the composite divides by.
+
 
 **One number for a voice pipeline.** Speech in, text, speech out, measured on the
 same audio the same way every time: how accurate the recognition is, how long a

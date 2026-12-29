@@ -78,6 +78,15 @@ SOURCES = [
                 "first audio, in milliseconds; not first text and not full decode",
     },
     {
+        "name": "Turn latency in seconds, whisper-base on FLEURS English",
+        "file": "runs/en-base.json",
+        "keys": ["runs.0.score.turn_ms"],
+        "scale": 0.001,
+        "round": 2,
+        "note": "the same measurement as the milliseconds figure, printed in the unit the README "
+                "and the header draw: 2,161.4 ms rounds to 2.16 s",
+    },
+    {
         "name": "Latency budget in the VTS formula",
         "hub_name": "Latency budget",
         "file": "runs/en-base.json",
@@ -149,7 +158,11 @@ def resolve(doc, path: str):
     return node
 
 
-def fmt(value) -> str:
+def fmt(value, scale=1.0, places=None) -> str:
+    if scale != 1.0:
+        value = float(value) * scale
+    if places is not None:
+        return ("%%.%df" % places) % float(value)
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, str):
@@ -180,7 +193,14 @@ def entry(src: dict) -> dict:
     if derivable:
         doc = _load(src["file"])
         resolved = [resolve(doc, key) for key in src["keys"]]
-        out["value"] = "/".join(fmt(v) for v in resolved)
+        out["value"] = "/".join(
+            fmt(v, src.get("scale", 1.0), src.get("round")) for v in resolved)
+        if src.get("scale", 1.0) != 1.0:
+            # The file says how the published form was derived from the field, so a reader
+            # can get back to the stored number and the check can re-derive the same text.
+            out["scale"] = src["scale"]
+        if src.get("round") is not None:
+            out["round"] = src["round"]
         # what the source file holds, unformatted, for a reader that wants the number
         out["computed"] = resolved[0] if len(resolved) == 1 else out["value"]
     else:
@@ -231,7 +251,8 @@ def validate(committed: dict) -> list:
             continue
         try:
             doc = _load(rel)
-            computed = [fmt(resolve(doc, key)) for key in fig.get("keys", [])]
+            computed = [fmt(resolve(doc, key), fig.get("scale", 1.0), fig.get("round"))
+                        for key in fig.get("keys", [])]
         except Exception as exc:  # a key that no longer resolves is a broken citation
             problems.append("%r cannot read %s in %s (%s)" % (name, fig.get("keys"), rel, exc))
             continue

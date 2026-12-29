@@ -73,6 +73,19 @@
    "derivable": true
   },
   {
+   "name": "Turn latency in seconds, whisper-base on FLEURS English",
+   "file": "runs/en-base.json",
+   "keys": [
+    "runs.0.score.turn_ms"
+   ],
+   "note": "the same measurement as the milliseconds figure, printed in the unit the README and the header draw: 2,161.4 ms rounds to 2.16 s",
+   "value": "2.16",
+   "scale": 0.001,
+   "round": 2,
+   "computed": 2161.3999999999996,
+   "derivable": true
+  },
+  {
    "name": "Latency budget in the VTS formula",
    "file": "runs/en-base.json",
    "keys": [
