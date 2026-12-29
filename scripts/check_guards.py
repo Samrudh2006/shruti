@@ -153,6 +153,15 @@ def _bump_wave_title(rel: str) -> None:
         text[:match.start()] + new + text[match.end():])
 
 
+def _bump_header_figure(rel: str) -> None:
+    """Change a figure drawn into the README header."""
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    if ">0.104<" not in text:
+        raise SystemExit("no word error rate drawn in %s to break" % rel)
+    open(full, "w", encoding="utf-8").write(text.replace(">0.104<", ">0.114<", 1))
+
+
 def _bump_figure_value(rel: str) -> None:
     """Publish a figure that its own source file does not support."""
     full = os.path.join(ROOT, rel)
@@ -275,6 +284,9 @@ CASES = [
     # A figure published against a value its source file does not hold: the failure
     # a citing project would inherit.
     ("results/figures.json", lambda: _bump_figure_value("results/figures.json"), "scripts/render_figures.py", ["--check"]),
+    # A figure drawn into the README header, where no page guard reads it: the
+    # header shipped CI bounds that nothing owned until this check existed.
+    ("docs/img/shruti-header.svg", lambda: _bump_header_figure("docs/img/shruti-header.svg"), "scripts/check_header_svg.py"),
     ("docs/MEASUREMENTS.md", lambda: _bump_markdown_wer_cell("docs/MEASUREMENTS.md"), "scripts/check_measurements.py"),
     ("docs/results.csv", lambda: _bump_csv_wer("docs/results.csv"), "scripts/check_measurements.py"),
     ("docs/CONSOLE.md", lambda: _bump_console_bytes("docs/CONSOLE.md"), "scripts/check_console_claims.py"),

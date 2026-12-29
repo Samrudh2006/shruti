@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `scripts/check_header_svg.py` reads the figures drawn into
+  `docs/img/shruti-header.svg` and holds each to `results/figures.json`, failing on
+  any figure-shaped number the check does not know about. The header had carried
+  "95% CI 0.019-0.243" with no file behind those bounds; they are now entries read
+  from `runs/en-base.json`, the language-pairs claim is published as "3 of 4" in the
+  form the header draws, and the README alt text states every drawn figure. Adapted
+  from chainfish 8e18946. The check runs in the guard sweep and in CI.
 - `results/figures.json` lists every figure this repository publishes as
   `{name, value, file, keys, note}`, so a citing project reads one file at HEAD
   instead of restating a number. It is generated from the files that own each

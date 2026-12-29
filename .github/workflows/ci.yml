@@ -69,3 +69,5 @@ jobs:
         run: python scripts/check_page.py
       - name: every published figure resolves to the file it cites
         run: python scripts/render_figures.py --check
+      - name: the figures drawn into the README header match the figures file
+        run: python scripts/check_header_svg.py

@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/shruti-header.svg" alt="shruti: 0.104 word error rate on fleurs-en, VTS 21.93 with 2.16 s turn latency, 3 of 4 language pairs usable with code-mixed Bengali not yet" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/shruti/main/docs/img/shruti-header.svg" alt="shruti: 0.104 word error rate on fleurs-en, 95% CI 0.019-0.243, VTS 21.93 with 2.16 s turn latency, 3 of 4 language pairs usable with code-mixed Bengali not yet" width="940"></p>
 
 <p align="center">
   <a href="https://samrudh2006.github.io/shruti/">site</a> &nbsp;·&nbsp;

@@ -50,6 +50,20 @@ SOURCES = [
         "note": "published as 10.4%; 95% CI 0.0193-0.2433, percentile bootstrap over the clips",
     },
     {
+        "name": "Lower bound of the 95% CI on mean word error rate",
+        "file": "runs/en-base.json",
+        "keys": ["runs.0.aggregate.wer_ci.0"],
+        "note": "the low end of the percentile bootstrap over the 12 clips; the README header "
+                "draws it as 0.019 and the page prints it as 0.02",
+    },
+    {
+        "name": "Upper bound of the 95% CI on mean word error rate",
+        "file": "runs/en-base.json",
+        "keys": ["runs.0.aggregate.wer_ci.1"],
+        "note": "the high end of the same interval; the README header draws it as 0.243 and the "
+                "page prints it as 0.24",
+    },
+    {
         "name": "Clips measured, whisper-base on FLEURS English",
         "file": "runs/en-base.json",
         "keys": ["runs.0.aggregate.n"],
@@ -119,10 +133,11 @@ SOURCES = [
         "name": "Headline claim: language pairs usable",
         "file": "README.md",
         "keys": [],
-        "value": "three of the four language pairs usable",
+        "value": "3 of 4",
         "derivable": False,
-        "note": "a judgement over four corpora rather than a field in a run; it appears in the "
-                "README headline, and the check requires that phrase to still be there",
+        "note": "a judgement over four corpora rather than a field in a run - three of the four "
+                "language pairs usable; the README alt text and the header both state it as "
+                "3 of 4, and the check requires that string to still be there",
     },
 ]
 
