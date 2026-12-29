@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="9a69f749cbabe727">
+<meta name="build" content="9a88b56d1b9cd906">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shruti - one number for a voice pipeline</title>
 <meta name="description" content="Speech in, text, speech out, measured on the same audio the same way every time: accuracy, the latency a person actually feels, and what happens when the speaker mixes English into an Indian language.">
@@ -327,11 +327,11 @@ html[data-theme="dark"] .limits{background:var(--card)}
     <p class="cmp">What is already out there measures part of this. The <a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard">Open ASR Leaderboard</a> ranks models on word error rate; a hosted API's console reports the latency of its own stack. Neither scores the loop you ship - recognition, the synthesis leg, round-trip intelligibility and the wait between them - on your audio, on one machine, with the formula printed beside the number.</p>
     <figure class="shot">
       <picture>
-        <source media="(max-width:640px)" srcset="img/console-390.png">
-        <img src="img/console.png" loading="lazy"
-             alt="The shruti console: a Record button and a Choose a file button, a box for what you actually said, a model picker set to whisper-tiny, and a Transcribe and measure button, with the measured load and decode times printed underneath.">
+        <source media="(max-width:640px)" srcset="img/console-results-390.png">
+        <img src="img/console-results.png" loading="lazy"
+             alt="A table from the shruti console: whisper-tiny and whisper-base each wrote a single wrong token for Telugu speech, scoring a word error rate of 1.0000 with 19 of 19 reference words wrong, and whisper-small wrote Devanagari at 1.0526 with 20 of 19 wrong; decode times 1.05 s, 1.93 s and 18.65 s.">
       </picture>
-      <figcaption>What the console actually shows: record a sentence or drop a file, pick a model, and the run happens in the tab. The transcript, the decode time and the word error rate for your own clip are printed as they arrive; nothing on that page is pre-computed.</figcaption>
+      <figcaption>What shruti reports, from the console on this machine: not one number per model but the transcript each one actually produced, its word error rate against the reference, and what it cost in seconds. The row that says 1.0526 is the one a leaderboard would have hidden behind a corpus average.</figcaption>
     </figure>
   </section>
 
