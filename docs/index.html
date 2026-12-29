@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="ccd144c2cbb24600">
+<meta name="build" content="9a69f749cbabe727">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shruti - one number for a voice pipeline</title>
 <meta name="description" content="Speech in, text, speech out, measured on the same audio the same way every time: accuracy, the latency a person actually feels, and what happens when the speaker mixes English into an Indian language.">
@@ -272,8 +272,11 @@ html[data-theme="dark"] .limits{background:var(--card)}
         <div class="row"><div><b>tiny</b> on cm-bn-en<div class="sub">WER 1.017 &middot; turn 8.39 s &middot; script 0.00</div></div><div class="big zero">0.0</div></div>
       </div>
       <figure class="hero-shot">
-        <img src="img/console-controls.png" width="1226" height="470" loading="lazy"
-             alt="The console's own controls: a Record button, a Choose a file button, a box for what you actually said, and a model picker set to whisper-tiny with a Transcribe and measure button.">
+        <picture>
+          <source media="(max-width:640px)" srcset="img/console-controls-390.png">
+          <img src="img/console-controls-460.png" loading="lazy"
+               alt="The console's own controls: a Record button, a Choose a file button, a box for what you actually said, and a model picker set to whisper-tiny with a Transcribe and measure button.">
+        </picture>
         <figcaption>the console, one click away</figcaption>
       </figure>
     </div>
@@ -323,8 +326,11 @@ html[data-theme="dark"] .limits{background:var(--card)}
     </div>
     <p class="cmp">What is already out there measures part of this. The <a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard">Open ASR Leaderboard</a> ranks models on word error rate; a hosted API's console reports the latency of its own stack. Neither scores the loop you ship - recognition, the synthesis leg, round-trip intelligibility and the wait between them - on your audio, on one machine, with the formula printed beside the number.</p>
     <figure class="shot">
-      <img src="img/console.png" width="1226" height="937" loading="lazy"
-           alt="The shruti console: a Record button and a Choose a file button, a box for what you actually said, a model picker set to whisper-tiny, and a Transcribe and measure button, with the measured load and decode times printed underneath.">
+      <picture>
+        <source media="(max-width:640px)" srcset="img/console-390.png">
+        <img src="img/console.png" loading="lazy"
+             alt="The shruti console: a Record button and a Choose a file button, a box for what you actually said, a model picker set to whisper-tiny, and a Transcribe and measure button, with the measured load and decode times printed underneath.">
+      </picture>
       <figcaption>What the console actually shows: record a sentence or drop a file, pick a model, and the run happens in the tab. The transcript, the decode time and the word error rate for your own clip are printed as they arrive; nothing on that page is pre-computed.</figcaption>
     </figure>
   </section>
