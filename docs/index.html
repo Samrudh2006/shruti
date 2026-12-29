@@ -98,6 +98,9 @@ h2{font:600 27px/1.12 var(--serif);letter-spacing:-.022em;margin:0 0 12px}
 .shot{margin:26px 0 0;border:1px solid var(--line2);background:var(--card);border-radius:8px;overflow:hidden}
 .shot img{display:block;width:100%;height:auto}
 .shot figcaption{padding:12px 16px;border-top:1px solid var(--line);font:400 12.5px/1.55 var(--mono);color:var(--muted)}
+.ci{margin:26px 0 0;border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:18px 20px 8px}
+.ci svg{display:block;width:100%;height:auto}
+.ci figcaption{margin:10px 0 6px;font:400 12.5px/1.55 var(--mono);color:var(--muted)}
 .card{border:1px solid var(--line2);background:var(--card);padding:18px 18px 16px}
 .card h3{margin:0 0 10px;font:600 13.5px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ochre)}
 .card p{margin:0;color:var(--soft);font-size:13.5px}
@@ -265,12 +268,6 @@ html[data-theme="dark"] .limits{background:var(--card)}
     </div>
   </div>
 
-  <div class="stats">
-    <div class="stat"><b>8</b><span>committed runs across four corpora of real speech: seven pipelines on 12 clips each, plus the base model on Telugu run again for 5 repeats and shown as its own row</span></div>
-    <div class="stat"><b>12</b><span>clips per corpus, with a bootstrap interval on every WER</span></div>
-    <div class="stat"><b>0.08</b><span>at most: script purity for whisper tiny and base on Telugu and Hindi. base writes Devanagari for 8 of 100 Hindi letters and nothing for Telugu; tiny writes none for either</span></div>
-    <div class="stat"><b>1</b><span>CPU core, 2 GB, no GPU: the machine is printed with the result</span></div>
-  </div>
 
   <div class="runbox" id="sample" data-run="runs/en-tiny.json" data-run-id="faster-whisper:tiny__+mms:en__fleurs-en" data-clip="fleurs-en-0000">
     <h2>Run it here, on a committed clip.</h2>
@@ -326,6 +323,12 @@ html[data-theme="dark"] .limits{background:var(--card)}
         <h2>The composite is a judgement. It is written down, and it is stress-tested.</h2>
         <p>VTS is 100 &times; quality &times; 800/(800 + turn_ms). Quality is the geometric mean of the two legs, so a pipeline is as good as its weaker half. The 800 ms budget is the point where half the score is gone. Because that is a choice, the harness re-scores every pipeline under six other choices &mdash; 400 ms, 800 ms and 1500 ms budgets, quality as geometric mean, arithmetic mean, STT only, TTS only &mdash; and reports whether the ranking survives. The sensitivity table is in <span class="mono">docs/MEASUREMENTS.md</span>.</p>
       </div>
+    </div>
+  <div class="stats">
+      <div class="stat"><b>8</b><span>committed runs across four corpora of real speech: seven pipelines on 12 clips each, plus the base model on Telugu run again for 5 repeats and shown as its own row</span></div>
+      <div class="stat"><b>12</b><span>clips per corpus, with a bootstrap interval on every WER</span></div>
+      <div class="stat"><b>0.08</b><span>at most: script purity for whisper tiny and base on Telugu and Hindi. base writes Devanagari for 8 of 100 Hindi letters and nothing for Telugu; tiny writes none for either</span></div>
+      <div class="stat"><b>1</b><span>CPU core, 2 GB, no GPU: the machine is printed with the result</span></div>
     </div>
   </section>
 
@@ -406,6 +409,21 @@ html[data-theme="dark"] .limits{background:var(--card)}
         <p>Repeated runs of the same pipeline on the same clips: five repetitions over five clips, with the timing spread per clip. The median spread is 28% and the worst clip moves by 132%. On a shared single core that is wide, so it is printed instead of left for a reader to discover after quoting a 40 ms gap as a result.</p>
       </div>
     </div>
+
+    <figure class="ci">
+      <svg viewBox="0 0 640 120" role="img" aria-label="Mean word error rate for whisper-base on FLEURS English: a point at 0.104 inside a bootstrap interval from 0.019 to 0.243, drawn on one scale.">
+        <text x="0" y="14" font-size="10.5" font-family="ui-monospace,monospace" fill="currentColor" fill-opacity=".9" letter-spacing=".08em">MEAN WER, BASE ON FLEURS-EN</text>
+        <line x1="40" y1="66" x2="600" y2="66" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="2 4"/>
+        <rect x="106" y="58" width="451" height="16" rx="8" fill="currentColor" fill-opacity=".22"/>
+        <circle cx="257" cy="66" r="6" fill="currentColor" fill-opacity=".95"/>
+        <text x="106" y="100" font-size="10.5" font-family="ui-monospace,monospace" text-anchor="middle" fill="currentColor" fill-opacity=".9">0.019</text>
+        <text x="257" y="100" font-size="10.5" font-family="ui-monospace,monospace" text-anchor="middle" fill="currentColor" fill-opacity=".9">0.104</text>
+        <text x="557" y="100" font-size="10.5" font-family="ui-monospace,monospace" text-anchor="middle" fill="currentColor" fill-opacity=".9">0.243</text>
+        <text x="40" y="100" font-size="10.5" font-family="ui-monospace,monospace" fill="currentColor" fill-opacity=".9">LOWER IS BETTER</text>
+      </svg>
+      <figcaption>The band is the bootstrap interval on the mean over the twelve clips; the dot is the mean itself. A run whose band overlaps this one has not shown a difference, however the point estimates are ordered.</figcaption>
+    </figure>
+
   </section>
 
   <section id="limits">
