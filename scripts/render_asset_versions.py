@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # page, assets it loads from this repository
 PAIRS = {
-    "docs/index.html": ["mech.js", "sample-run.js"],
+    "docs/index.html": ["sample-run.js"],
 }
 
 

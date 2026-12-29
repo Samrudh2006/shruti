@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="f7b7bab792105e6c">
+<meta name="build" content="633f18ef74fee93f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shruti - one number for a voice pipeline</title>
 <meta name="description" content="Speech in, text, speech out, measured on the same audio the same way every time: accuracy, the latency a person actually feels, and what happens when the speaker mixes English into an Indian language.">
@@ -101,6 +101,8 @@ h2{font:600 27px/1.12 var(--serif);letter-spacing:-.022em;margin:0 0 12px}
 .shead p{margin:0;color:var(--soft);max-width:60ch}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .cmp{margin:22px 0 0;color:var(--soft);max-width:78ch;font-size:15.5px;line-height:1.62}
+.tlegend{display:none}
+@media(max-width:820px){.tlegend{display:block;margin:0 0 8px;font:500 10.5px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}}
 .shot{margin:26px 0 0;border:1px solid var(--line2);background:var(--card);border-radius:8px;overflow:hidden}
 .shot img{display:block;width:100%;height:auto}
 .shot figcaption{padding:12px 16px;border-top:1px solid var(--line);font:400 12.5px/1.55 var(--mono);color:var(--muted)}
@@ -129,7 +131,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
   .wrap{padding:0 18px}
   .hero{grid-template-columns:1fr;gap:28px;padding:34px 0 28px}
   .hero h1{font-size:33px}
-  .stats{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr;align-items:start}
   .stat:nth-child(2){border-right:none}
   .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
   .shead{grid-template-columns:1fr;gap:8px}
@@ -152,7 +154,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
   .tscroll.fit tr+tr{border-top:1px solid var(--line2);padding:12px 0}
   .tscroll.fit td{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:16px;
     border:0;padding:2px 0;text-align:right;white-space:nowrap;overflow-wrap:normal;font-family:var(--mono);font-size:12.5px}
-  .tscroll.fit td::before{content:attr(data-label);font:500 10.5px/1.6 var(--mono);letter-spacing:.14em;
+  .tscroll.fit td::before{content:"";font:500 10.5px/1.6 var(--mono);letter-spacing:.14em;
     text-transform:uppercase;color:var(--ochre);text-align:left;white-space:nowrap}
   .tscroll.fit td:first-child{font-family:var(--sans);font-size:15.5px;padding-bottom:4px}
   .tscroll.fit td:first-child::before{content:"";width:0}
@@ -210,6 +212,21 @@ html[data-theme="dark"] .limits{background:var(--card)}
 #mechanisms .mech-hud .seg i.on { background: var(--accent); }
 #mechanisms .mech-hud .live { margin-left: auto; text-transform: none; letter-spacing: 0; color: var(--ink); white-space: nowrap; }
 #mechanisms .mech-hud .narrow { display: none; }
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:6px 0 26px}
+.flow .node{border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:14px 16px 16px;position:relative}
+.flow .node+.node:before{content:"\2192";position:absolute;left:-11px;top:50%;transform:translateY(-50%);color:var(--line2);font-size:13px;background:var(--paper);padding:2px 0}
+.flow .n{display:block;font:500 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
+.flow h4{margin:10px 0 6px;font:600 15.5px/1.25 var(--sans);color:var(--ink)}
+.flow p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--soft)}
+.flow .fig{display:block;font:500 12.5px/1.4 var(--mono);color:var(--accent)}
+.notes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+.notes li{font-size:13.5px;line-height:1.6;color:var(--soft);border-left:2px solid var(--line2);padding-left:12px}
+.notes b{color:var(--ink);font-weight:600}
+@media(max-width:820px){
+ .flow{grid-template-columns:1fr}
+ .flow .node+.node:before{content:"\2193";left:50%;top:-13px;transform:translateX(-50%)}
+ .notes{grid-template-columns:1fr}
+}
 .mech { list-style: none; margin: 0; padding: 0; }
 .mech li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 6px 32px;
   padding: 20px 0; border-bottom: 1px solid var(--line); }
@@ -359,6 +376,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
         <p>Real audio with published transcripts, downloaded through the Hugging Face datasets server. The manifest is committed with the results, so any row traces back to the clips that produced it. Machine: AMD EPYC 9655, one core, 1992 MB RAM, no GPU, fingerprint <span class="mono">sha256:aa41bddc04dec5c1</span>.</p>
       </div>
     </div>
+    <p class="tlegend">each row, in order: model, corpus, word error rate, 95% CI, script purity, turn latency, VTS</p>
     <div class="tscroll fit">
       <table>
         <tr><th>Pipeline</th><th>Corpus</th><th class="num">n</th><th class="num">WER</th><th class="num">95% CI</th><th class="num">Script</th><th class="num">Turn</th><th class="num">VTS</th></tr>
@@ -386,21 +404,20 @@ html[data-theme="dark"] .limits{background:var(--card)}
         <p>Every figure is read from the committed runs under <span class="mono">runs/</span>, the same files the table above is built from.</p>
       </div>
     </div>
-    <div class="mech-hud" id="mech-hud">
-      <span class="stage">stage <b id="hud-stage">1</b> / 6</span>
-      <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="live"><span class="wide">24.0 VTS &middot; fleurs-en</span><span class="narrow">24.0 VTS</span></span>
+    <div class="flow">
+      <div class="node"><span class="n">01</span><h4>Audio in</h4><p>a committed clip, hashed on the page</p><b class="fig">6.54 s</b></div>
+      <div class="node"><span class="n">02</span><h4>Recognise</h4><p>speech to text, scored against the reference</p><b class="fig">WER 0.104</b></div>
+      <div class="node"><span class="n">03</span><h4>Synthesise</h4><p>the transcript back through TTS, then heard again</p><b class="fig">round-trip WER</b></div>
+      <div class="node"><span class="n">04</span><h4>Wait</h4><p>median finalise plus median time to first audio</p><b class="fig">2.16 s</b></div>
+      <div class="node"><span class="n">05</span><h4>One number</h4><p>geometric mean of the two legs, weighted by the 800 ms budget</p><b class="fig">VTS 21.9</b></div>
     </div>
-    <ol class="mech">
-      <li><div><h3>Two failures become one number</h3><p>quality is the geometric mean of the speech-in and round-trip legs, so a pipeline is as good as its weaker half, and the turn is weighted by 800 ms against the latency it took.</p></div><div class="proof">100 &times; quality &times; 800/(800+turn)</div></li>
-      <li><div><h3>Latency is measured as the person waits</h3><p>turn latency is the corpus median of speech finalise plus the median time to first audio, not a per-clip sum averaged into something nobody experiences.</p></div><div class="proof">2.16 s &middot; fleurs-en, base</div></li>
-      <li class="beat"><p>But a score that hides the split is still one number.</p></li>
-      <li><div><h3>A single WER hides which half of a mixed sentence died</h3><p>Indic-word recall and English-word recall are reported separately, so a model that keeps the English and loses all the Telugu cannot look adequate.</p></div><div class="proof">0.00 Indic &middot; 0.39 English</div></li>
-      <li><div><h3>Script purity is printed next to fluency</h3><p>the share of the transcript in the corpus language's own script is measured, so a confident-looking transcript written in the wrong script scores zero instead of reading well.</p></div><div class="proof">0.00 purity &middot; cm-bn-en</div></li>
-      <li class="beat"><p>And the number that says how much of this is noise.</p></li>
-      <li><div><h3>The noise floor is published, not discovered</h3><p>repeated runs of one pipeline on one set of clips give a timing spread a reader can compare against any difference the table shows.</p></div><div class="proof">28% median spread &middot; 132% worst clip</div></li>
-      <li><div><h3>The ranking is re-scored under six other judgements</h3><p>three latency budgets and four ways of defining quality, so a reader can see whether the order survives a change of weights or only this one.</p></div><div class="proof">6 re-scorings &middot; docs/METHOD.md</div></li>
-    </ol>
+    <ul class="notes">
+      <li><b>The wait is measured as the person waits.</b> turn latency is the corpus median of speech finalise plus the median time to first audio, not a per-clip sum averaged into something nobody experiences.</li>
+      <li><b>A mixed sentence is scored on both halves.</b> Indic-word recall and English-word recall are reported separately, so a model that keeps the English and loses all the Telugu cannot look adequate.</li>
+      <li><b>A wrong script scores zero.</b> script purity is the share of the transcript in the corpus language's own script, so a confident-looking transcript written in the wrong script cannot read well.</li>
+      <li><b>The noise floor is published.</b> repeated runs of one pipeline on one set of clips give a timing spread a reader can hold any difference in the table against: 28% median spread.</li>
+      <li><b>The order is re-scored six other ways.</b> three latency budgets and four ways of defining quality, so a reader can see whether the ranking survives a change of weights or only this one.</li>
+    </ul>
   </section>
 
   <section id="mixed">
@@ -411,6 +428,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
         <p>Inside a code-mixed sentence the harness separates the recall of Indic words from the recall of English words, so a model that keeps every English noun and drops the verb is visible as two numbers instead of one.</p>
       </div>
     </div>
+    <p class="tlegend">each row, in order: model, corpus, word error rate, 95% CI, script purity, turn latency, VTS</p>
     <div class="tscroll fit">
       <table>
         <tr><th>Pipeline</th><th>Corpus</th><th class="num">WER</th><th class="num">95% CI</th><th class="num">Indic recall</th><th class="num">English recall</th><th class="num">Retention</th></tr>
@@ -438,7 +456,7 @@ html[data-theme="dark"] .limits{background:var(--card)}
         <text x="106" y="100" font-size="10.5" font-family="ui-monospace,monospace" text-anchor="middle" fill="currentColor" fill-opacity=".9">0.019</text>
         <text x="257" y="100" font-size="10.5" font-family="ui-monospace,monospace" text-anchor="middle" fill="currentColor" fill-opacity=".9">0.104</text>
         <text x="557" y="100" font-size="10.5" font-family="ui-monospace,monospace" text-anchor="middle" fill="currentColor" fill-opacity=".9">0.243</text>
-        <text x="40" y="100" font-size="10.5" font-family="ui-monospace,monospace" fill="currentColor" fill-opacity=".9">LOWER IS BETTER</text>
+
       </svg>
       <figcaption>The band is the bootstrap interval on the mean over the twelve clips; the dot is the mean itself. A run whose band overlaps this one has not shown a difference, however the point estimates are ordered.</figcaption>
     </figure>
@@ -558,7 +576,6 @@ shruti report --results runs/te.json \
   setTimeout(function(){root.classList.add("mo-done")},600);
 })();
 </script>
-<script src="mech.js?v=9160f9be7f4f" defer></script>
 <script>/* An in-page jump has to clear the sticky header. Measure it rather than assume a
    number: several of these pages wrap the header to two rows on a narrow screen. */
 (function(){function f(){var b=0;document.querySelectorAll("body *").forEach(function(el){var c=getComputedStyle(el);if((c.position==="sticky"||c.position==="fixed")&&el.getBoundingClientRect().top<=2){var r=el.getBoundingClientRect();if(r.height>10&&r.bottom>b)b=r.bottom;}});document.documentElement.style.scrollPaddingTop=Math.round(b+12)+"px";}f();addEventListener("load",f);addEventListener("resize",f);})();</script>
