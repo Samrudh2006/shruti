@@ -24,8 +24,10 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -302,6 +304,27 @@ NOT_COVERED: list = []
 
 
 def main() -> int:
+    """Break a copy of each artefact, never the tracked file.
+
+    This used to write the real file and restore it in a finally. A SIGKILL - and this
+    repository's gate gets one aimed at it every time a lane runs it under a time limit -
+    skips the finally and leaves the tree in a state nobody asked for. Nothing to restore
+    means nothing to lose, so the whole repository is copied to a temporary directory once
+    and every case breaks the copy.
+    """
+    global ROOT
+    real_root = ROOT
+    sandbox = tempfile.mkdtemp(prefix="check-guards-")
+    try:
+        shutil.copytree(real_root, sandbox, dirs_exist_ok=True)
+        ROOT = sandbox
+        return _run_cases()
+    finally:
+        ROOT = real_root
+        shutil.rmtree(sandbox, ignore_errors=True)
+
+
+def _run_cases() -> int:
     holes = 0
     checked = 0
     unverified = 0
@@ -340,6 +363,7 @@ def main() -> int:
                 holes += 1
                 print("%-28s %-26s ACCEPTED A BROKEN FILE (exit 0)" % (rel, os.path.basename(guard)))
         finally:
+            # put the copy back for the next case; the tracked file was never touched
             _write(rel, original)
     for rel, why in NOT_COVERED:
         print("%-28s %-26s NOT COVERED: %s" % (rel, "-", why))
