@@ -51,16 +51,28 @@ def has_commit(sha: str, root: str = "") -> bool:
 
 
 def files_map(docs: str = "") -> dict:
+    """{path as served: sha256 of its bytes} for every published file, from git ls-files.
+
+    Tracked files, not a directory walk: a walk records an untracked file as served, and a record
+    that names something git never publishes cannot be true. The record leaves itself out, since it
+    cannot hash the bytes it is about to write.
+    """
     docs = docs or DOCS
+    root = os.path.dirname(docs)
+    listed = subprocess.run(["git", "-C", root, "ls-files", "--", os.path.basename(docs)],
+                            capture_output=True, text=True)
+    if listed.returncode != 0:
+        return {}
     found = {}
-    for base, _dirs, names in os.walk(docs):
-        for name in names:
-            full = os.path.join(base, name)
-            rel = os.path.relpath(full, docs).replace(os.sep, "/")
-            if rel == RECORD:
-                continue
-            with open(full, "rb") as handle:
-                found[rel] = hashlib.sha256(handle.read()).hexdigest()
+    prefix = os.path.basename(docs) + "/"
+    for path in sorted(listed.stdout.splitlines()):
+        if not path.startswith(prefix):
+            continue
+        rel = path[len(prefix):]
+        if rel == RECORD:
+            continue
+        with open(os.path.join(docs, rel), "rb") as handle:
+            found[rel] = hashlib.sha256(handle.read()).hexdigest()
     return dict(sorted(found.items()))
 
 
@@ -175,6 +187,12 @@ def self_test() -> int:
         stamp(added)
         with open(os.path.join(added, "docs", "extra.css"), "w", encoding="utf-8") as handle:
             handle.write("body{}\n")
+        # Tracked, not merely present: the record is built from git ls-files, so a file git does not
+        # publish is not a served file and must not fail the check. The case committed nothing at
+        # first and passed for that reason, which is the case being wrong rather than the guard.
+        subprocess.run(["git", "-C", added, "add", "-A"], check=True, capture_output=True, env=env)
+        subprocess.run(["git", "-C", added, "commit", "-qm", "a new served file"], check=True,
+                       capture_output=True, env=env)
         cases.append(("a served file the record does not name fails", added, 1))
 
         # a record with the map stripped out
