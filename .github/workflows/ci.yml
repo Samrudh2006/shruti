@@ -65,6 +65,11 @@ jobs:
           python scripts/check_assets.py
           python scripts/check_runs_copy.py
           python scripts/check_engine.py
+      - name: the record describes the bytes the site serves
+        # The site had no record at all: a reader had a page and no way to ask which commit it came
+        # from, and no guard had a byte to compare. This reads docs/build.json and refuses when the
+        # served files are not the ones it names.
+        run: python3 scripts/build_stamp.py --check
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py
       - name: every published figure resolves to the file it cites
