@@ -81,3 +81,9 @@ jobs:
           python scripts/check_staged.py
           python scripts/check_readme_row_numbers.py
           python scripts/check_svg_claims.py
+      - name: the guards this workflow does not name
+        # Twelve of this repository's twenty-nine guards were named here, and the other
+        # seventeen had never run in CI. check_ci_parity asks the other question - does CI
+        # run something local does not - and stayed green throughout. This computes the
+        # unnamed set from the workflows themselves and runs it.
+        run: python3 scripts/check_unnamed_guards.py

@@ -255,6 +255,22 @@ def _bump_console_table_cell(rel: str) -> None:
         pattern.sub('<td class="n">0.9000</td>', text, count=1))
 
 
+def _drop_the_no_skip_route(rel: str) -> None:
+    """Remove the scheduled run that insists no guard may skip.
+
+    check_unnamed_guards.py reads the workflows to find that route. Without it a guard
+    whose input is missing skips forever, and every push stays green.
+    """
+    full = os.path.join(ROOT, rel)
+    text = open(full, encoding="utf-8").read()
+    if "--require-no-skips" not in text:
+        raise SystemExit("no --require-no-skips in %s to remove" % rel)
+    # Every occurrence, not the first: the workflow's own comment names the flag, and
+    # replacing one left the run line intact, so the guard passed and the case read as
+    # accepted. Found by running the harness from inside check_all rather than alone.
+    open(full, "w", encoding="utf-8").write(text.replace("--require-no-skips", ""))
+
+
 # artefact, how to break it, the guard that owns it
 CASES = [
     ("runs/en-base.json", lambda: _bump_json_number("runs/en-base.json", ("runs", 0, "aggregate", "wer_mean")), "scripts/check_page.py"),
@@ -294,6 +310,12 @@ CASES = [
     ("docs/CONSOLE.md", lambda: _bump_console_bytes("docs/CONSOLE.md"), "scripts/check_console_claims.py"),
     # The console's own table cells, against the browser exports that measured them.
     ("docs/console.html", lambda: _bump_console_table_cell("docs/console.html"), "scripts/check_console_claims.py"),
+    # The route that insists no guard may skip, removed from the workflow that carries
+    # it: without that route a guard whose input is missing skips forever, and CI stays
+    # green over it. check_unnamed_guards.py reads the workflows, so this is its fault.
+    (".github/workflows/nightly-guards.yml",
+     lambda: _drop_the_no_skip_route(".github/workflows/nightly-guards.yml"),
+     "scripts/check_unnamed_guards.py", ["--require-no-skips"]),
     # The served page is the same file seen from outside: breaking it locally must
     # also be caught by the guard that compares it with what GitHub Pages serves.
     ("docs/index.html", lambda: _bump_page_cell("docs/index.html"), "scripts/check_live.py"),

@@ -1,0 +1,34 @@
+name: nightly-guards
+
+# The push route runs the guards this repository's workflows name, plus the unnamed
+# ones through check_unnamed_guards.py. What it cannot do is insist: a guard whose
+# input is missing exits 3 and is counted as a skip. This runs the same script with
+# --require-no-skips, so a guard that has been skipping for a week is a red rather
+# than a silence, and runs the whole gate with no exclusions behind it.
+
+on:
+  schedule:
+    - cron: "41 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  everything:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the clone commits as him, so the identity guard has something to read
+        run: |
+          git config user.name "Venkata Satya Samrudh Dwivedula"
+          git config user.email "samrudhdwivedula12@gmail.com"
+      - name: every guard, with no skip allowed
+        run: python3 scripts/check_unnamed_guards.py --require-no-skips
+      - name: the whole gate
+        run: python3 scripts/check_all.py
