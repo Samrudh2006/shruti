@@ -11,7 +11,8 @@ Order, and nothing is staged or committed until every step passes:
 
   1. git add -A, then check_staged.py --intends-all, so a file git failed to stage is caught
   2. check_all.py, run as a subprocess with its return code read in Python
-  3. git commit through .githooks, which runs the identity guard
+  3. git commit with his identity pinned on the command, through .githooks, whose identity
+     guard then has nothing to refuse
   4. optionally git push, using the askpass file named by SHRUTI_ASKPASS
 
 Every step prints its own line and the exit code is non-zero if any of them fails.
@@ -24,6 +25,13 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The identity is pinned on the commit itself, not left to this clone's config. The hook is a
+# second line, not the only one: it refuses a wrong identity, but a clone with core.hooksPath
+# unset, or a commit run with --no-verify, never reaches it. Every other repository here pins
+# it in the command for the same reason.
+NAME = "Venkata Satya Samrudh Dwivedula"
+EMAIL = "samrudhdwivedula12@gmail.com"
 
 
 def run(cmd: list[str], **kw) -> int:
@@ -50,7 +58,12 @@ def main(argv=None) -> int:
         print("land: the guards failed; nothing committed", file=sys.stderr)
         return 1
     message = "\n\n".join(args.message)
-    if run(["git", "-c", "core.hooksPath=.githooks", "commit", "-m", message]) != 0:
+    commit_env = dict(os.environ)
+    commit_env.update(GIT_AUTHOR_NAME=NAME, GIT_AUTHOR_EMAIL=EMAIL,
+                      GIT_COMMITTER_NAME=NAME, GIT_COMMITTER_EMAIL=EMAIL)
+    if run(["git", "-c", "core.hooksPath=.githooks",
+            "-c", "user.name=" + NAME, "-c", "user.email=" + EMAIL,
+            "commit", "-m", message], env=commit_env) != 0:
         print("land: the commit failed", file=sys.stderr)
         return 1
     if not args.no_push:
