@@ -41,6 +41,63 @@ def run(cmd: list[str], **kw) -> int:
     return result.returncode
 
 
+
+def pin_staged() -> int:
+    """Pin the index to the bytes on disk for every tracked path that differs from it.
+
+    `git add -A` is not enough on these boxes. git decides a file is unmodified from its stat data,
+    and a file rewritten to the same size in the same second keeps the stat data the index already
+    remembers: git calls it unchanged, the old blob stays in the index, and check_staged then refuses
+    a tree that is staged correctly - identically on every retry, because the retry does not change
+    the stat data either. Measured 2027-01-02 in PhishScope's land.py, the same shape here.
+
+    Written as a comparison rather than a touch. A touch fixes the symptom for one file and leaves
+    the next; this asks git what it has and what the disk holds, and writes the difference into the
+    index. Nothing that already matches is touched, and a path gone from the disk is left alone -
+    `git add -A` records that deletion, and re-pinning it would be a resurrection.
+    """
+    listed = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "-z"],
+                            cwd=ROOT, capture_output=True)
+    if listed.returncode != 0:
+        print("land: git ls-files failed; nothing committed", file=sys.stderr)
+        return 1
+    pinned = 0
+    for path in listed.stdout.decode("utf-8", "surrogateescape").split("\0"):
+        if not path or not os.path.isfile(os.path.join(ROOT, path)):
+            continue
+        index = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "-s", "--", path],
+                               cwd=ROOT, capture_output=True, text=True)
+        fields = index.stdout.split()
+        if index.returncode != 0 or len(fields) < 2:
+            print("land: could not read the index entry for %s: %s"
+                  % (path, (index.stderr or "").strip()), file=sys.stderr)
+            return 1
+        disk = subprocess.run(["git", "hash-object", "--", path], cwd=ROOT,
+                              capture_output=True, text=True)
+        if disk.returncode != 0:
+            print("land: could not hash %s: %s" % (path, (disk.stderr or "").strip()),
+                  file=sys.stderr)
+            return 1
+        if disk.stdout.strip() == fields[1]:
+            continue
+        written = subprocess.run(["git", "hash-object", "-w", "--", path], cwd=ROOT,
+                                 capture_output=True, text=True)
+        if written.returncode != 0:
+            print("land: could not write the blob for %s: %s"
+                  % (path, (written.stderr or "").strip()), file=sys.stderr)
+            return 1
+        pinned_now = subprocess.run(["git", "-c", "core.quotePath=false", "update-index",
+                                     "--cacheinfo", "%s,%s,%s" % (fields[0], written.stdout.strip(), path)],
+                                    cwd=ROOT, capture_output=True, text=True)
+        if pinned_now.returncode != 0:
+            print("land: could not pin %s: %s" % (path, (pinned_now.stderr or "").strip()),
+                  file=sys.stderr)
+            return 1
+        pinned += 1
+    print("land: pinned %d path(s) whose stat data made git skip them" % pinned)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("-m", "--message", action="append", required=True,
@@ -50,6 +107,9 @@ def main(argv=None) -> int:
 
     if run(["git", "add", "-A"]) != 0:
         print("land: git add failed; nothing committed", file=sys.stderr)
+        return 1
+    if pin_staged() != 0:
+        print("land: the staged bytes could not be pinned; nothing committed", file=sys.stderr)
         return 1
     if run([sys.executable, "scripts/check_staged.py", "--intends-all"]) != 0:
         print("land: the staging guard failed; nothing committed", file=sys.stderr)
