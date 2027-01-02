@@ -97,6 +97,19 @@ def main() -> int:
     served = rows(served_html)
     deployed = deployed_sha()
     head = head_sha()
+    # The bytes decide first, the run list only when they disagree. The record is a hint, not the
+    # deploy: ioctrace's site served the commit's exact bytes while pages-build-deployment's list
+    # stopped three commits earlier, and a guard that reads the list first calls that a lag that
+    # does not exist. So a page whose rows match this checkout is the committed page, whatever
+    # the API says; the record is consulted only to explain a difference it might account for.
+    if served == local and served:
+        print("the served page is the committed page (%d result rows, %d cells identical, "
+              "decided from the bytes%s)"
+              % (len(served), sum(len(r) for r in served),
+                 "" if not deployed or not head or deployed == head
+                 else "; the deployment record names %s and this checkout is %s, and the page "
+                      "matches anyway" % (deployed[:7], head[:7])))
+        return 0
     if deployed and head and deployed != head:
         print("unverified: GitHub Pages last deployed %s and this checkout is %s, so a "
               "difference here would be the deploy, not the page" % (deployed, head))
