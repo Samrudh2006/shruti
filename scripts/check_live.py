@@ -10,7 +10,9 @@ numbers are stale while every guard in the repository stays green.
     python3 scripts/check_live.py --url https://example.test/
 
 A fetch that fails is reported as unverified rather than as a pass: no network is
-not the same as a matching page.
+not the same as a matching page. Both unverified branches exit 3 - they returned 0
+until 2027-01-02, which is the exit code that means pass, so a run that could not
+look reported success in the one word a caller reads.
 """
 
 from __future__ import annotations
@@ -86,7 +88,11 @@ def main() -> int:
             served_html = resp.read().decode("utf-8", "replace")
     except (urllib.error.URLError, OSError, TimeoutError) as exc:
         print("unverified: could not fetch %s (%s)" % (args.url, exc))
-        return 0
+        # 3, not 0. The docstring above says an unverified answer is not a pass, and 0 is the
+        # exit code that means pass: a run that could not look reported success in the one word
+        # a caller reads. Found by sweeping every served-site guard for the exit code its
+        # cannot-decide branch returns.
+        return 3
 
     served = rows(served_html)
     deployed = deployed_sha()
@@ -94,7 +100,7 @@ def main() -> int:
     if deployed and head and deployed != head:
         print("unverified: GitHub Pages last deployed %s and this checkout is %s, so a "
               "difference here would be the deploy, not the page" % (deployed, head))
-        return 0
+        return 3
     if not served:
         print("FAIL %s served no result rows; the page is missing or not deployed" % args.url)
         return 1
