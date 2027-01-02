@@ -71,6 +71,11 @@ def files_map(docs: str = "") -> dict:
         rel = path[len(prefix):]
         if rel == RECORD:
             continue
+        # .nojekyll is a control file Pages consumes, not a file a reader can fetch: the site
+        # answers 404 for it, so a record that lists it names a path no served-bytes check can
+        # ever match. soc-suite's check_served_records called shruti out on exactly this.
+        if rel == ".nojekyll":
+            continue
         with open(os.path.join(docs, rel), "rb") as handle:
             found[rel] = hashlib.sha256(handle.read()).hexdigest()
     return dict(sorted(found.items()))
